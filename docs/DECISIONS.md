@@ -1,5 +1,81 @@
 # Implementation decisions
 
+## 2026-11-07 — M1 verified upstream facts (before implementation)
+
+Baseline M0 lint, strict typecheck and all 18 unit tests passed before M1 code changes. Git uses the existing local author `ELIAN.MUNOZ <elian.munoz@ucr.ac.cr>`; the repository has no remote and no commit has been pushed to an account.
+
+The selected release is **v2.4.2366**, published 2026-09-30. Runtime code will pin this tag in one constant rather than resolve a moving release. The [official release API](https://api.github.com/repos/Suwayomi/Suwayomi-Server/releases/tags/v2.4.2366), [README at the tag](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/README.md), and [stable configuration document](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/docs/Configuring-Suwayomi%E2%80%90Server.md) were read. The wiki warns that its current content targets preview, so the tagged document and source are authoritative for this implementation.
+
+Portable runtime archives verified from that release's asset metadata:
+
+| OS/architecture | Asset                                          |     Bytes | SHA-256                                                            |
+| --------------- | ---------------------------------------------- | --------: | ------------------------------------------------------------------ |
+| Windows x64     | `Suwayomi-Server-v2.4.2366-windows-x64.zip`    | 343828201 | `b955f374a8d94b8d1c2750ae28fa7eb2066b479957561b5ba9cf8ac993c8fc13` |
+| Linux x64       | `Suwayomi-Server-v2.4.2366-linux-x64.tar.gz`   | 337841487 | `7a469f8c820e65305f795d61f1776c783919884531497b587bdff898a7e0fa73` |
+| macOS arm64     | `Suwayomi-Server-v2.4.2366-macOS-arm64.tar.gz` | 329964641 | `3b269855928070253a4d9f7c4a57d9ff99d0272102410233c459b02a732e87e7` |
+| macOS x64       | `Suwayomi-Server-v2.4.2366-macOS-x64.tar.gz`   | 336352325 | `18768b2e3b7fb25bf3eff9e4b4b14b6235b2dfea320701ab172ea7f902eeb97e` |
+
+The release also has an MSI, AppImage, Debian package, Linux assets archive, standalone JAR and `Checksums.sha256`. Those are not substitutes for the selected portable JRE bundles. There is no Windows arm64 or Linux arm64 JRE archive in this release; unsupported combinations must fail clearly rather than invent a URL or require system Java silently.
+
+Verified runtime settings use JVM system properties before `-jar`, prefixed `-Dsuwayomi.tachidesk.config.`. `server.rootDir` is a special command-line-only override, confirmed by [ApplicationRootDir.kt](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/AndroidCompat/Config/src/main/java/xyz/nulldev/ts/config/ApplicationRootDir.kt). Nihon will pass a dedicated directory under its own userData, `server.ip=127.0.0.1`, and a runtime-selected `server.port`. It will set `server.webUIEnabled=false`, `server.initialOpenInBrowserEnabled=false`, `server.systemTrayEnabled=false` and `server.kcefEnabled=false`, plus Java headless mode. Disabling KCEF avoids a second embedded browser runtime at this milestone; challenge-solving WebView behavior will need separate validation when sources are implemented.
+
+The [tagged contributor API documentation](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/CONTRIBUTING.md) and [GraphQL routing source](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/graphql/GraphQL.kt) identify POST `/api/graphql` and GET GraphiQL on the same path. Readiness will require a successful JSON response to the standard GraphQL query `query NihonHealth { __typename }`, not merely an open TCP socket. Application fields/operations will be selected only after live introspection and validated by GraphQL Code Generator.
+
+Repository configuration is `extensionStores` in this release; the older `extensionRepos` is deprecated/migrated. No repository will be inserted by Nihon. Server settings are persisted by Suwayomi, so safety launch overrides must not overwrite the entire user's server configuration on every start.
+
+No HTTP/GraphQL shutdown operation was found in the tagged InfoMutation/GlobalAPI sources. The server registers a JVM shutdown hook in JavalinSetup. Unix signals can execute that hook; Windows needs a console-control strategy or termination fallback. Exact shutdown guarantees and verified process-tree tests will be recorded after implementation instead of claiming that a Windows `SIGTERM` is graceful.
+
+## 2026-11-07 — M1 implementation
+
+### Runtime pin, cache, and data isolation
+
+The single server version constant is `SUWAYOMI_VERSION` in `apps/desktop/src/main/suwayomi/config.ts`. It is **v2.4.2366**. The verified Windows ZIP contains `bin/Suwayomi-Server.jar` and `jre/bin/java.exe`; its bundled runtime reports OpenJDK 25.0.4, Zulu25.36+15-CA, build 25.0.4+7-LTS. Runtime detection uses a bundled resource, then a version/platform cache, then the exact official release URL. There is no moving-release lookup and no system-Java fallback.
+
+The manager checks pinned archive size/SHA-256 before staging extraction, verifies the unmodified server JAR during discovery, and records the Java executable checksum in the extracted cache manifest. It repairs damaged cache entries from verified archives. Its own data, downloads, runtime cache, connection marker, and logs stay beneath Electron userData, separate from the user's existing Suwayomi/Tachidesk directories. New profiles start with no repository URLs; existing server settings are preserved.
+
+Lifecycle states and progress are structured-clone-safe and shared through a narrow typed bridge. Main validates the IPC sender. The renderer's API client accepts only the dynamically reported ready HTTP loopback GraphQL endpoint. A free port is selected for each launch attempt; an intervening port collision or unexpected server exit gets a new attempt rather than assuming port 4567. The default health deadline is 120 seconds, polling exponentially from 100 ms to a 2-second cap. Two automatic restarts follow unexpected exits before `crashed`; provisioning failures expose diagnostics and manual retry.
+
+### Windows shutdown requires an original lifecycle adapter
+
+Live introspection confirmed that the pinned GraphQL Mutation root has no shutdown/restart operation. The tagged [JavalinSetup.kt](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/server/JavalinSetup.kt) registers a JVM shutdown hook. On Windows, terminating a Java process through Node's signal emulation would bypass that path.
+
+Nihon therefore launches an independent Node guardian and an original, small Java adapter. The unmodified Suwayomi JAR stays on the classpath; the adapter reads its manifest main class and invokes it. A stdin `stop` command or EOF calls `System.exit(0)`, so normal JVM hooks run on Windows as well. A `ProcessHandle` shutdown hook cleans Java descendants. Lost Electron IPC stops the guardian's Java process; loss of the guardian closes Java stdin. The guardian uses an 8-second force-kill fallback; main waits 11 seconds before its own targeted process-tree fallback. Abrupt whole-system termination cannot promise a graceful database close; the tested process-exit paths will be recorded with final verification.
+
+The adapter is original project source, not a modification of the Suwayomi JAR or a replacement extension runtime. Its Java 17 target classes are checked in with source/class hashes in `compiled.json`, and normal builds verify those hashes. Rebuilding uses `npm run build:bootstrap` with `NIHON_JAVA` pointing to Java 21+; the bundled Java 25 runtime can execute the compiler. The development-only [Eclipse ECJ 3.46.100 artifact](https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/3.46.100/ecj-3.46.100.pom) is fetched from Maven Central and pinned to SHA-256 `74c93172475fee0cd4e6eefb44233516dd40525642da35d009146d97ea598229`. Ordinary users need no JDK or compiler download.
+
+### API facts discovered from the live pinned server
+
+The real bundled-JRE server answered `query NihonHealth { __typename }` and was fully introspected before operation documents were written. The committed canonical SDL hash is `f1896764ed1b7dbf463048587ff54a545523241fa9a159cf2c817075cc712d01`, also recorded in `packages/api-client/schema/source.json`. Repeated codegen produced identical schema, metadata, and TypeScript artifacts. No local endpoint, timestamp, or PID is embedded in those files.
+
+Installed extensions use `extensions(condition: { isInstalled: true })`. Sources and categories return node lists with total counts. A clean server reported **0 installed extensions**, **1 Local source**, **1 Default category**, and **0 extension stores**. This is real upstream default data, not a sample library or a preconfigured external repository.
+
+The repository API differs from the initial brief's settings assumption: `SettingsType` has a deprecated `extensionRepos` getter, but the live `PartialSettingsTypeInput` contains neither `extensionRepos` nor `extensionStores`. The working write API is `addExtensionStore`/`removeExtensionStore`, paired with `extensionStores` queries. The typed API layer includes those operations and implements repository replacement by adding missing stores before removing obsolete ones. No repository is inserted automatically.
+
+`npm run codegen` reads the live marker in userData, with `NIHON_USER_DATA_DIR` for an isolated profile or `NIHON_GRAPHQL_ENDPOINT` for an explicit loopback endpoint. It introspects, validates all operation documents, verifies the reported release, and generates full schema types separately from typed operation documents. Current typescript-operations also emits referenced input/enum types, so separate output modules avoid duplicate declarations. Custom scalars are explicitly mapped to strings or `unknown`; generated files contain no `any`.
+
+### M1 toolchain additions and limits
+
+| Dependency                          | Pinned version | Purpose                                                      |
+| ----------------------------------- | -------------- | ------------------------------------------------------------ |
+| `@urql/core`                        | 6.0.3          | Dynamic-endpoint GraphQL client                              |
+| `graphql`                           | 17.1.0         | Introspection, schema validation, generated document support |
+| `@graphql-codegen/cli`              | 8.0.0          | Live contract generation                                     |
+| TypeScript / operations plugins     | 7.0.0 / 7.0.0  | Generated schema and operation types                         |
+| Typed-document-node plugin          | 8.0.0          | Typed operation documents                                    |
+| `@graphql-typed-document-node/core` | 3.2.0          | Typed document contract                                      |
+| `tar`                               | 7.5.22         | Portable tar.gz runtime extraction                           |
+| `@electron-internal/extract-zip`    | 1.0.8          | Maintained ZIP extraction with path protections              |
+
+Node's minimum rises from the M0 22.13.0 baseline to **22.18.0** because Codegen 8 requires it; Node 24 LTS remains recommended. The maintained Electron ZIP extractor replaces the vulnerable classic `extract-zip` 2.0.1 dependency. The installation reported zero npm audit vulnerabilities at this implementation snapshot.
+
+Only Windows x64 has been exercised. Linux x64 and macOS x64/arm64 have verified release metadata and selection paths, but no runtime claim is made for them yet. KCEF is disabled to avoid another browser runtime; extension/source challenge handling remains untested. The boot/connection screen is deliberately temporary, the manga menus remain previews, and M2 has not started. Installer/portable distribution remains M9.
+
+### M1 verification results
+
+All 49 unit tests, 2 real-server integration tests and 3 Electron E2E tests passed. Tests exercise cold provisioning through the compiled main process, generated operations/settings, warm cache reuse, normal shutdown, forced Electron main termination and forced guardian termination. The latter two paths confirm Java/guardian cleanup by their exact PIDs. A normal development launch was visually verified at the live GraphQL screen, live codegen succeeded using its connection marker, and native window closure logged the JVM shutdown request and Javalin stop before process exit. The next cached Java launch reached GraphQL in about 5.6 seconds on this machine. These are Windows x64 observations; full-tree force-kill and power loss cannot guarantee graceful hooks.
+
+The native ZIP extractor is imported by its named `extract` export to preserve interoperability with the CommonJS main bundle. The cold Electron test uses a checksum-verified official archive seed and performs real extraction; the separate normal development launch exercised the network download. E2E runtime caching avoids downloading the same 344 MB archive for every test profile.
+
 ## 2026-11-07 — M0 foundation
 
 ### Delivery scope

@@ -134,10 +134,10 @@ function Library({ navigate }: { navigate: (destination: Destination) => void })
       <div className={styles.collectionBar}>
         <div className={styles.collectionTabs}>
           <span className={styles.collectionTab}>
-            All titles <span>0</span>
+            Library preview <span>—</span>
           </span>
         </div>
-        <span className={styles.collectionCount}>Your collection, at a glance</span>
+        <span className={styles.collectionCount}>Library integration arrives in M5</span>
       </div>
       <div className={styles.libraryGrid}>
         <Panel className={styles.emptyLibrary} label="Your library">
@@ -189,12 +189,12 @@ function Library({ navigate }: { navigate: (destination: Destination) => void })
             </div>
             <div className={styles.stats}>
               <div>
-                <strong>00</strong>
+                <strong>—</strong>
                 <span>TITLES</span>
               </div>
               <span className={styles.statDivider} />
               <div>
-                <strong>00</strong>
+                <strong>—</strong>
                 <span>CHAPTERS READ</span>
               </div>
             </div>
@@ -207,7 +207,8 @@ function Library({ navigate }: { navigate: (destination: Destination) => void })
       <div className={styles.journeyTip}>
         <Icon name="compass" size={18} />
         <p>
-          <strong>A little guidance</strong>Start with Extensions to connect your own manga sources.
+          <strong>A little guidance</strong>The local service is connected. These manga screens are
+          previews.
         </p>
         <button type="button" onClick={() => navigate('extensions')}>
           Explore extensions <Icon name="arrow" size={16} />
@@ -227,7 +228,7 @@ const emptyScreens: Record<
     title: 'A world waiting to be discovered.',
     description: 'Your installed manga sources will appear here.',
     detail:
-      'Source browsing is unavailable until the local service is connected. Add your own extension repositories when the service is ready.',
+      'The local service is connected. Source browsing and repository management arrive in later milestones.',
   },
   updates: {
     icon: 'updates',
@@ -235,7 +236,7 @@ const emptyScreens: Record<
     title: 'The next chapter will find you.',
     description: 'New chapters from your library will gather here.',
     detail:
-      'Library updates are unavailable until the local service is connected and you have added your first title.',
+      'The local service is connected. The library update feed will be integrated in a later milestone.',
   },
   history: {
     icon: 'history',
@@ -243,7 +244,7 @@ const emptyScreens: Record<
     title: 'Every chapter leaves a memory.',
     description: 'Your reading history will appear here.',
     detail:
-      'Reading history will become available with the reader and local service. You have not read any chapters in Nihon yet.',
+      'The local service is connected. Reading history will become available with the reader integration.',
   },
   downloads: {
     icon: 'download',
@@ -251,7 +252,7 @@ const emptyScreens: Record<
     title: 'An adventure, wherever you are.',
     description: 'Downloaded chapters will be ready for offline reading.',
     detail:
-      'The download service is not connected yet. Your queue will appear here when you download chapters from a source.',
+      'The local service is connected. Download queue controls and offline reading will be integrated in later milestones.',
   },
   extensions: {
     icon: 'extensions',
@@ -259,7 +260,7 @@ const emptyScreens: Record<
     title: 'Your sources. Your possibilities.',
     description: 'Connect the manga sources you choose.',
     detail:
-      'The extension service is not connected yet. Nihon comes with no repositories preconfigured; repository management will be available after the local service is connected.',
+      'The local service is connected. Nihon comes with no repositories preconfigured; repository management will be integrated in M4.',
   },
 };
 
@@ -277,7 +278,7 @@ function ServiceEmpty({
         <span className={styles.sectionLabel}>
           {destination === 'extensions' ? 'YOUR REPOSITORIES' : 'YOUR ' + destination.toUpperCase()}
         </span>
-        <StatusPill>Service not connected</StatusPill>
+        <StatusPill>Available in a later milestone</StatusPill>
       </div>
       <Panel
         className={styles.serviceEmpty}
@@ -305,7 +306,7 @@ function ServiceEmpty({
       </Panel>
       <div className={styles.availabilityNote}>
         <Icon name="moon" size={17} />
-        <p>The desktop foundation is ready. The local reading service is the next step.</p>
+        <p>The local reading service is ready. This screen is a preview of a later feature.</p>
       </div>
     </>
   );
@@ -387,7 +388,13 @@ function Settings({ version }: { version: string }) {
   );
 }
 
-export function App() {
+export function App({
+  onDiagnostics,
+  serverVersion,
+}: {
+  onDiagnostics: () => void;
+  serverVersion: string;
+}) {
   const [destination, setDestination] = useState<Destination>('library');
   const [version, setVersion] = useState('0.1.0');
   const navRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -550,9 +557,14 @@ export function App() {
         </main>
         <footer className={styles.footer}>
           <HelpBar />
-          <div className={styles.serviceStatus}>
-            <span /> LOCAL SERVICE NOT CONNECTED
-          </div>
+          <button
+            type="button"
+            className={styles.serviceStatus}
+            onClick={onDiagnostics}
+            aria-label="Open service diagnostics"
+          >
+            <span /> SUWAYOMI {serverVersion} CONNECTED
+          </button>
         </footer>
       </div>
     </div>

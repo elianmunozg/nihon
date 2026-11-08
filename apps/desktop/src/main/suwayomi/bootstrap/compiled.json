@@ -1,0 +1,11 @@
+{
+  "sourceSha256": "3fb7f7472e599d7ed09e5e6f7632204807f0d141f4f4da11699d806887536ec2",
+  "compiler": "Eclipse ECJ 3.46.100",
+  "compilerSha256": "74c93172475fee0cd4e6eefb44233516dd40525642da35d009146d97ea598229",
+  "target": "Java 17",
+  "classes": {
+    "nihon/sidecar/NihonSidecarBootstrap$1.class": "d7b8e40c947808780dfde86021b5babd9aa610e561718d6fe5b3443b48cbbe31",
+    "nihon/sidecar/NihonSidecarBootstrap$2.class": "1b4b02eb69bd8f81d23d651a97b67c33317f55b6d1f77a81503f73802881eb0d",
+    "nihon/sidecar/NihonSidecarBootstrap.class": "000661fd8496a34ddc0d398a394a35b07fdb41755e26ab47f9763ceaa2c3545b"
+  }
+}

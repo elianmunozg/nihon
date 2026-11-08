@@ -1,0 +1,410 @@
+.boot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 46px 36px 25px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgb(35 79 111 / 24%), transparent 53%),
+    radial-gradient(circle at 13% 20%, #88b4d2 0 0.8px, transparent 1.2px),
+    radial-gradient(circle at 79% 13%, #88b4d2 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 91% 67%, #88b4d2 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 17% 78%, #88b4d2 0 0.7px, transparent 1.2px), #08111f;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--gold);
+  margin-bottom: 25px;
+}
+.brand span {
+  font-family: var(--font-display);
+  color: #edf2f5;
+  letter-spacing: 0.2em;
+  font-size: 24px;
+  font-weight: 600;
+}
+.connectionCard {
+  width: min(800px, 100%);
+  padding: 34px 54px 32px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgb(37 77 106 / 18%), transparent 57%),
+    linear-gradient(130deg, #13273e, #0c1b2d);
+  border-color: rgb(142 191 224 / 28%);
+  box-shadow: 0 18px 65px rgb(0 0 0 / 20%);
+}
+.eyebrow {
+  color: #91b1c9;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.19em;
+}
+.connectionMark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 114px;
+  height: 114px;
+  margin: 26px auto 23px;
+  color: #a7c9dd;
+  background: radial-gradient(circle, rgb(102 169 200 / 12%), transparent 70%);
+}
+.orbit,
+.innerOrbit {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgb(143 196 226 / 24%);
+  border-radius: 50%;
+}
+.innerOrbit {
+  inset: 12px;
+  border-color: rgb(143 196 226 / 10%);
+}
+.orbitStar {
+  position: absolute;
+  right: 10px;
+  top: 12px;
+  font-size: 9px;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgb(243 211 131 / 45%);
+}
+.markActive {
+  color: var(--gold);
+}
+.markActive .orbit {
+  border-color: rgb(234 204 133 / 32%);
+}
+.connectionCard h1 {
+  margin: 0 0 15px;
+  color: #edf3f7;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.introduction {
+  max-width: 530px;
+  color: #97b0c4;
+  font-size: 12px;
+  line-height: 1.9;
+  margin: 0 auto 28px;
+}
+.startupStatus {
+  padding: 22px 24px;
+  border: 1px solid rgb(144 191 221 / 18%);
+  border-radius: 9px 2px;
+  background: rgb(5 16 30 / 35%);
+  text-align: left;
+}
+.stateHeading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #d2e3ee;
+  font-size: 12px;
+}
+.stateDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--cyan);
+  box-shadow: 0 0 8px rgb(149 220 243 / 35%);
+}
+.stateHeading strong {
+  font-weight: 500;
+}
+.stateCode {
+  margin-left: auto;
+  color: #7f9db5;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.startupStatus p {
+  color: #9bb0c2;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 12px 0 0;
+  overflow-wrap: anywhere;
+}
+.failed {
+  border-color: rgb(221 167 125 / 36%);
+}
+.failed .stateDot {
+  background: #e1b177;
+}
+.loadingLine {
+  height: 3px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #1d3a51;
+}
+.loadingLine span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #92c7dd, transparent);
+  animation: travel 1.9s ease-in-out infinite;
+}
+@keyframes travel {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(385%);
+  }
+}
+.download {
+  margin-top: 18px;
+}
+.download progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  accent-color: #e1c57e;
+  border: 0;
+  border-radius: 2px 6px;
+  overflow: hidden;
+}
+.download progress::-webkit-progress-bar {
+  background: #203d52;
+}
+.download progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #9dcfe4, #dfc57f);
+}
+.download > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  color: #9cb7cb;
+  font-size: 10px;
+}
+.download strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 25px;
+}
+.primaryButton,
+.secondaryButton,
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 39px;
+  padding: 0 17px;
+  border: 1px solid rgb(132 185 220 / 34%);
+  border-radius: 6px 2px;
+  font-size: 11px;
+  color: #b8d1e1;
+  background: rgb(103 161 194 / 7%);
+}
+.primaryButton {
+  color: #223143;
+  background: linear-gradient(110deg, #e0bf77, #f0d58e);
+  border-color: #f0d58e;
+  font-weight: 600;
+}
+.primaryButton:hover {
+  filter: brightness(1.08);
+}
+.secondaryButton:hover {
+  background: rgb(103 161 194 / 14%);
+}
+.textButton {
+  min-height: 30px;
+  padding: 0 2px;
+  border: none;
+  background: transparent;
+  color: #97adbd;
+}
+.textButton:hover {
+  color: #d5e4ee;
+}
+.primaryButton:disabled,
+.textButton:disabled {
+  opacity: 0.5;
+}
+.previewNote {
+  color: #6f8da5;
+  font-size: 10px;
+  line-height: 1.8;
+  margin: 18px 0 0;
+}
+.serverIdentity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 19px 20px;
+  text-align: left;
+  border: 1px solid rgb(142 191 223 / 18%);
+  border-radius: 8px 2px;
+  background: rgb(6 17 31 / 29%);
+}
+.serverIdentity > svg {
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.serverIdentity > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.serverIdentity > div > span {
+  color: #88a9c0;
+  font-size: 9px;
+}
+.serverIdentity strong {
+  color: #e5eef4;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.serverIdentity > span {
+  margin-left: auto;
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 23px 0 0;
+}
+.facts > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 11px;
+  padding: 0 6px;
+}
+.facts > div + div {
+  border-left: 1px solid rgb(142 191 223 / 13%);
+}
+.facts dt {
+  color: #8dabbe;
+  font-size: 9px;
+  line-height: 1.6;
+}
+.facts dd {
+  color: #d9e8f2;
+  font-family: var(--font-display);
+  font-size: 31px;
+  line-height: 1;
+  margin: 0;
+}
+.repositoryNote {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 9px;
+  color: #8ba8bc;
+  font-size: 10px;
+  line-height: 1.9;
+  padding: 19px 0 0;
+  margin: 24px 0 0;
+  border-top: 1px solid rgb(142 191 223 / 13%);
+}
+.repositoryNote svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #b8a879;
+}
+.diagnostics {
+  text-align: left;
+  margin-top: 27px;
+  padding-top: 22px;
+  border-top: 1px solid rgb(142 191 223 / 17%);
+}
+.diagnosticsHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+.diagnostics h2 {
+  margin: 0;
+  color: #d5e4ef;
+  font-size: 12px;
+  font-weight: 500;
+}
+.diagnosticsHeading > span {
+  color: #698ba4;
+  font-size: 7px;
+  letter-spacing: 0.1em;
+}
+.diagnostics p {
+  color: #86a4ba;
+  font-size: 10px;
+  line-height: 1.7;
+  margin: 9px 0 13px;
+}
+.diagnostics pre {
+  max-height: 240px;
+  overflow: auto;
+  padding: 15px;
+  color: #b8cbd8;
+  background: #071321;
+  border: 1px solid rgb(142 191 223 / 14%);
+  border-radius: 6px 2px;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 10px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.actionError {
+  color: #e6b48d;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 16px 0 0;
+  overflow-wrap: anywhere;
+}
+.bootFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+  color: #5f809a;
+  font-size: 7px;
+  letter-spacing: 0.16em;
+}
+.footerDiamond {
+  color: #9d936c;
+  font-size: 6px;
+}
+.simple .connectionCard {
+  box-shadow: none;
+  background: #112338;
+}
+.simple .loadingLine span {
+  animation: none;
+}
+.simple .orbitStar,
+.simple .stateDot {
+  text-shadow: none;
+  box-shadow: none;
+}
+@media (max-width: 1000px) {
+  .boot {
+    padding: 28px 24px;
+  }
+  .connectionCard {
+    padding: 29px 32px;
+  }
+}

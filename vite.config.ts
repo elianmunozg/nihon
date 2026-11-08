@@ -25,7 +25,9 @@ export default defineConfig(({ command }) => ({
                 "img-src 'self' data:",
                 "font-src 'self'",
                 "media-src 'self'",
-                command === 'serve' ? "connect-src 'self' ws://127.0.0.1:*" : "connect-src 'none'",
+                command === 'serve'
+                  ? "connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*"
+                  : 'connect-src http://127.0.0.1:*',
                 "base-uri 'none'",
                 "form-action 'none'",
                 "frame-src 'none'",

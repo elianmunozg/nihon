@@ -10,13 +10,16 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.13.0",
+    "node": ">=22.18.0",
     "npm": ">=10"
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "start": "node scripts/start.mjs",
     "build": "node scripts/build.mjs",
+    "build:bootstrap": "node scripts/build-bootstrap.mjs",
+    "codegen": "node scripts/codegen.mjs",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier . --write",
@@ -31,6 +34,10 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/typed-document-node": "8.0.0",
+    "@graphql-codegen/typescript": "7.0.0",
+    "@graphql-codegen/typescript-operations": "7.0.0",
     "@playwright/test": "1.65.0",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",

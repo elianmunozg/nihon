@@ -3,5 +3,10 @@
   "version": "0.1.0-dev.0",
   "private": true,
   "type": "module",
-  "exports": "./src/index.ts"
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@graphql-typed-document-node/core": "3.2.0",
+    "@urql/core": "6.0.3",
+    "graphql": "17.1.0"
+  }
 }

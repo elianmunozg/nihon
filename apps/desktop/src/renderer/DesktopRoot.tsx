@@ -1,0 +1,374 @@
+import { useEffect, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { createNihonApi } from '@nihon/api-client';
+import type { ServerSummary } from '@nihon/api-client';
+import { Icon, Panel, StatusPill } from '@nihon/ui';
+import type { SuwayomiStatus } from '../shared/suwayomi';
+import { App } from './App';
+import { useAppearance } from './store';
+import styles from './DesktopRoot.module.css';
+
+const stateLabels: Record<SuwayomiStatus['state'], string> = {
+  downloading: 'Downloading the local service',
+  extracting: 'Preparing the server files',
+  starting: 'Starting your local service',
+  ready: 'Local service connected',
+  crashed: 'The local service needs attention',
+  stopped: 'The local service is stopped',
+};
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function formatBytes(bytes: number): string {
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MiB`;
+}
+
+function ConnectionMark({ active }: { active: boolean }) {
+  return (
+    <div
+      className={`${styles.connectionMark} ${active ? styles.markActive : ''}`}
+      aria-hidden="true"
+    >
+      <span className={styles.orbit} />
+      <span className={styles.innerOrbit} />
+      <Icon name={active ? 'check' : 'star'} size={38} />
+      <span className={styles.orbitStar}>◆</span>
+    </div>
+  );
+}
+
+function Diagnostics({ logs, error }: { logs: readonly string[]; error: string | null }) {
+  return (
+    <section
+      className={styles.diagnostics}
+      aria-label="Service diagnostics"
+      id="service-diagnostics"
+    >
+      <div className={styles.diagnosticsHeading}>
+        <h2>Service diagnostics</h2>
+        <span>RECENT LOCAL LOGS</span>
+      </div>
+      <p>These messages come from the desktop manager and its Suwayomi process.</p>
+      {error ? <p role="alert">{error}</p> : null}
+      <pre tabIndex={0} aria-label="Recent server logs">
+        {logs.length
+          ? logs.join('\n')
+          : 'No log entries yet. Logs refresh while this panel is open.'}
+      </pre>
+    </section>
+  );
+}
+
+function ServerFacts({ summary }: { summary: ServerSummary }) {
+  return (
+    <>
+      <div className={styles.serverIdentity}>
+        <Icon name="check" size={18} />
+        <div>
+          <span>Server version</span>
+          <strong data-testid="server-version">
+            {summary.name} {summary.version}
+          </strong>
+        </div>
+        <StatusPill tone="gold">GraphQL verified</StatusPill>
+      </div>
+      <dl className={styles.facts}>
+        <div>
+          <dt>Installed extensions</dt>
+          <dd data-testid="installed-extensions-count">{summary.installedExtensions}</dd>
+        </div>
+        <div>
+          <dt>Available sources</dt>
+          <dd data-testid="sources-count">{summary.sources}</dd>
+        </div>
+        <div>
+          <dt>Library categories</dt>
+          <dd>{summary.categories}</dd>
+        </div>
+        <div>
+          <dt>Extension repositories</dt>
+          <dd>{summary.extensionStores.length}</dd>
+        </div>
+      </dl>
+      {summary.extensionStores.length === 0 ? (
+        <p className={styles.repositoryNote}>
+          <Icon name="extensions" size={17} />
+          No extension repositories are configured. Source and library management arrive in later
+          milestones.
+        </p>
+      ) : (
+        <p className={styles.repositoryNote}>
+          <Icon name="extensions" size={17} />
+          Repository settings were read from your dedicated Nihon server profile.
+        </p>
+      )}
+    </>
+  );
+}
+
+export function DesktopRoot() {
+  const [status, setStatus] = useState<SuwayomiStatus | null>(null);
+  const [bridgeError, setBridgeError] = useState<string | null>(null);
+  const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
+  const [logs, setLogs] = useState<string[]>([]);
+  const [logError, setLogError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [refreshIndex, setRefreshIndex] = useState(0);
+  const [connection, setConnection] = useState<{
+    endpoint: string;
+    refreshIndex: number;
+    summary?: ServerSummary;
+    error?: string;
+  } | null>(null);
+  const { simpleMode, scale } = useAppearance();
+
+  useEffect(() => {
+    let cancelled = false;
+    let eventsReceived = 0;
+    let unsubscribe = () => {};
+    async function connectToDesktop() {
+      const bridge = window.nihon?.suwayomi;
+      if (!bridge)
+        throw new Error(
+          'The desktop service bridge is unavailable. Launch Nihon through Electron.',
+        );
+      unsubscribe = bridge.onStatusChange((next) => {
+        eventsReceived += 1;
+        if (!cancelled) setStatus(next);
+      });
+      const initial = await bridge.getStatus();
+      // A status event may arrive before the initial IPC reply. Never replace it with an older snapshot.
+      if (!cancelled && eventsReceived === 0) setStatus(initial);
+    }
+    void connectToDesktop().catch((error: unknown) => {
+      if (!cancelled) setBridgeError(errorMessage(error));
+    });
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, []);
+
+  const endpoint = status?.state === 'ready' ? status.endpoint : undefined;
+
+  useEffect(() => {
+    if (!endpoint) return;
+    let cancelled = false;
+    void createNihonApi(window.nihon.suwayomi)
+      .then((api) => api.getServerSummary())
+      .then((summary) => {
+        if (!cancelled) setConnection({ endpoint, refreshIndex, summary });
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) setConnection({ endpoint, refreshIndex, error: errorMessage(error) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [endpoint, refreshIndex]);
+
+  useEffect(() => {
+    if (!diagnosticsOpen) return;
+    let cancelled = false;
+    async function refreshLogs() {
+      try {
+        const recent = await window.nihon.suwayomi.getLogs();
+        if (!cancelled) {
+          setLogs(recent);
+          setLogError(null);
+        }
+      } catch (error: unknown) {
+        if (!cancelled) setLogError(errorMessage(error));
+      }
+    }
+    void refreshLogs();
+    const timer = window.setInterval(() => void refreshLogs(), 1000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [diagnosticsOpen]);
+
+  const currentConnection =
+    connection && connection.endpoint === endpoint && connection.refreshIndex === refreshIndex
+      ? connection
+      : null;
+  const summary = currentConnection?.summary;
+  const apiError = currentConnection?.error;
+  const busy =
+    status?.state === 'downloading' ||
+    status?.state === 'extracting' ||
+    status?.state === 'starting';
+  const failed = Boolean(
+    bridgeError || apiError || status?.state === 'crashed' || status?.state === 'stopped',
+  );
+  const ready = status?.state === 'ready' && Boolean(summary);
+
+  async function restartService() {
+    setRetrying(true);
+    setActionError(null);
+    setMenuOpen(false);
+    setRefreshIndex((value) => value + 1);
+    try {
+      await window.nihon.suwayomi.restart();
+    } catch (error: unknown) {
+      setActionError(errorMessage(error));
+    } finally {
+      setRetrying(false);
+    }
+  }
+
+  function retryConnection() {
+    if (status?.state === 'ready' && apiError) {
+      setRefreshIndex((value) => value + 1);
+      setActionError(null);
+    } else {
+      void restartService();
+    }
+  }
+
+  if (menuOpen && ready && summary) {
+    return <App onDiagnostics={() => setMenuOpen(false)} serverVersion={summary.version} />;
+  }
+
+  return (
+    <main
+      className={`${styles.boot} ${simpleMode ? styles.simple : ''}`}
+      style={{ zoom: scale / 100 } as CSSProperties}
+      aria-label="Local service connection"
+    >
+      <div className={styles.brand}>
+        <Icon name="star" size={20} />
+        <span>NIHON</span>
+      </div>
+      <Panel
+        className={styles.connectionCard}
+        label={ready ? 'Server connection' : 'Service startup'}
+      >
+        <div className={styles.eyebrow}>
+          {ready ? 'A CONNECTION MADE' : 'YOUR NEXT CHAPTER AWAITS'}
+        </div>
+        <ConnectionMark active={ready} />
+        <h1>{ready ? 'Your reading service is ready.' : 'Preparing your reading space'}</h1>
+        <p className={styles.introduction}>
+          {ready
+            ? 'Suwayomi is running privately on this device. These figures come from its live GraphQL API.'
+            : 'Nihon is preparing its own local manga service. Your collection stays in a dedicated profile on this device.'}
+        </p>
+
+        {ready && summary ? (
+          <ServerFacts summary={summary} />
+        ) : (
+          <div
+            className={`${styles.startupStatus} ${failed ? styles.failed : ''}`}
+            role="status"
+            aria-live="polite"
+          >
+            <div className={styles.stateHeading}>
+              <span className={styles.stateDot} />
+              <strong>
+                {status ? stateLabels[status.state] : 'Connecting to the desktop service'}
+              </strong>
+              {status ? (
+                <span className={styles.stateCode} data-testid="sidecar-state">
+                  {status.state}
+                </span>
+              ) : null}
+            </div>
+            <p>
+              {bridgeError ||
+                apiError ||
+                status?.error ||
+                status?.message ||
+                'Waiting for the desktop manager…'}
+            </p>
+            {status?.state === 'ready' && !apiError ? (
+              <p>Verifying the typed GraphQL connection…</p>
+            ) : null}
+            {status?.progress && status.state === 'downloading' ? (
+              <div className={styles.download}>
+                <progress
+                  aria-label="Server download"
+                  max={status.progress.totalBytes}
+                  value={status.progress.receivedBytes}
+                />
+                <div>
+                  <span>
+                    {formatBytes(status.progress.receivedBytes)} /{' '}
+                    {formatBytes(status.progress.totalBytes)}
+                  </span>
+                  <strong>{Math.floor(status.progress.percent)}%</strong>
+                </div>
+              </div>
+            ) : busy ? (
+              <div className={styles.loadingLine} aria-hidden="true">
+                <span />
+              </div>
+            ) : null}
+          </div>
+        )}
+
+        {actionError ? (
+          <p className={styles.actionError} role="alert">
+            {actionError}
+          </p>
+        ) : null}
+
+        <div className={styles.actions}>
+          {ready ? (
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={() => setMenuOpen(true)}
+            >
+              Open menu preview <Icon name="arrow" size={17} />
+            </button>
+          ) : failed ? (
+            <button
+              type="button"
+              className={styles.primaryButton}
+              onClick={retryConnection}
+              disabled={retrying}
+            >
+              {retrying ? 'Retrying…' : 'Retry'} <Icon name="updates" size={17} />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            className={styles.secondaryButton}
+            aria-controls="service-diagnostics"
+            aria-expanded={diagnosticsOpen}
+            onClick={() => setDiagnosticsOpen((value) => !value)}
+          >
+            {diagnosticsOpen ? 'Hide diagnostics' : 'Show diagnostics'}
+          </button>
+          {ready ? (
+            <button
+              type="button"
+              className={styles.textButton}
+              onClick={() => void restartService()}
+              disabled={retrying}
+            >
+              Restart service
+            </button>
+          ) : null}
+        </div>
+        {ready ? (
+          <p className={styles.previewNote}>
+            The manga screens are previews. Source management and reading arrive in later
+            milestones.
+          </p>
+        ) : null}
+        {diagnosticsOpen ? <Diagnostics logs={logs} error={logError} /> : null}
+      </Panel>
+      <footer className={styles.bootFooter}>
+        <span className={styles.footerDiamond}>◆</span> LOCAL BY DESIGN <span>·</span> YOUR STORIES,
+        YOUR SPACE
+      </footer>
+    </main>
+  );
+}

@@ -659,12 +659,15 @@
   font-weight: 600;
   letter-spacing: 0.12em;
   white-space: nowrap;
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
 }
 .serviceStatus > span {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: #8b9aaa;
+  background: #96cdb7;
 }
 .sectionLabel {
   padding-top: 7px;

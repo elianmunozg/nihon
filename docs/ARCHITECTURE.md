@@ -1,49 +1,77 @@
 # Architecture
 
-## Current M0 runtime
+## Current M1 runtime
 
 ```text
 Electron main
-  ├─ creates the desktop window
-  ├─ loads Vite in development or built local UI in production
-  └─ handles the explicitly permitted preload requests
-        ↑ typed contextBridge
-Electron preload
-        ↑ window.nihon
+  ├─ creates the isolated desktop window
+  ├─ SuwayomiManager
+  │    ├─ finds bundled copy, verified cache, or pinned official download
+  │    ├─ verifies archive/JAR integrity and prepares dedicated data
+  │    ├─ chooses a loopback port and waits for GraphQL readiness
+  │    ├─ publishes lifecycle/progress and bounded diagnostic logs
+  │    └─ owns bounded retries and orderly shutdown
+  │          ↓ private IPC
+  └─ independent Node guardian
+       └─ bundled Java + original NihonSidecarBootstrap
+            ├─ unmodified Suwayomi JAR on the classpath
+            ├─ stdin stop/EOF → System.exit → JVM shutdown hooks
+            └─ descendant process cleanup hook
+
+Electron main ↔ narrow preload ↔ window.nihon.suwayomi
+                                 ├─ status and subscription
+                                 ├─ recent logs
+                                 └─ restart request
+                                           ↓ dynamic ready endpoint
 React renderer
-  ├─ application shell and local navigation
-  └─ reusable UI components from packages/ui
+  ├─ themed boot/diagnostics and live connection debug screen
+  ├─ typed urql client → http://127.0.0.1:<chosen port>/api/graphql
+  └─ M0 menu preview and local appearance preferences
 ```
 
-The Electron main process has operating-system privileges. The renderer receives only the narrow API exposed by preload and has no Node.js integration. Type declarations keep the bridge contract consistent; main remains responsible for checking runtime inputs and sender origins.
+Main owns privileged process, download, filesystem, and runtime operations. The renderer remains sandboxed, with context isolation enabled and Node integration disabled. The preload exposes named app/window/service capabilities rather than raw IPC or filesystem access. Main validates the sender window, frame, and application document before servicing privileged requests.
 
-`packages/api-client` and `packages/audio` reserve separate boundaries for later milestones. There is no server child process, generated schema, extension installer, reader, download queue, backup pipeline, or audio engine in the M0 runtime.
+The urql client reads the manager's ready endpoint from preload and accepts only an HTTP `127.0.0.1` URL with an explicit port and the `/api/graphql` path. It uses generated documents and a typed error layer. The production content security policy permits loopback API requests while continuing to block external document navigation and new windows.
 
-## Planned M1 integration
+## Sidecar lifecycle and storage
+
+`SuwayomiManager` exposes typed `start`, `stop`, `restart`, `getStatus`, `onStatusChange`, and `getLogs` methods. States are `downloading`, `extracting`, `starting`, `ready`, `crashed`, and `stopped`. A start first prepares the profile, then provisions the runtime if necessary. Status includes real received/total download bytes. Readiness requires a successful GraphQL `__typename` response, with exponential polling from 100 ms up to 2 seconds and a default 120-second startup deadline.
+
+Runtime resolution is bundled resources first, the version/platform cache second, then the pinned GitHub release archive with bundled JRE. Downloads are verified by pinned byte count and SHA-256 and extracted through staging before installation. Damaged cached artifacts are repaired from a verified archive or re-downloaded. The unmodified server JAR hash is checked during runtime discovery; a cache manifest also records the Java executable hash and archive identity.
+
+The dedicated layout under Electron userData is:
 
 ```text
-Electron main
-  └─ SidecarManager
-       ├─ detect or download verified pinned Suwayomi artifact + JRE
-       ├─ reserve a free loopback port and dedicated app data directory
-       ├─ launch child process and retain diagnostics
-       ├─ wait for readiness before exposing the endpoint
-       ├─ report failure and support retry
-       └─ terminate cleanly on app exit
-
-React renderer
-  └─ typed GraphQL client
-       └─ live local Suwayomi GraphQL endpoint
+suwayomi/
+  data/                         Suwayomi server.conf, database, and future manga data
+  downloads/<pinned archive>    Verified release cache
+  runtime/<version>/<target>/   Extracted server and JRE
+  logs/sidecar.log              Active Nihon log, plus three rotated files
+  connection.json               Live endpoint/version/PID marker while ready
 ```
 
-This is a planned design, not an implemented lifecycle. The exact launch options, readiness operation, API transport behavior, and settings mutations must be discovered from the pinned release. Introspection of that running release will become the checked-in schema source for GraphQL Code Generator. Generated files must never substitute for verifying the runtime endpoint.
+Nihon initializes an empty extension-store configuration only when `server.conf` does not exist. It preserves subsequent server settings. JVM launch overrides enforce a dedicated root, loopback IP/selected port, disabled built-in WebUI/auto-open/system tray/KCEF, and headless mode. Each unexpected server exit is retried on a newly selected local port, up to two automatic restarts by default. Exhaustion or provisioning failure produces a readable `crashed` status and manual retry.
 
-No extension repository will be configured automatically. User-supplied repository URLs, extension installation, sources, library data, chapter state, downloads, categories, updates, and backup restore will be managed through Suwayomi's verified capabilities.
+Stdout and stderr feed a serialized rotating log: an approximately 1 MiB active file, three retained rotations, and the last 300 lines in memory. ANSI control sequences are stripped and individual captured lines are bounded. Suwayomi's own internal logs remain within its dedicated data directory.
+
+## Process ownership and shutdown
+
+The guardian is a separate Node process with a private IPC channel to Electron and a stdin channel to Java. On normal stop or lost Electron IPC, it sends `stop` to the original Java adapter. The adapter calls `System.exit(0)`, allowing Suwayomi's existing JVM hooks to stop Javalin and close its database. If the guardian itself dies, Java observes stdin EOF and takes the same shutdown route. An additional original `ProcessHandle` hook terminates Java descendants.
+
+The guardian force-kills the server tree after an 8-second graceful-shutdown timeout. Main waits up to 11 seconds before applying its own Java/guardian tree fallback. Windows uses targeted `taskkill /PID ... /T /F` only for those known processes; Unix uses the server process group. Main intercepts application quit and handles process/session signals where available. Forced fallback can bypass JVM cleanup; process termination and filesystem durability are separate guarantees.
+
+The Java source and small Java 17 target class files are checked in together with their hash manifest. The normal build verifies them and copies the classes beside the guardian. The development-only `build:bootstrap` command uses pinned Eclipse ECJ to rebuild that original adapter; it does not patch Suwayomi or require users to install a JDK.
+
+## Introspected API contract
+
+`npm run codegen` discovers the live ready endpoint from `connection.json`, or accepts an explicit validated loopback override. It introspects the pinned running version, validates all operation documents, and writes a stable SDL snapshot, full introspection JSON, source/version/hash metadata, full schema types, and typed operation documents. Local ports, process IDs, and timestamps are excluded from tracked generated output.
+
+The first operations cover server information, installed extensions, sources, settings get/set, library categories, and extension repositories. Suwayomi v2.4.2366 exposes repositories through `extensionStores` plus dedicated add/remove mutations; `PartialSettingsTypeInput` cannot set them. Nihon's repository helper applies that verified API. A fresh server reports zero installed extensions, the built-in Local source, a Default category, and no repository URLs.
 
 ## Later boundaries
 
 - UI components and theme tokens remain independent of source APIs and process management.
-- Renderer state uses Zustand for local UI preferences and selection. Server-owned manga data remains in the typed API layer once implemented.
+- Renderer state uses Zustand for local UI preferences and selection. Server-owned manga data remains in the typed API layer.
 - The audio package will own context playlists, event SFX, crossfades, ducking, volume, and autoplay unlocking. Main will provide constrained discovery/access to user pack files as needed.
 - Reader progress will be synchronized to the server; local UI state must not become a competing manga database.
 - Runtime data belongs in platform app data, not the source tree or installation folder.
@@ -51,4 +79,8 @@ No extension repository will be configured automatically. User-supplied reposito
 
 ## Build and test
 
-Vite builds the renderer; the desktop build also produces main and preload code. Playwright launches the real Electron executable with those built files. Unit tests cover application logic without requiring a window. Neither a successful build nor a blank-window launch alone establishes later feature acceptance.
+Vite builds the renderer; esbuild produces main, preload, and guardian bundles. Unit tests mock process/network boundaries for manager state, retries, cancellation, diagnostics, and API failures. Playwright launches real Electron and the real pinned server in isolated profiles. The separately runnable integration suite covers provisioning/cache, generated operations, and process cleanup, and skips in CI unless explicitly enabled.
+
+M9 packaging must place the server/JRE and Java bootstrap classes on the real filesystem outside ASAR, and unpack the native ZIP extractor. Java cannot load its classpath from an Electron ASAR archive. The guardian bundle must remain executable by the independent Node-mode process. M1 tests run these assets from normal built directories; no installer layout is claimed yet.
+
+M1 does not implement extension-management screens, source browsing, manga detail/library operations, a reader, downloads, backups, or audio. The menu remains a preview. No M2 work has started; non-Windows runtime behavior and KCEF challenge flows remain unverified.

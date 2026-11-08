@@ -1,0 +1,143 @@
+query NihonServerInfo {
+  aboutServer {
+    name
+    version
+    buildType
+    buildTime
+    github
+  }
+}
+
+query NihonInstalledExtensions {
+  extensions(condition: { isInstalled: true }) {
+    totalCount
+    nodes {
+      pkgName
+      name
+      lang
+      versionName
+      versionCodeLong
+      hasUpdate
+      contentWarning
+      storeIndexUrl
+    }
+  }
+}
+
+query NihonSources {
+  sources {
+    totalCount
+    nodes {
+      id
+      name
+      displayName
+      lang
+      contentWarning
+      supportsLatest
+      isConfigurable
+    }
+  }
+}
+
+fragment NihonServerSettings on SettingsType {
+  ip
+  port
+  webUIInterface
+  webUIFlavor
+  webUIChannel
+  webUIUpdateCheckInterval
+  initialOpenInBrowserEnabled
+  systemTrayEnabled
+  kcefEnabled
+  downloadsPath
+  downloadAsCbz
+  autoDownloadNewChapters
+  autoDownloadNewChaptersLimit
+  globalUpdateInterval
+  maxSourcesInParallel
+  backupPath
+  backupInterval
+  backupTime
+  backupTTL
+  debugLogsEnabled
+}
+
+query NihonSettings {
+  settings {
+    ...NihonServerSettings
+  }
+}
+
+mutation NihonSetSettings($settings: PartialSettingsTypeInput!) {
+  setSettings(input: { settings: $settings }) {
+    settings {
+      ...NihonServerSettings
+    }
+  }
+}
+
+query NihonCategories {
+  categories {
+    totalCount
+    nodes {
+      id
+      name
+      order
+      isDefaultCategory
+      includeInDownload
+      includeInUpdate
+    }
+  }
+}
+
+query NihonExtensionStores {
+  extensionStores {
+    totalCount
+    nodes {
+      indexUrl
+      name
+      isLegacy
+      extensionListUrl
+    }
+  }
+}
+
+mutation NihonAddExtensionStore($indexUrl: String!) {
+  addExtensionStore(input: { indexUrl: $indexUrl }) {
+    extensionStore {
+      indexUrl
+      name
+      isLegacy
+      extensionListUrl
+    }
+  }
+}
+
+mutation NihonRemoveExtensionStore($indexUrl: String!) {
+  removeExtensionStore(input: { indexUrl: $indexUrl }) {
+    extensionStore {
+      indexUrl
+    }
+  }
+}
+
+query NihonServerSummary {
+  aboutServer {
+    name
+    version
+  }
+  extensions(condition: { isInstalled: true }) {
+    totalCount
+  }
+  sources {
+    totalCount
+  }
+  categories {
+    totalCount
+  }
+  extensionStores {
+    nodes {
+      indexUrl
+    }
+  }
+}

@@ -5,7 +5,8 @@
 - Keep Nihon a native Electron application with a React frontend.
 - Use Suwayomi-Server for Tachiyomi/Mihon-compatible APK extensions. Do not create an extension runtime in JavaScript.
 - Ship no extension repositories by default.
-- Pin the Suwayomi release before implementing M1. Generate GraphQL types from an introspected schema from that exact release; never invent fields or payloads.
+- Keep the Suwayomi release pinned in `apps/desktop/src/main/suwayomi/config.ts`; never resolve `latest`. Verify asset names, sizes, hashes, runtime configuration, and API changes before upgrading it.
+- Generate GraphQL types from introspection of that exact running release. Never invent fields or payloads or hand-edit generated output. The stable API uses extension-store mutations for repository changes, not `setSettings`.
 - Keep runtime downloads, child processes, privileged filesystem operations, and packaging in the Electron main process. The renderer must have no Node.js integration.
 - Expose narrowly scoped, typed preload methods. Validate arguments on the receiving side. Do not expose raw IPC, shell access, or arbitrary filesystem paths.
 - Record significant implementation decisions and adaptations in `docs/DECISIONS.md`.
@@ -14,7 +15,9 @@
 
 - `apps/desktop` owns main process, preload, and renderer composition.
 - `packages/ui` owns reusable visual primitives and theme variables.
-- `packages/api-client` owns schema snapshots, generated API types, and typed client operations once M1 starts.
+- `packages/api-client` owns live schema snapshots, generated API types/documents, typed errors, and the dynamic-endpoint urql client.
+- Keep the guardian independent of Electron's lifetime. Preserve the original Java adapter's stdin/EOF shutdown behavior and process-descendant cleanup; do not replace graceful Windows shutdown with an unconditional `TerminateProcess` call.
+- The small original adapter `.class` files and their checksummed manifest are intentional runtime source assets. After changing the Java source, run `npm run build:bootstrap` and commit matching source/classes/manifest. Ordinary builds verify those hashes and need no JDK.
 - `packages/audio` owns the eventual audio engine and pack contracts.
 - Use TypeScript in strict mode. Do not use `any` without a precise comment explaining why a typed alternative is impractical.
 - Keep functions focused and typed. Prefer well-maintained dependencies and explicit package boundaries.
@@ -24,7 +27,7 @@
 
 ## Commands
 
-Use Node.js 24 LTS (minimum 22.13.0) and npm 10 or newer from the repository root.
+Use Node.js 24 LTS (minimum 22.18.0) and npm 10 or newer from the repository root.
 
 ```powershell
 npm ci
@@ -33,6 +36,10 @@ npm run check
 ```
 
 The full check runs `format:check`, `lint`, `typecheck`, `test`, and `test:e2e`; E2E global setup builds the app before launch. Use `npm run format` before checking formatting. Playwright tests launch the real built Electron app, so an interactive desktop must be available.
+
+For sidecar changes also run `npm run test:integration` locally. It starts the real pinned server, runs generated queries/settings operations, restarts from cache, and verifies process cleanup. CI skips that heavier suite unless `NIHON_RUN_INTEGRATION=1`. Tests must use isolated profiles and check resolved cleanup paths before recursively deleting them. Never terminate unrelated Java processes by name.
+
+After API changes, start the managed server, run `npm run codegen`, review the schema/operation diff, then run checks. `NIHON_GRAPHQL_ENDPOINT` may override only a validated loopback endpoint; default codegen discovers the current marker under userData. Keep generated artifacts deterministic and free of local endpoint/timestamp data.
 
 ## Milestone workflow
 

@@ -1,23 +1,41 @@
 # Nihon
 
-A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend. Suwayomi-Server will supply Tachiyomi/Mihon-compatible extension support through its GraphQL API; Nihon will not implement an Android extension runtime.
+A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
 
-## Current milestone: M0 complete
+## Current milestone: M1 complete
 
-This foundation provides the npm workspace, Electron window, isolated preload bridge, original menu shell, strict TypeScript, linting, formatting, unit tests, and desktop smoke tests. It is not yet a working manga reader. Server startup, extension management, manga browsing, reading, audio, backup import, and installer production are scheduled for later milestones. No extension repositories are configured.
+M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The original menu remains available as a preview.
+
+Manga browsing, extension-management screens, the reader, downloads, audio, backup import, gamepad navigation, and installers are still later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
 
 ## Run locally
 
-Use Node.js 24 LTS and npm 10 or newer. The project requires Node.js 22.13.0 or newer. Windows is the primary development target.
+Use Node.js 24 LTS and npm 10 or newer. The minimum Node.js version is 22.18.0, required by the pinned GraphQL Code Generator toolchain. Windows x64 is the verified runtime target.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Run commands from the repository root. `dev` starts Vite and the Electron desktop window. The first launch downloads the pinned Electron binary if it is not already cached, so that launch needs network access. Renderer changes hot reload; restart `npm run dev` after changing main or preload code. Closing the desktop window also stops the development process. No Java installation, Suwayomi download, account, or extension repository is needed for M0.
+Run commands from the repository root. `dev` starts Vite and Electron, then prepares Suwayomi. First use downloads Electron if needed and the official Suwayomi Windows archive, approximately 344 MB, unless a verified bundled or cached copy exists. The sidecar archive is checked against its pinned byte count and SHA-256 before extraction. Later launches reuse the verified cache and can start offline. No system Java installation or account is required.
 
-The interface supports mouse navigation and basic keyboard selection. Full gamepad navigation and reader controls belong to M2 and M6.
+Renderer changes hot reload; restart `npm run dev` after changing main, preload, or guardian code. Closing the desktop window stops the sidecar before the development command exits. The loading screen shows download bytes and lifecycle state. Use **Show diagnostics** to inspect recent logs and **Retry** if startup fails.
+
+The server binds only to `127.0.0.1` on a port chosen at runtime. Its data is separate from any existing Suwayomi installation: `%APPDATA%\Nihon\suwayomi\data` on a normal Windows launch. Runtime downloads, extracted files, and diagnostic logs live beside that directory. No port such as 4567 is assumed to be free.
+
+Portable assets are also selected for Linux x64 and macOS x64/arm64, but those platforms have not been run in this milestone. The pinned release has no supported Windows arm64 or Linux arm64 bundled-JRE archive; Nihon reports those combinations clearly.
+
+## Regenerate the API contract
+
+Start Nihon and wait for the connected-server screen. In a second terminal from the same repository, run:
+
+```powershell
+npm run codegen
+```
+
+The script reads the live connection marker under Nihon's user-data directory, introspects that endpoint, verifies the running release, validates the operation documents, and regenerates the committed schema snapshot and TypeScript output. `NIHON_USER_DATA_DIR` can select an isolated profile; `NIHON_GRAPHQL_ENDPOINT` can explicitly select its loopback `/api/graphql` endpoint. There is no fixed-port fallback. Codegen outputs contain no endpoint, process ID, or timestamp, so identical schemas produce identical artifacts.
+
+The urql client exposes typed operations for server information, installed extensions, sources, server settings, categories, and extension repositories. This server version changes repositories through `extensionStores` queries and dedicated add/remove mutations; repository URLs cannot be changed through `setSettings`.
 
 ## Validate
 
@@ -25,24 +43,35 @@ The interface supports mouse navigation and basic keyboard selection. Full gamep
 npm run check
 ```
 
-The aggregate check runs formatting validation, linting, typechecking, unit tests, and Playwright smoke tests against Electron. The E2E global setup builds the application once before launching it. The desktop tests require an interactive desktop session and use a temporary profile, including a real application restart to check preference persistence. Their generated reports are ignored by Git.
+The aggregate check runs formatting, lint, strict typechecking, unit tests, and real Electron smoke tests. E2E setup builds the app and prepares a verified shared test runtime; the test windows use isolated temporary profiles. The first test-runtime setup may download the release. The tests exercise boot-to-GraphQL, diagnostics, keyboard navigation, persisted appearance, normal shutdown, and forced Electron termination.
 
-M0 was verified on Windows on 2026-11-07 using Node.js 24.14.0 and npm 11.9.0: the full check passed with 18 unit tests and 2 Electron E2E tests. Both built and development windows were launched, and screenshots were inspected at normal scale and 150% scale at the minimum window size. A clean `npm ci` also completed with zero reported audit vulnerabilities. See [MILESTONES.md](docs/MILESTONES.md) for scope and limitations.
+Run the heavier real-server integration suite separately:
+
+```powershell
+npm run test:integration
+```
+
+It provisions a cold cache, queries the actual server with generated operations, checks cached startup, and verifies Java/guardian process cleanup. CI skips this suite unless `NIHON_RUN_INTEGRATION=1`. `NIHON_TEST_ARCHIVE` can supply an already downloaded official archive; its size and checksum are still verified. The E2E tests require an interactive desktop session. Generated test reports and runtime data are ignored by Git.
+
+Verified on Windows on 2026-11-07: 49 unit tests, 2 real-server integration tests, 3 Electron E2E tests, lint, strict typechecking, build, and live code generation. The normal development window reached the connected screen, and cached server startup took approximately 5.6 seconds from Java launch to GraphQL readiness on the development machine. Native window closure stopped Java and its guardian and removed the live connection marker. See [MILESTONES.md](docs/MILESTONES.md) for verification details and limits.
 
 Individual commands:
 
-| Command                | Purpose                                         |
-| ---------------------- | ----------------------------------------------- |
-| `npm run dev`          | Start the development app                       |
-| `npm start`            | Launch the previously built app                 |
-| `npm run build`        | Build the Electron main/preload and renderer    |
-| `npm run typecheck`    | Check strict TypeScript across the workspace    |
-| `npm run lint`         | Run ESLint                                      |
-| `npm run format`       | Format source and documentation                 |
-| `npm run format:check` | Check Prettier formatting                       |
-| `npm test`             | Run Vitest once                                 |
-| `npm run test:e2e`     | Launch the built app for Playwright smoke tests |
-| `npm run check`        | Run the full M0 verification sequence           |
+| Command                    | Purpose                                                               |
+| -------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`              | Start the development app                                             |
+| `npm start`                | Launch the previously built app                                       |
+| `npm run build`            | Build main, preload, guardian, and renderer; verify the Java adapter  |
+| `npm run build:bootstrap`  | Rebuild the original Java lifecycle adapter after changing its source |
+| `npm run codegen`          | Introspect the running pinned server and regenerate schema/types      |
+| `npm run typecheck`        | Check strict TypeScript across the workspace                          |
+| `npm run lint`             | Run ESLint                                                            |
+| `npm run format`           | Format source and documentation                                       |
+| `npm run format:check`     | Check Prettier formatting                                             |
+| `npm test`                 | Run Vitest once                                                       |
+| `npm run test:e2e`         | Launch the built app for Playwright smoke tests                       |
+| `npm run test:integration` | Exercise the real sidecar, cache, operations, and process cleanup     |
+| `npm run check`            | Run the aggregate verification sequence                               |
 
 `build` produces application build output, not a Windows installer. Installer and portable builds are the M9 deliverables; a `dist` command will be added with that milestone.
 
@@ -51,7 +80,7 @@ Individual commands:
 ```text
 apps/desktop/       Electron main, preload, and React renderer
 packages/ui/        Original reusable visual components
-packages/api-client/ API boundary; schema generation begins in M1
+packages/api-client/ Introspected schema, generated types/documents, and urql client
 packages/audio/     Audio boundary; engine implementation begins in M3
 audio-packs/        Documented pack template; no bundled music
 docs/               Architecture, decisions, credits, and roadmap
@@ -59,8 +88,14 @@ docs/               Architecture, decisions, credits, and roadmap
 
 Read [AGENTS.md](AGENTS.md) before changing the project. [DECISIONS.md](docs/DECISIONS.md) records implementation choices, [ARCHITECTURE.md](docs/ARCHITECTURE.md) separates current behavior from planned integration, and [MILESTONES.md](docs/MILESTONES.md) tracks remaining work. The original request is preserved in [BRIEF.md](docs/BRIEF.md).
 
-## Next milestone
+## Java adapter development
 
-M1 will pin a verified Suwayomi release, detect or download its platform build with JRE, manage a dedicated local server process, and generate GraphQL types from the running server's introspected schema. Its completion will require a real launch, health check, shutdown test, and failure recovery test. No Suwayomi version or API field is assumed by the M0 scaffold.
+Normal builds use the checked-in original Java adapter classes and verify their source/class hashes; they do not need a JDK. The adapter gives Java a stdin lifetime channel so normal close and a broken guardian pipe can run JVM shutdown hooks on Windows.
+
+After changing `NihonSidecarBootstrap.java`, set `NIHON_JAVA` to a Java 21+ executable, such as the downloaded bundled JRE, and run `npm run build:bootstrap`. The development script downloads a pinned, checksummed Eclipse ECJ compiler and regenerates the Java 17 target classes and manifest. It does not modify the Suwayomi JAR.
+
+## Remaining work
+
+M2 has not started. It will complete the theme engine, reusable menu interactions, full keyboard/gamepad navigation, and component demo. KCEF is disabled in M1; source challenge/WebView behavior and extension compatibility have not been exercised. Packaging remains M9, including installers and a final bundled-resource layout.
 
 The visual design uses original CSS/SVG assets and system fonts. No game artwork, game fonts, soundtrack, or sound effects are included. See [CREDITS.md](docs/CREDITS.md).

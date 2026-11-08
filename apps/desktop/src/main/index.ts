@@ -5,6 +5,7 @@ import type { IpcMainInvokeEvent } from 'electron';
 import { IPC_CHANNELS } from '../shared/bridge';
 import type { AppInfo } from '../shared/bridge';
 import { isTrustedRenderer, validateDevServerUrl } from './security';
+import { SuwayomiManager } from './suwayomi/SuwayomiManager';
 
 app.setName('Nihon');
 
@@ -15,6 +16,21 @@ if (!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_USER_D
 
 const hasLock = process.env.NIHON_E2E === '1' || app.requestSingleInstanceLock();
 let mainWindow: BrowserWindow | null = null;
+let manager: SuwayomiManager | null = null;
+let quitAllowed = false;
+let shutdown: Promise<void> | null = null;
+
+function shutdownAndQuit(): void {
+  if (shutdown) return;
+  shutdown = (manager?.stop() ?? Promise.resolve())
+    .catch((error: unknown) => {
+      console.error('Suwayomi shutdown failed:', error);
+    })
+    .finally(() => {
+      quitAllowed = true;
+      app.quit();
+    });
+}
 
 function trustedWindow(event: IpcMainInvokeEvent, rendererUrl: string): BrowserWindow {
   const senderWindow = BrowserWindow.fromWebContents(event.sender);
@@ -36,7 +52,7 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M0',
+      milestone: 'M1',
     };
   });
   ipcMain.handle(IPC_CHANNELS.minimize, (event) => {
@@ -49,6 +65,22 @@ function installBridge(rendererUrl: string): void {
   });
   ipcMain.handle(IPC_CHANNELS.close, (event) => {
     trustedWindow(event, rendererUrl).close();
+  });
+  ipcMain.handle(IPC_CHANNELS.sidecarStatus, (event) => {
+    trustedWindow(event, rendererUrl);
+    if (!manager) throw new Error('The local service manager is not initialized.');
+    return manager.getStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.sidecarLogs, (event) => {
+    trustedWindow(event, rendererUrl);
+    return manager?.getLogs() ?? [];
+  });
+  ipcMain.handle(IPC_CHANNELS.sidecarRestart, (event) => {
+    trustedWindow(event, rendererUrl);
+    if (!manager || shutdown) throw new Error('The application is shutting down.');
+    void manager
+      .restart()
+      .catch((error: unknown) => console.error('Suwayomi retry failed:', error));
   });
 }
 
@@ -89,6 +121,7 @@ async function createMainWindow(): Promise<void> {
   });
   window.webContents.session.setPermissionCheckHandler(() => false);
   window.once('ready-to-show', () => window.show());
+  window.on('query-session-end', () => shutdownAndQuit());
   window.on('closed', () => {
     mainWindow = null;
     for (const channel of Object.values(IPC_CHANNELS)) ipcMain.removeHandler(channel);
@@ -111,7 +144,26 @@ if (!hasLock) {
       nativeTheme.themeSource = 'dark';
       Menu.setApplicationMenu(null);
       try {
+        manager = new SuwayomiManager({
+          userDataDir: app.getPath('userData'),
+          resourcesDir:
+            !app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_RESOURCES_DIR
+              ? resolve(process.env.NIHON_TEST_RESOURCES_DIR)
+              : process.resourcesPath,
+          guardianPath: resolve(__dirname, 'guardian.cjs'),
+          ...(!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_ARCHIVE
+            ? { archivePath: resolve(process.env.NIHON_TEST_ARCHIVE) }
+            : {}),
+        });
+        manager.onStatusChange((status) => {
+          if (mainWindow && !mainWindow.webContents.isDestroyed()) {
+            mainWindow.webContents.send(IPC_CHANNELS.sidecarStatusChanged, status);
+          }
+        });
         await createMainWindow();
+        void manager
+          .start()
+          .catch((error: unknown) => console.error('Suwayomi startup failed:', error));
       } catch (error: unknown) {
         dialog.showErrorBox(
           'Nihon could not start',
@@ -133,6 +185,15 @@ if (!hasLock) {
       app.exit(1);
     });
   app.on('window-all-closed', () => {
-    if (process.platform !== 'darwin') app.quit();
+    app.quit();
   });
+  app.on('before-quit', (event) => {
+    if (!quitAllowed && manager) {
+      event.preventDefault();
+      shutdownAndQuit();
+    }
+  });
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+    process.on(signal, () => shutdownAndQuit());
+  }
 }
