@@ -6,8 +6,8 @@ The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.m
 | --------- | ------------------------------------------------------------------------------ | ---------------------------------------- |
 | M0        | Monorepo, tooling, Electron window, original shell, documentation, tests       | Complete; verified on Windows 2026-11-07 |
 | M1        | Pinned Suwayomi sidecar lifecycle and introspected typed GraphQL client        | Complete; verified on Windows 2026-11-07 |
-| M2        | Theme engine, reusable menu components, full keyboard/gamepad navigation, demo | Not started                              |
-| M3        | Audio engine, user packs, original procedural SFX, audio settings              | Not started                              |
+| M2        | Theme engine, reusable menu components, full keyboard/gamepad navigation, demo | Complete in combined M2+M3 checkpoint    |
+| M3        | Audio engine, user packs, original procedural SFX, audio settings              | Complete in combined M2+M3 checkpoint    |
 | M4        | Repository management, extensions, sources and filters                         | Not started                              |
 | M5        | Source browsing, manga detail, library and categories                          | Not started                              |
 | M6        | Reader modes, pages, preload, progress sync and controls                       | Not started                              |
@@ -53,8 +53,18 @@ Verified on Windows x64 on 2026-11-07 with Node.js 24.14.0 and npm 11.9.0:
 
 The M1 conventional commit records this milestone. Runtime archives, data, logs and generated test reports remain excluded from Git. A full OS process-tree force-kill or power loss can bypass JVM hooks; the normal, parent-only kill and guardian-only kill paths above are the tested cleanup guarantees.
 
-## M1 boundaries and next milestone
+## M1 boundaries
 
 Only Windows x64 runtime behavior is being verified. Other selected platform archives have verified metadata but have not been launched. KCEF is disabled, extension/source challenge flows are untested, and all manga feature screens remain previews. This milestone does not provide the full manga acceptance flow, audio, backup import, gamepad parity, or installers.
 
-M2 has not started. It will complete the theme engine, reusable menu components, full keyboard/gamepad navigation, and the component demo. Packaging remains M9.
+The M2+M3 checkpoint below extends this foundation. Packaging remains M9.
+
+## M2 + M3 checkpoint
+
+The combined milestone implements the original themed component layer, one keyboard/gamepad focus manager, two palettes and `#/demo`; private validated audio/wallpaper packs; copy-only KHS import; a Sound Mapper; decoded and normalized SFX with procedural defaults; streamed context music; and an original canvas backdrop with image/GIF/video alternatives. Readers and manga-source browsing remain later milestones.
+
+Verification covers 97 unit tests and five Electron scenarios: retained sidecar/menu/security behavior, appearance persistence at 150% minimum-window scale, forced-parent cleanup, generated-pack import/playback/manifest reassignment/wallpaper/volume persistence, and simulated standard-controller navigation with tab/back actions. Test media is generated sine-wave PCM and a tiny original PNG. Physical controller hardware is not available, so hardware-specific mappings are unverified.
+
+The personal KHS import mapped six MP3 effects and one later-added JPG, with no unmapped files or conflicts. Originals are outside the source tree and are never modified; no personal media is in Git or installer resources. Empty music remains silent, page turn is silent unless its 15% cursor-reuse toggle is enabled, and absent wallpapers use the original starfield. See PACK_IMPORT_NOTES.md for filenames and metadata only.
+
+The final combined checkpoint uses `feat(m2-m3): kh-style ui, audio packs and wallpaper system`. It includes the importer add-on. M4 implementation begins after this checkpoint; no M5 work is included.

@@ -13,3 +13,8 @@ playwright-report/
 *.tsbuildinfo
 Thumbs.db
 .DS_Store
+work/
+packs/
+**/packs/**
+**/KHS/**
+packs/**/*.{mp3,ogg,wav,flac,m4a,mp4,webm,gif,jpg,jpeg,png,webp}

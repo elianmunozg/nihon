@@ -1,0 +1,64 @@
+.gallery {
+  color: var(--text-muted);
+}
+.note {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 0 0 25px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.example,
+.exampleWide {
+  padding: 26px;
+}
+.exampleWide {
+  grid-column: 1/-1;
+}
+.example h2,
+.exampleWide h2 {
+  margin: 0 0 20px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 400;
+}
+.gallery p {
+  font-size: 12px;
+  line-height: 1.9;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+.gallery button:not([data-command]) {
+  cursor: pointer;
+}
+.actions button,
+.gallery [role='dialog'] button {
+  border: 1px solid var(--border);
+  border-radius: 8px 2px;
+  padding: 11px 17px;
+  color: var(--text);
+  background: linear-gradient(135deg, #244e73, #112a43);
+}
+.range {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  margin-top: 15px;
+  font-size: 11px;
+}
+.range input {
+  accent-color: var(--gold);
+}
+@media (max-width: 1100px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

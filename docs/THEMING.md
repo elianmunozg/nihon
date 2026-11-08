@@ -1,25 +1,64 @@
-# Theming
+# Theming and menu navigation
 
-The M0 interface establishes an original navy/cyan/gold command-menu direction using CSS modules and CSS custom properties. It uses no remote textures or game assets. The reusable UI package owns shared visual primitives; the renderer composes the application shell.
+Nihon's M2 menu uses original CSS/SVG geometry, translucent blue command panels, pale glowing edges, a gold selection pointer, and short unfold/slide transitions. No game artwork, logos, UI textures, audio, or fonts are copied. The display and body fonts use the user's installed operating-system font stack; there are no remote font requests or bundled font files.
 
-## Design direction
+## Theme definitions
 
-- Deep navy backgrounds with cyan panel edges and readable pale text.
-- A gold selection accent and clear keyboard focus.
-- Original SVG/CSS ornament, restrained glow, and motion that respects reduced-motion preferences.
-- Installed system fonts in M0; no external font request or bundled font file.
-- Honest empty states until the server integration can provide real content.
+The theme boundary is `apps/desktop/src/renderer/themes/`:
 
-## Editing the current theme
+- `starlight.css` supplies the midnight navy, cyan, gold, panel, border, and typography variables.
+- `lunar.css` supplies an original violet alternate palette selected by `data-theme="lunar"` on the document root.
 
-Start with the renderer's CSS modules and the shared component styles in `packages/ui`. Keep recurring colors, spacing, borders, and motion values in custom properties. Do not hard-code individual source or manga behavior into visual primitives.
+Settings → Appearance exposes the **Menu theme** selector. The selection is stored locally. Shared components consume CSS variables such as `--bg`, `--text`, `--text-muted`, `--cyan`, `--gold`, `--border`, `--panel-start`, and `--panel-end`. Add alternate palettes at this boundary and keep source/API behavior out of visual primitives.
 
-M0 is a starter theme, not the complete M2 theme engine. M2 will establish swappable theme definitions under a `src/themes/` boundary, reusable command lists, gauges, an animated cursor, shared transitions, and a component demonstration surface. It will also complete full keyboard/gamepad focus behavior and scalable UI requirements. A visible focus style is required even when animation or glow is disabled.
+Application panels remain translucent so a private pack wallpaper or the default background can show through. The wallpaper/animated-background layer is composed separately by the renderer's `audio/Backdrop.tsx`, not baked into the shared components. That layer owns the original canvas starfield, user media, dim/blur/fit treatment, focus pausing, and static/low-CPU behavior. See [AUDIO_PACKS.md](AUDIO_PACKS.md) for the media manifest and private pack storage contract.
 
-## Asset rules
+## Shared components
 
-Create decoration with original SVG, CSS, or canvas. Do not include the original game fonts, keyblade/heart emblem artwork, characters, logos, textures, or sprites. Any future self-hosted typeface must have an open redistribution license recorded in `CREDITS.md` before its files are added.
+`packages/ui` exports:
 
-## Verification
+| Component       | Purpose                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------- |
+| `CommandList`   | Stacked command buttons with a smoothly sliding gold focus highlight and original diamond pointer |
+| `Panel`         | Slanted/rounded translucent surface with a readable border                                        |
+| `InfoPanel`     | Eyebrow/title/content composition using the shared surface                                        |
+| `HelpBar`       | Keyboard or standard gamepad button prompts following the last input device                       |
+| `CurvedGauge`   | Original curved progress arc with an accessible numeric value                                     |
+| `TabBar`        | Tab selection that emits one semantic tab-switch event                                            |
+| `Dialog`        | Unfolding modal with scoped focus, back handling, and focus restoration                           |
+| `Toast`         | Accessible status feedback with optional dismissal                                                |
+| `LoadingScreen` | Original loading ornament, progress animation, and rotating tips                                  |
 
-Inspect the app at its supported minimum size and normal desktop sizes. Verify focus order and readable contrast, test the operating system's reduced-motion preference, and check any local simple-mode preference if present. Later M2 completion also requires UI scale from 80% to 150% and gamepad-only navigation.
+The existing icon, status-pill, and linear-gauge exports remain available. Reading examples in the component gallery are explicitly labeled demonstration values; they are not user library records.
+
+## One focus controller
+
+The application root wraps its content in `FocusProvider`. It discovers visible buttons, links, native inputs/selects, disclosure summaries, and explicit tab stops. Hidden, inert, or disabled controls are excluded. The provider uses one document-level keyboard/focus/click path and one standard Gamepad API poller for the whole application.
+
+| Input                           | Action                                                |
+| ------------------------------- | ----------------------------------------------------- |
+| Arrow keys / D-pad / left stick | Move focus; command lists wrap vertically             |
+| Enter / controller A            | Confirm the focused command                           |
+| Esc / controller B              | Invoke the innermost registered back action           |
+| Page Up / Page Down or LB / RB  | Switch the active visible tab group                   |
+| Tab / Shift+Tab                 | Native sequential focus; constrained to an open modal |
+
+Keyboard arrows retain normal editing behavior in ranges, selects, text fields, and editable content. With a gamepad, D-pad/stick directions change the selected native option, left/right changes a range value, and A leaves a select for the next actionable control. This avoids trapping a controller user in a mapper dropdown at the right edge of a row. Disclosure summaries also participate, so diagnostics can be opened and closed without a pointer.
+
+Back handlers register with a priority and return a cleanup function. Dialogs have priority 100, nested screens use the default 0, and the main menu fallback uses -100. Priority makes nested behavior reliable even when React mounts child effects before their parents. An open dialog scopes directional focus and traps Tab; closing restores the previous connected control.
+
+`useFocusNavigation()` exposes the last input device, semantic UI-event emission, back dispatch, and back-handler registration. The root connects these events to the audio engine. Cursor movement is emitted on actual focus changes, not repeated mouse-hover pixels. Confirm is captured before a target click's transition. Tab buttons opt out of generic confirm and emit their semantic tab sound once. Preview/Test-event controls may use `data-no-confirm-sound` to avoid mixing a generic confirm into their requested sample.
+
+## Component gallery route
+
+The **Component gallery** command opens `#/demo`, where every shared menu component can be inspected interactively. This is the desktop equivalent of the requested `/demo` page: hash routing preserves Electron's trusted local document URL when loaded from disk. The gallery contains command, panel, gauge, tab, dialog, toast, help, and loading examples. Esc/B returns to the menu. No extra backend operations are performed by the demonstration controls.
+
+## Accessibility and performance
+
+- Operating-system reduced-motion preference removes positional transitions and continuous CSS loading motion.
+- Simple mode disables glow, ornamental effects, and background particles through the root preferences and `data-simple-mode` styling.
+- Interface scale remains adjustable from 80% to 150%; native scroll/focus behavior keeps controls reachable at the minimum supported window size.
+- Focus remains visible when glow or animation is disabled. Dialogs expose labels and modal semantics; gauges expose bounded values; feedback uses status announcements.
+- Gamepad directional holds use an initial delay and a bounded repeat interval; confirm/back/shoulder actions fire on button edges.
+
+Unit coverage exercises spatial navigation, wrapping, gamepad mapping/repeat behavior, focus-based cursor events, confirm-before-transition ordering, native range handling, modal Tab containment, and leaving selects with controller A. Milestone verification must also inspect the actual Electron layout, keyboard behavior, simulated/physical gamepad limitations, Simple mode, and scale before declaring the combined milestone complete.

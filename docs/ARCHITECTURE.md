@@ -1,6 +1,28 @@
 # Architecture
 
-## Current M1 runtime
+## Current runtime (M2 + M3)
+
+The sidecar architecture below is retained. M2 + M3 add a shared focus/theme layer and private media path:
+
+```text
+Node importer (explicit command only)
+  source folder --copy--> userData/packs/<name>/manifest.json + music/sfx/wall
+
+Electron main/media/PackService
+  ├─ validates manifests and confined filesystem paths
+  ├─ narrow IPC: list/load/save mappings/cache/open packs folder
+  └─ nihon-pack://local/<pack>/<file> media streaming, Range and HEAD
+       ↓
+Renderer AudioProvider + FocusProvider
+  ├─ decoded SFX / silence offsets / RMS cache / procedural defaults
+  ├─ streamed music decks, crossfade, ducking and context preference
+  ├─ original canvas backdrop or private image/GIF/video
+  └─ App → Settings Audio/Sound Mapper/Wallpaper and #/demo
+```
+
+Only the importer accesses the original selected folder. Runtime never resolves source-folder references; manifests contain confined pack-relative paths. Personal packs are excluded from Git and installer filters. Sound mapping writes only the copied pack's JSON, while analysis writes a private cache. The audio engine has no Node/filesystem capabilities.
+
+## Retained Suwayomi runtime
 
 ```text
 Electron main
@@ -83,4 +105,4 @@ Vite builds the renderer; esbuild produces main, preload, and guardian bundles. 
 
 M9 packaging must place the server/JRE and Java bootstrap classes on the real filesystem outside ASAR, and unpack the native ZIP extractor. Java cannot load its classpath from an Electron ASAR archive. The guardian bundle must remain executable by the independent Node-mode process. M1 tests run these assets from normal built directories; no installer layout is claimed yet.
 
-M1 does not implement extension-management screens, source browsing, manga detail/library operations, a reader, downloads, backups, or audio. The menu remains a preview. No M2 work has started; non-Windows runtime behavior and KCEF challenge flows remain unverified.
+Extension-management screens, source browsing, manga detail/library operations, a reader, downloads and backups remain later milestones at this checkpoint. Non-Windows sidecar behavior and KCEF challenge flows remain unverified.

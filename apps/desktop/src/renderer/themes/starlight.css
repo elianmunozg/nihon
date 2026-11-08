@@ -1,3 +1,5 @@
+@import './lunar.css';
+
 :root {
   color-scheme: dark;
   --bg: #08111f;
@@ -5,7 +7,9 @@
   --text-muted: #8eabc3;
   --cyan: #95dcf3;
   --gold: #f3d383;
-  --border: rgb(126 182 220 / 17%);
+  --border: rgb(178 229 255 / 39%);
+  --panel-start: rgb(22 66 110 / 72%);
+  --panel-end: rgb(6 20 45 / 86%);
   --font-display: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
   --font-body: 'Segoe UI', system-ui, sans-serif;
   font-family: var(--font-body);

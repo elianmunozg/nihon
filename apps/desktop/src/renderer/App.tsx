@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { HelpBar, Icon, Panel, StatusPill } from '@nihon/ui';
+import { CommandList, HelpBar, Icon, Panel, StatusPill, useFocusNavigation } from '@nihon/ui';
 import type { IconName } from '@nihon/ui';
-import { destinations, nextMenuIndex } from './navigation';
+import { destinations } from './navigation';
 import type { Destination } from './navigation';
 import { useAppearance } from './store';
 import styles from './App.module.css';
+import { DemoScreen } from './demo/DemoScreen';
 
 function Emblem({ className = '' }: { className?: string }) {
   return (
@@ -312,7 +313,17 @@ function ServiceEmpty({
   );
 }
 
-function Settings({ version }: { version: string }) {
+function Settings({
+  version,
+  theme,
+  onThemeChange,
+  children,
+}: {
+  version: string;
+  theme: string;
+  onThemeChange: (theme: string) => void;
+  children?: ReactNode;
+}) {
   const { simpleMode, scale, setSimpleMode, setScale } = useAppearance();
   return (
     <>
@@ -370,7 +381,22 @@ function Settings({ version }: { version: string }) {
           </div>
           <span className={styles.settingValue}>System</span>
         </div>
+        <div className={styles.settingRow}>
+          <div>
+            <label htmlFor="menu-theme">Menu theme</label>
+            <p>Original color palettes for your command menu.</p>
+          </div>
+          <select
+            id="menu-theme"
+            value={theme}
+            onChange={(event) => onThemeChange(event.target.value)}
+          >
+            <option value="starlight">Starlight</option>
+            <option value="lunar">Lunar violet</option>
+          </select>
+        </div>
       </Panel>
+      {children}
       <Panel className={styles.aboutPanel} label="About Nihon">
         <Emblem />
         <div>
@@ -382,7 +408,7 @@ function Settings({ version }: { version: string }) {
         <span className={styles.aboutEdition}>DESKTOP EDITION</span>
       </Panel>
       <p className={styles.settingsNote}>
-        Reader, audio, source, and download preferences will arrive with their respective services.
+        Source, reader, and download controls arrive with their respective services.
       </p>
     </>
   );
@@ -391,16 +417,62 @@ function Settings({ version }: { version: string }) {
 export function App({
   onDiagnostics,
   serverVersion,
+  settingsContent,
+  onContextChange,
 }: {
   onDiagnostics: () => void;
   serverVersion: string;
+  settingsContent?: ReactNode;
+  onContextChange?: ((context: string) => void) | undefined;
 }) {
   const [destination, setDestination] = useState<Destination>('library');
   const [version, setVersion] = useState('0.1.0');
-  const navRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const [demoOpen, setDemoOpen] = useState(() => window.location.hash === '#/demo');
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem('nihon-theme') === 'lunar' ? 'lunar' : 'starlight';
+    } catch {
+      return 'starlight';
+    }
+  });
+  const { emit, registerBackHandler } = useFocusNavigation();
   const reduceMotion = useReducedMotion();
   const { simpleMode, scale } = useAppearance();
   const active = destinations.find((item) => item.id === destination) ?? destinations[0];
+  const navigate = useCallback(
+    (next: Destination) => {
+      if (next === destination && !demoOpen) return;
+      emit('menuClose');
+      emit('menuOpen');
+      window.location.hash = '';
+      setDemoOpen(false);
+      setDestination(next);
+    },
+    [destination, demoOpen, emit],
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.simpleMode = String(simpleMode);
+    try {
+      localStorage.setItem('nihon-theme', theme);
+    } catch {
+      /* Preference storage may be read-only. */
+    }
+  }, [theme, simpleMode]);
+  useEffect(() => {
+    onContextChange?.(demoOpen ? 'settings' : destination);
+  }, [destination, demoOpen, onContextChange]);
+  useEffect(() => {
+    const update = () => setDemoOpen(window.location.hash === '#/demo');
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+  useEffect(() => {
+    emit('menuOpen');
+    document.querySelector<HTMLElement>('[data-command="library"]')?.focus();
+    return () => emit('menuClose');
+  }, [emit]);
 
   useEffect(() => {
     let active = true;
@@ -417,25 +489,22 @@ export function App({
     };
   }, []);
 
-  useEffect(() => {
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.key === 'Escape') {
-        setDestination('library');
-        navRefs.current[0]?.focus();
-        return;
-      }
-      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
-      const focused = navRefs.current.findIndex((element) => element === document.activeElement);
-      if (focused === -1 && document.activeElement !== document.body) return;
-      event.preventDefault();
-      const index =
-        focused === -1 ? destinations.findIndex((item) => item.id === destination) : focused;
-      navRefs.current[nextMenuIndex(index, event.key === 'ArrowDown' ? 1 : -1)]?.focus();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [destination]);
+  useEffect(
+    () =>
+      registerBackHandler(() => {
+        if (demoOpen) {
+          window.location.hash = '';
+          setDemoOpen(false);
+          emit('menuClose');
+        } else if (destination !== 'library') {
+          emit('menuClose');
+          setDestination('library');
+        }
+        document.querySelector<HTMLElement>('[data-command="library"]')?.focus();
+        return true;
+      }, -100),
+    [destination, demoOpen, emit, registerBackHandler],
+  );
 
   return (
     <div
@@ -450,7 +519,7 @@ export function App({
           aria-label="Nihon home"
           onClick={(event) => {
             event.preventDefault();
-            setDestination('library');
+            navigate('library');
           }}
         >
           <Emblem />
@@ -462,36 +531,12 @@ export function App({
         <div className={styles.menuLabel}>
           <span className={styles.tinyDiamond} /> YOUR JOURNEY
         </div>
-        <nav className={styles.navigation} aria-label="Main menu">
-          {destinations.map((item, index) => (
-            <button
-              ref={(element) => {
-                navRefs.current[index] = element;
-              }}
-              type="button"
-              key={item.id}
-              className={`${styles.navItem} ${destination === item.id ? styles.navActive : ''}`}
-              aria-current={destination === item.id ? 'page' : undefined}
-              tabIndex={destination === item.id ? 0 : -1}
-              onClick={() => setDestination(item.id)}
-            >
-              {destination === item.id && (
-                <motion.span
-                  layoutId="menu-highlight"
-                  className={styles.navHighlight}
-                  transition={{ duration: reduceMotion || simpleMode ? 0 : 0.22, ease: 'easeOut' }}
-                />
-              )}
-              <Icon name={item.icon} size={21} />
-              <span>{item.label}</span>
-              {destination === item.id && (
-                <span className={styles.navPointer} aria-hidden="true">
-                  ◆
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
+        <CommandList
+          items={destinations}
+          value={destination}
+          onChange={navigate}
+          label="Main menu"
+        />
         <div className={styles.sidebarFoot}>
           <div className={styles.sidebarStar}>
             <Icon name="star" size={22} />
@@ -514,6 +559,17 @@ export function App({
             <span>YOUR READING SANCTUARY</span>
           </div>
           <div className={styles.topbarRight}>
+            <button
+              type="button"
+              className={styles.demoButton}
+              onClick={() => {
+                emit('menuOpen');
+                window.location.hash = '/demo';
+                setDemoOpen(true);
+              }}
+            >
+              Component gallery
+            </button>
             <span className={styles.localLabel}>PERSONAL SPACE</span>
             <span className={styles.profileMark}>N</span>
           </div>
@@ -521,9 +577,11 @@ export function App({
         <main id="main-content" className={styles.main}>
           <header className={styles.pageHeader}>
             <div>
-              <p className={styles.kicker}>{active.subtitle}</p>
+              <p className={styles.kicker}>
+                {demoOpen ? 'Original components, ready for your journey' : active.subtitle}
+              </p>
               <h1>
-                {active.label}
+                {demoOpen ? 'Component gallery' : active.label}
                 <span className={styles.titlePeriod}>.</span>
               </h1>
             </div>
@@ -538,19 +596,31 @@ export function App({
           </header>
           <AnimatePresence mode="wait">
             <motion.div
-              key={destination}
-              initial={{ opacity: 0, x: reduceMotion || simpleMode ? 0 : 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: reduceMotion || simpleMode ? 0 : -8 }}
+              key={demoOpen ? 'demo' : destination}
+              initial={{
+                opacity: 0,
+                x: reduceMotion || simpleMode ? 0 : 16,
+                scaleY: reduceMotion || simpleMode ? 1 : 0.97,
+              }}
+              animate={{ opacity: 1, x: 0, scaleY: 1 }}
+              exit={{
+                opacity: 0,
+                x: reduceMotion || simpleMode ? 0 : -10,
+                scaleY: reduceMotion || simpleMode ? 1 : 0.98,
+              }}
               transition={{ duration: reduceMotion || simpleMode ? 0 : 0.16 }}
               className={styles.pageContent}
             >
-              {destination === 'library' ? (
-                <Library navigate={setDestination} />
+              {demoOpen ? (
+                <DemoScreen />
+              ) : destination === 'library' ? (
+                <Library navigate={navigate} />
               ) : destination === 'settings' ? (
-                <Settings version={version} />
+                <Settings version={version} theme={theme} onThemeChange={setTheme}>
+                  {settingsContent}
+                </Settings>
               ) : (
-                <ServiceEmpty destination={destination} navigate={setDestination} />
+                <ServiceEmpty destination={destination} navigate={navigate} />
               )}
             </motion.div>
           </AnimatePresence>

@@ -22,12 +22,12 @@ export default defineConfig(({ command }) => ({
                 "default-src 'none'",
                 `script-src 'self'${command === 'serve' ? " 'unsafe-inline'" : ''}`,
                 "style-src 'self' 'unsafe-inline'",
-                "img-src 'self' data:",
+                "img-src 'self' data: nihon-pack:",
                 "font-src 'self'",
-                "media-src 'self'",
+                "media-src 'self' nihon-pack:",
                 command === 'serve'
-                  ? "connect-src 'self' http://127.0.0.1:* ws://127.0.0.1:*"
-                  : 'connect-src http://127.0.0.1:*',
+                  ? "connect-src 'self' nihon-pack: http://127.0.0.1:* ws://127.0.0.1:*"
+                  : 'connect-src nihon-pack: http://127.0.0.1:*',
                 "base-uri 'none'",
                 "form-action 'none'",
                 "frame-src 'none'",

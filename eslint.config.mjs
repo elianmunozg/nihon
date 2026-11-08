@@ -20,7 +20,7 @@ export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['**/*.{ts,tsx,mjs}'],
+    files: ['**/*.{ts,tsx,mjs,cjs}'],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

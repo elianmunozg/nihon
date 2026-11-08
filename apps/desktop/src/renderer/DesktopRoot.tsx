@@ -7,6 +7,8 @@ import type { SuwayomiStatus } from '../shared/suwayomi';
 import { App } from './App';
 import { useAppearance } from './store';
 import styles from './DesktopRoot.module.css';
+import { AudioSettings } from './audio/AudioSettings';
+import { useAudioExperience } from './audio/experience-context';
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',
@@ -116,7 +118,8 @@ export function DesktopRoot() {
   const [logError, setLogError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(true);
+  const { setScreen } = useAudioExperience();
   const [refreshIndex, setRefreshIndex] = useState(0);
   const [connection, setConnection] = useState<{
     endpoint: string;
@@ -232,13 +235,20 @@ export function DesktopRoot() {
   }
 
   if (menuOpen && ready && summary) {
-    return <App onDiagnostics={() => setMenuOpen(false)} serverVersion={summary.version} />;
+    return (
+      <App
+        onDiagnostics={() => setMenuOpen(false)}
+        serverVersion={summary.version}
+        settingsContent={<AudioSettings />}
+        onContextChange={setScreen}
+      />
+    );
   }
 
   return (
     <main
       className={`${styles.boot} ${simpleMode ? styles.simple : ''}`}
-      style={{ zoom: scale / 100 } as CSSProperties}
+      style={{ zoom: scale / 100, background: 'transparent' } as CSSProperties}
       aria-label="Local service connection"
     >
       <div className={styles.brand}>
@@ -325,7 +335,7 @@ export function DesktopRoot() {
               className={styles.primaryButton}
               onClick={() => setMenuOpen(true)}
             >
-              Open menu preview <Icon name="arrow" size={17} />
+              Open main menu <Icon name="arrow" size={17} />
             </button>
           ) : failed ? (
             <button

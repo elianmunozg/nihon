@@ -7,7 +7,16 @@ import { DesktopRoot } from './DesktopRoot';
 
 const apiMock = vi.hoisted(() => ({ create: vi.fn(), summary: vi.fn() }));
 vi.mock('@nihon/api-client', () => ({ createNihonApi: apiMock.create }));
-vi.mock('./App', () => ({ App: () => <div>Menu preview</div> }));
+vi.mock('./App', () => ({
+  App: ({ onDiagnostics }: { onDiagnostics: () => void }) => (
+    <div>
+      Menu preview<button onClick={onDiagnostics}>Open service diagnostics</button>
+    </div>
+  ),
+}));
+vi.mock('./audio/experience-context', () => ({
+  useAudioExperience: () => ({ setScreen: () => undefined }),
+}));
 
 const ready: SuwayomiStatus = {
   state: 'ready',
@@ -48,6 +57,13 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
       }),
       getLogs: vi.fn().mockResolvedValue(['[manager] Downloading the pinned release.']),
       restart: vi.fn().mockResolvedValue(undefined),
+    },
+    packs: {
+      list: vi.fn().mockResolvedValue([]),
+      load: vi.fn(),
+      saveManifest: vi.fn(),
+      saveAnalysis: vi.fn(),
+      openFolder: vi.fn(),
     },
   };
   window.nihon = bridge;
@@ -97,6 +113,7 @@ describe('desktop service connection', () => {
     render(<DesktopRoot />);
     await waitFor(() => expect(harness.bridge.suwayomi.onStatusChange).toHaveBeenCalledOnce());
     act(() => harness.emit(ready));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open service diagnostics' }));
     expect(
       await screen.findByRole('heading', { name: 'Your reading service is ready.' }),
     ).toBeVisible();
@@ -120,9 +137,7 @@ describe('desktop service connection', () => {
     render(<DesktopRoot />);
     expect(await screen.findByText('The API query timed out.')).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(
-      await screen.findByRole('heading', { name: 'Your reading service is ready.' }),
-    ).toBeVisible();
+    expect(await screen.findByText('Menu preview')).toBeVisible();
     expect(apiMock.summary).toHaveBeenCalledTimes(2);
     expect(harness.bridge.suwayomi.restart).not.toHaveBeenCalled();
   });

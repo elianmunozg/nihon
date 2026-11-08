@@ -1,5 +1,23 @@
 # Implementation decisions
 
+## 2026-11-07 — M2 + M3: original menus and private media packs
+
+The M1 baseline passed lint, strict typechecking and all 49 unit tests before implementation. The audio package previously contained only event names; this milestone implements its engine. The combined milestone includes the KHS importer add-on and uses the requested final `feat(m2-m3)` commit, rather than splitting one implementation across two competing commit subjects. M4 code is not included in this checkpoint.
+
+The shared menu layer now exports CommandList, Panel, InfoPanel, HelpBar, CurvedGauge, TabBar, Dialog, Toast and LoadingScreen. One FocusProvider owns keyboard and standard Gamepad API navigation, nested back handlers, modal focus, native controls and last-device prompts. The original navy/cyan/gold Starlight theme and violet Lunar variant use system fonts and original CSS/SVG. The gallery uses `#/demo` because Electron loads a trusted local document; hash routing preserves the preload sender check. This is the desktop route corresponding to `/demo`.
+
+Runtime packs live only under Electron userData/packs; the importer alone reads the user-selected source folder. The schema uses the user's camelCase names, replacing the earlier type-only kebab-case proposal. Zod validates manifests and preferences. Missing BGM remains silent, SFX use original synth defaults, and an absent pageTurn stays silent unless its cursor-reuse toggle is enabled at 15% gain. Missing context playlists may use the pack's mainMenu playlist before silence.
+
+SFX are decoded and preloaded, with leading-silence offsets and bounded RMS/peak gains computed in memory. Fingerprinted analyses are cached in each private pack's `.analysis.json`; media files are never rewritten. Same-file events are deduplicated over 25 ms and cursor/tab effects are rate-limited. Music uses streamed, preloaded HTML audio decks with equal-power crossfades, a short overlapping loop handoff, ducking, reader attenuation and optional blur pause. Loop timing is browser/codec dependent rather than sample-accurate. No BGM recording is bundled.
+
+The private `nihon-pack` protocol streams only supported media under the verified packs root, with Range/HEAD support for videos/music. Root, directory and JSON links are rejected; writes use unique exclusive temporary files and atomic renames. The main-process module is named `media` so the required `**/packs/**` Git exclusion cannot accidentally hide source code. Future installer filters explicitly exclude packs and KHS directories.
+
+The CLI KHS preset tests Error Select before Select, normalizes case/space/underscore spelling and preserves the odd `Voicy_ Item Get.mp3` name. Six tiny generated sine fixtures use those exact filenames in tests. Real read-only findings are in PACK_IMPORT_NOTES.md: six MP3 effects and, in a later snapshot, one user-added JPG. Import mapped all seven files with no conflicts or unmapped files. No original media bytes are present in Git, tests, or documentation. Re-import preserves SFX mappings while discovering later music/wall additions.
+
+The default backdrop is an original canvas starfield with a lower-CPU mode; Simple mode and reduced motion disable particles. User images, GIFs and muted looping videos support per-screen/global slots, fit, dim and blur. Videos pause on blur, and static/reduced-motion treatment freezes videos and GIFs without changing the source file. Wallpaper overlays retain readable text.
+
+Runtime validation uses generated test media, real Electron and the existing real Suwayomi sidecar. Physical controller hardware is not available in this workspace; standard gamepad input is exercised through API simulation and unit tests. Reader-specific audio/wallpaper settings can be previewed, but the reader itself remains a later milestone. No extension runtime is reimplemented.
+
 ## 2026-11-07 — M1 verified upstream facts (before implementation)
 
 Baseline M0 lint, strict typecheck and all 18 unit tests passed before M1 code changes. Git uses the existing local author `ELIAN.MUNOZ <elian.munoz@ucr.ac.cr>`; the repository has no remote and no commit has been pushed to an account.

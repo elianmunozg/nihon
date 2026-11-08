@@ -5,6 +5,7 @@
   "type": "module",
   "exports": "./src/index.ts",
   "peerDependencies": {
-    "react": "^19.0.0"
+    "react": "^19.0.0",
+    "framer-motion": "^14.10.1"
   }
 }

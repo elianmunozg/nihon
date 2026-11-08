@@ -18,7 +18,9 @@
 - `packages/api-client` owns live schema snapshots, generated API types/documents, typed errors, and the dynamic-endpoint urql client.
 - Keep the guardian independent of Electron's lifetime. Preserve the original Java adapter's stdin/EOF shutdown behavior and process-descendant cleanup; do not replace graceful Windows shutdown with an unconditional `TerminateProcess` call.
 - The small original adapter `.class` files and their checksummed manifest are intentional runtime source assets. After changing the Java source, run `npm run build:bootstrap` and commit matching source/classes/manifest. Ordinary builds verify those hashes and need no JDK.
-- `packages/audio` owns the eventual audio engine and pack contracts.
+- `packages/audio` owns the manifest contract, original procedural effects, Web Audio engine, and the separate Node-only importer. Never export importer filesystem code through the browser entry point.
+- Personal media belongs only in userData/packs. Never commit it, embed it in fixtures, read the Downloads source at runtime, or include it in installer resources. Import by copying; preserve original files and existing SFX assignments on re-import.
+- Pack media is served through the constrained nihon-pack protocol. Reject traversal, links that escape the packs root, linked JSON files, and unsafe writes; use new exclusive temporary files for atomic JSON updates.
 - Use TypeScript in strict mode. Do not use `any` without a precise comment explaining why a typed alternative is impractical.
 - Keep functions focused and typed. Prefer well-maintained dependencies and explicit package boundaries.
 - Use CSS modules and CSS custom properties for the original theme. Respect reduced-motion preferences, keyboard focus, and readable contrast.

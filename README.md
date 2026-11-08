@@ -2,11 +2,11 @@
 
 A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
 
-## Current milestone: M1 complete
+## Current milestone: M2 + M3
 
-M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The original menu remains available as a preview.
+M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The menu opens automatically once the service is ready; server diagnostics remain available from its footer.
 
-Manga browsing, extension-management screens, the reader, downloads, audio, backup import, gamepad navigation, and installers are still later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
+M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. Manga browsing, extension-management screens, the reader, downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
 
 ## Run locally
 
@@ -94,8 +94,16 @@ Normal builds use the checked-in original Java adapter classes and verify their 
 
 After changing `NihonSidecarBootstrap.java`, set `NIHON_JAVA` to a Java 21+ executable, such as the downloaded bundled JRE, and run `npm run build:bootstrap`. The development script downloads a pinned, checksummed Eclipse ECJ compiler and regenerates the Java 17 target classes and manifest. It does not modify the Suwayomi JAR.
 
+## Personal sounds and wallpapers
+
+Import your own folder with `npm run pack:import -- "C:\Users\elian\Downloads\KHS" --name KHS`. The command copies media into `%APPDATA%\Nihon\packs\KHS`; it never moves or changes the originals. The default KHS preset recognizes Error Select before Select and supports one file for several events. Re-import preserves SFX mappings while discovering new music and wallpaper files.
+
+Open Settings → Audio, choose the pack, and use Sound Mapper for previews, assignments and test events. Master/music/SFX volumes, per-event mute, page-turn cursor reuse, reader music level, wallpaper fit/dim/blur/static frame, and low-CPU mode persist locally. Empty music stays silent; missing wallpapers use the original animated starfield. Playback unlocks after the first keyboard, pointer, or controller interaction. No personal media is included in this repository or build.
+
+The Component gallery opens `#/demo`, the file-based desktop equivalent of `/demo`. D-pad/arrows move focus, A/Enter selects, B/Esc backs out, and bumpers/PageUp/PageDown switch tabs. See [AUDIO_PACKS.md](docs/AUDIO_PACKS.md), [THEMING.md](docs/THEMING.md), and [PACK_IMPORT_NOTES.md](docs/PACK_IMPORT_NOTES.md).
+
 ## Remaining work
 
-M2 has not started. It will complete the theme engine, reusable menu interactions, full keyboard/gamepad navigation, and component demo. KCEF is disabled in M1; source challenge/WebView behavior and extension compatibility have not been exercised. Packaging remains M9, including installers and a final bundled-resource layout.
+M4 is next: extension and source management. KCEF is disabled in M1; source challenge/WebView behavior and extension compatibility have not been exercised. Packaging remains M9, including installers and a final bundled-resource layout.
 
 The visual design uses original CSS/SVG assets and system fonts. No game artwork, game fonts, soundtrack, or sound effects are included. See [CREDITS.md](docs/CREDITS.md).

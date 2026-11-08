@@ -2,13 +2,13 @@
 
 ## Original application assets
 
-| Asset                                                               | Provenance                                               | Distribution                        |
-| ------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------- |
-| Interface geometry, stars, borders, pointers, and decorative shapes | Original CSS/SVG created for Nihon                       | Included as source                  |
-| Fonts                                                               | User-installed operating-system font stack               | No font files bundled or downloaded |
-| Background music                                                    | None                                                     | Silence                             |
-| Sound effects                                                       | None through M1; original synthesized SFX planned for M3 | No audio files bundled              |
-| Manga covers, pages, or characters                                  | None                                                     | No sample manga content bundled     |
+| Asset                                                               | Provenance                                    | Distribution                                |
+| ------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| Interface geometry, stars, borders, pointers, and decorative shapes | Original CSS/SVG created for Nihon            | Included as source                          |
+| Fonts                                                               | User-installed operating-system font stack    | No font files bundled or downloaded         |
+| Background music                                                    | None                                          | Silence                                     |
+| Sound effects                                                       | Original procedural Web Audio synthesis in M3 | Generated in memory; no audio files bundled |
+| Manga covers, pages, or characters                                  | None                                          | No sample manga content bundled             |
 
 Nihon includes no Square Enix/Disney logos, artwork, game fonts, soundtrack, sound effects, sprites, or UI textures. The command-menu treatment is original visual work inspired by a general menu interaction style.
 
@@ -30,5 +30,7 @@ The JRE version and license notices were inspected in the extracted official arc
 The GraphQL schema snapshot and generated TypeScript describe the running pinned Suwayomi API. They were generated from live introspection; no upstream implementation was copied into Nihon's extension runtime. GraphQL Code Generator, urql, GraphQL, and archive libraries keep their own package notices in installed dependencies. The lockfile records exact versions.
 
 ## Adding third-party assets
+
+User-supplied KHS sounds and wallpapers are personal pack content outside the source tree. They are not redistributed, committed, embedded in code, or copied into test fixtures. Tests generate original sine-wave PCM and a tiny programmatic wallpaper. The importer records filenames/technical metadata only in its inspection notes. Default music remains silent.
 
 Before including any asset, record its title, author, direct source, license identifier and link, required attribution, and any modifications. Verify that the license permits the intended distribution. If music licensing is uncertain, retain silence and use original procedural SFX. User-supplied audio packs are not redistributed with Nihon.

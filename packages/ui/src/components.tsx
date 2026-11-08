@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import styles from './ui.module.css';
+import { useFocusNavigation } from './focus-context';
 
 export type IconName =
   | 'library'
@@ -145,20 +146,42 @@ export function StatusPill({
 }
 
 export function HelpBar() {
+  const { device } = useFocusNavigation();
+  const gamepad = device === 'gamepad';
   return (
-    <div className={styles.helpBar} aria-label="Keyboard controls">
+    <div
+      className={styles.helpBar}
+      aria-label={gamepad ? 'Gamepad controls' : 'Keyboard controls'}
+      data-input-device={device}
+    >
       <span>
-        <kbd>↑</kbd>
-        <kbd>↓</kbd> Navigate
+        {gamepad ? (
+          <kbd>✚</kbd>
+        ) : (
+          <>
+            <kbd>↑</kbd>
+            <kbd>↓</kbd>
+          </>
+        )}{' '}
+        Navigate
       </span>
       <span>
-        <kbd>↵</kbd> Select
+        <kbd className={gamepad ? styles.gamepadA : ''}>{gamepad ? 'A' : '↵'}</kbd> Select
       </span>
       <span>
-        <kbd>esc</kbd> Back
+        <kbd className={gamepad ? styles.gamepadB : ''}>{gamepad ? 'B' : 'esc'}</kbd> Back
       </span>
       <span className={styles.tabHint}>
-        <kbd>tab</kbd> Move focus
+        {gamepad ? (
+          <>
+            <kbd>LB</kbd>
+            <kbd>RB</kbd> Tabs
+          </>
+        ) : (
+          <>
+            <kbd>tab</kbd> Move focus
+          </>
+        )}
       </span>
     </div>
   );

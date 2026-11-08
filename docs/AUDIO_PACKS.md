@@ -1,60 +1,119 @@
-# Audio packs
+# Personal audio and wallpaper packs
 
-M0 contains an empty example manifest only. Pack discovery, file playback, procedural SFX, audio settings, crossfades, ducking, and autoplay unlocking will be implemented in M3. Dropping a folder into `audio-packs/` does not play audio in this milestone.
+Nihon loads personal packs from `packs/<pack-name>/` beneath its own application data directory. On Windows the normal location is `%APPDATA%\Nihon\packs`. **Settings → Audio → Open packs folder** opens that directory. The renderer receives constrained media URLs from Electron; it has no filesystem API and never reads the Downloads directory at runtime.
 
-## Planned folder layout
+The built-in **Nihon Original** pack generates short original synth effects in memory using Web Audio. It contains no recorded audio, music, or wallpapers. Missing sound events use those procedural effects, except page turns, which are silent by default. Empty music and wallpaper sections are valid: BGM remains silent and the original animated background remains visible.
 
-```text
-audio-packs/
-  my-pack/
-    manifest.json
-    music/
-      evening.ogg
-    sfx/
-      confirm.wav
+## Import an existing folder
+
+```powershell
+npm run pack:import -- "C:\Users\elian\Downloads\KHS" --name KHS
 ```
 
-Only use audio you have permission to use. Do not redistribute game soundtracks or extracted game effects. Supported file formats are planned to be MP3, Ogg, WAV, and FLAC, subject to actual Electron codec validation in M3.
+Run this from the project root. Omitting the source defaults to the current user's `Downloads/KHS` folder; omitting the name uses the source folder's name. The importer reads the source recursively and **copies** media to Nihon's private packs directory. It never moves, edits, trims, normalizes, or deletes source files. Symbolic links, unsafe linked destinations, and overlapping source/destination directories are rejected or skipped.
 
-## Proposed version 1 manifest
+The command prints mapped files, unmapped files, conflicts, and warnings. `--dry-run` reports the proposed import without writing anything; `--json` prints a structured report. `--packs-dir <folder>` selects another destination for isolated tests or a deliberately managed installation. `NIHON_USER_DATA_DIR` can also select an isolated Nihon profile.
 
-The checked-in `audio-packs/example/manifest.json` is a silent template with no missing media references. This contract may be refined when the engine is implemented. The following illustrates a user pack after supplying the referenced files:
+Audio metadata is read with `music-metadata`. Durations below 3 seconds are SFX candidates; above 30 seconds are music candidates; the interval between them is ambiguous and retained for manual mapping. Filename keywords and explicit `music/` placement refine those candidates. Images, GIFs and MP4/WebM files are wallpaper candidates. Unsupported files are skipped with a warning. Colliding output names receive deterministic suffixes instead of silently overwriting another imported file.
+
+### Built-in KHS preset
+
+Matching is case-insensitive and ignores spacing/underscores. The `Voicy_` prefix is tolerated, including the space in `Voicy_ Item Get.mp3`. Error Select is matched **before** Select.
+
+| Filename phrase                     | Manifest events                           |
+| ----------------------------------- | ----------------------------------------- |
+| `Cursor Move`                       | `cursorMove`, `tabSwitch`                 |
+| `Select` (excluding `Error Select`) | `confirm`, `menuOpen`                     |
+| `Cancel`                            | `cancel`, `menuClose`                     |
+| `Error Select`                      | `error`                                   |
+| `Item Get`                          | `addToLibrary`, `success`, `updatesFound` |
+| `Save_Load` or `Save Load`          | `downloadComplete`, `chapterComplete`     |
+
+One copied file can serve several events; duplicate manifest values are intentional. The preset does not assign `pageTurn`. The **page-turn sound** toggle reuses `cursorMove` at 15% of its normal playback gain when no explicit `pageTurn` file exists.
+
+Re-running the importer preserves the existing SFX map, including manual Sound Mapper changes. Newly added SFX files are copied and remain available for manual assignment. Files under `KHS/music/` whose names identify `menu`, `library`, `browse`, `reader`, `settings`, or `downloads` are added to the corresponding playlists. New files under `KHS/wall/` are copied and assigned by slot keywords, falling back to `global`; an existing wallpaper assignment is preserved. Existing personal files are not removed when an input folder no longer contains them.
+
+The read-only inspection of the supplied folder is recorded in [PACK_IMPORT_NOTES.md](PACK_IMPORT_NOTES.md). It contains filenames and metadata, never media content.
+
+## Pack layout and manifest
+
+```text
+packs/
+  My Pack/
+    manifest.json
+    .analysis.json          optional playback-analysis cache, generated by Nihon
+    sfx/
+      move.wav
+      accept.wav
+    music/
+      menu.ogg
+    wall/
+      evening.webp
+```
+
+Supported audio extensions are `.mp3`, `.ogg`, `.wav`, `.flac`, and `.m4a`. Wallpaper extensions are `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.mp4`, and `.webm`. Actual decoding uses Electron/Chromium's codecs; a corrupt or unsupported audio stream produces a diagnostic instead of crashing the interface.
 
 ```json
 {
   "schemaVersion": 1,
-  "id": "my-pack",
-  "name": "My evening pack",
-  "author": "Your name",
+  "name": "My Pack",
   "music": {
-    "menu": {
-      "shuffle": false,
-      "tracks": [
-        {
-          "file": "music/evening.ogg",
-          "loopStart": 2,
-          "loopEnd": 120
-        }
-      ]
-    }
+    "mainMenu": ["music/menu.ogg"],
+    "reader": []
   },
   "sfx": {
-    "confirm": "sfx/confirm.wav"
+    "cursorMove": "sfx/move.wav",
+    "tabSwitch": "sfx/move.wav",
+    "confirm": "sfx/accept.wav",
+    "menuOpen": "sfx/accept.wav"
+  },
+  "wallpapers": {
+    "global": "wall/evening.webp"
+  },
+  "shuffle": {
+    "mainMenu": false
   }
 }
 ```
 
-Paths are relative to the pack directory. The loader must reject absolute paths, traversal, unsupported formats, missing files, and invalid loop ranges. Loop points are seconds and must satisfy `0 <= loopStart < loopEnd <= duration`. Missing contexts remain silent; missing SFX may use original procedural defaults once implemented.
+The smallest useful personal manifest is also valid:
 
-The vocabulary exported by `packages/audio` defines music contexts as `menu`, `library`, `browse`, `reader`, `settings`, and `downloads`.
+```json
+{
+  "schemaVersion": 1,
+  "name": "Silent Pack",
+  "music": {},
+  "sfx": {},
+  "wallpapers": {}
+}
+```
 
-The exported SFX events are `cursor-move`, `confirm`, `cancel`, `menu-open`, `menu-close`, `tab-switch`, `error`, `success`, `download-complete`, `page-turn`, `chapter-complete`, `add-to-library`, `new-updates`, and `extension-installed`. These type-level names do not yet trigger playback.
+All paths are relative to the pack directory and use `/`. Absolute paths, drive letters, `..`, empty segments and backslashes are rejected. Zod validates manifests, recognized keys, supported path extensions, file inventory and loop ranges. Broken manifests appear as invalid packs with a readable reason. Missing files appear as warnings; unavailable event audio uses the procedural fallback or silence.
 
-## Engine requirements for M3
+Music contexts are `mainMenu`, `library`, `browse`, `reader`, `settings` and `downloads`. A missing or empty context playlist falls back to that pack's `mainMenu` playlist, then to silence. Shared fallback music continues at its current position when changing menu screens; reader attenuation still follows the requested reader context. Use the reader-mute setting for a deliberately silent reader. Wallpaper slots are `global`, `mainMenu`, `library`, `browse`, `reader`, `settings` and `downloads`; the global slot covers screens without a specific wallpaper.
 
-- Unlock audio after the first deliberate user interaction.
-- Persist master, music, and SFX volumes; allow category mute and pack reload.
-- Crossfade context music, support playlist shuffle and loop points, and duck music while SFX play.
-- Rate-limit cursor movement effects.
-- Offer reader volume reduction/mute and optional pause on window blur.
-- Keep the shipped BGM silent unless a licensed track has been verified and documented in `CREDITS.md`.
+SFX events are `cursorMove`, `confirm`, `cancel`, `menuOpen`, `menuClose`, `tabSwitch`, `pageTurn`, `error`, `success`, `addToLibrary`, `chapterComplete`, `downloadComplete`, `updatesFound` and `extensionInstalled`.
+
+Optional `files` inventory entries have `path`, `kind` (`sfx`, `music` or `wall`), and optional `duration` in seconds and `bytes`. The importer writes them; runtime discovery also finds media dropped into the pack later. Optional `loopPoints` maps an audio path to `{ "start": 2, "end": 120 }` in seconds, with nonnegative start and end greater than start. `shuffle` can enable shuffle separately for each music context.
+
+## Sound Mapper
+
+Open **Settings → Audio → Sound Mapper** after selecting a personal pack. Every supported file is listed with its current assignments. **Play preview / Stop preview** auditions audio or displays a wallpaper. The assignment dropdown can add the same file to several events, playlists or wallpaper slots. Selecting an SFX event replaces its previous file; **Clear assignments** removes all assignments for that file without removing the file itself.
+
+**Save mapping** writes only `manifest.json`, reloads the pack, and preloads the updated SFX. **Test event** plays the chosen event through the current mix settings. The built-in procedural pack is read-only. Keyboard and gamepad navigation use the same application focus manager as the rest of the menus.
+
+## Playback and analysis
+
+At pack load, all mapped SFX and SFX inventory files are decoded into `AudioBuffer`s. Playback creates a source from the already decoded buffer, avoiding a fetch or decode in the interaction path. Cursor movement fires on focus change, is limited to one effect per 65 ms, and is never queued. If several events reference the same file in one interaction, a 25 ms shared-file guard prevents duplicate playback.
+
+SFX analysis finds leading silence and calculates RMS, peak level and a bounded normalization gain. Playback starts at the stored offset with a short attack allowance; the original file and decoded PCM remain unchanged. Encoded-content SHA-256 fingerprints invalidate stale analysis. Electron saves the results in the copied pack's `.analysis.json`, together with copied-file size/modification metadata. Removing the cache simply makes the next load analyze the files again. Music remains streamed and uses the music mix bus rather than full-file decoding or SFX normalization.
+
+The engine unlocks after deliberate user input. Confirm sounds are scheduled before the corresponding transition; cancel and menu events follow the shared navigation actions. Master, music and SFX volume/mute, event mutes, reader attenuation, optional pitch variation, blur pause and crossfade duration are saved locally.
+
+Music uses preloaded media-element streams and equal-power transitions between screen contexts. A second stream is prepared ahead of a playlist/loop boundary and overlapped briefly to avoid an end-of-file silence gap. This is a local streaming overlap, not a promise of sample-exact compressed-codec loop points. SFX temporarily duck the music bus; restoring it does not alter the saved volume. Reader music can be lowered or muted. With blur pause enabled, music pauses when the window loses focus.
+
+## Wallpapers and hygiene
+
+The wallpaper settings control cover/contain fitting, dimming, blur, static video frames and the low-CPU starfield. Videos are muted and looped; they pause on window blur. Simple mode and reduced-motion preferences disable ambient animation and use still video frames. A dark overlay keeps menu text readable. Missing wallpaper slots retain the original canvas background.
+
+Personal packs are application data, not repository assets. Git ignores pack folders and KHS directories; installer configuration excludes them. Neither the installer nor source archives include the user's music, sound effects or wallpapers. Tests create tiny original sine-wave files at runtime. No game soundtrack, recorded game effect, wallpaper or other personal media is embedded in code or documentation.

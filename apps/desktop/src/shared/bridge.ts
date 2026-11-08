@@ -1,3 +1,7 @@
+import type { SuwayomiStatus } from './suwayomi';
+import type { LoadedPack, PackSummary } from './packs';
+import type { AnalysisCache, PackManifest } from '@nihon/audio';
+
 export interface AppInfo {
   name: string;
   version: string;
@@ -18,6 +22,13 @@ export interface NihonBridge {
     getLogs(): Promise<string[]>;
     restart(): Promise<void>;
   };
+  packs: {
+    list(): Promise<PackSummary[]>;
+    load(id: string): Promise<LoadedPack>;
+    saveManifest(id: string, manifest: PackManifest): Promise<LoadedPack>;
+    saveAnalysis(id: string, analysis: AnalysisCache): Promise<void>;
+    openFolder(): Promise<void>;
+  };
 }
 
 export const IPC_CHANNELS = {
@@ -29,5 +40,9 @@ export const IPC_CHANNELS = {
   sidecarStatusChanged: 'nihon:suwayomi:status-changed',
   sidecarLogs: 'nihon:suwayomi:logs',
   sidecarRestart: 'nihon:suwayomi:restart',
+  packList: 'nihon:packs:list',
+  packLoad: 'nihon:packs:load',
+  packSave: 'nihon:packs:save',
+  packAnalysis: 'nihon:packs:analysis',
+  packOpen: 'nihon:packs:open',
 } as const;
-import type { SuwayomiStatus } from './suwayomi';

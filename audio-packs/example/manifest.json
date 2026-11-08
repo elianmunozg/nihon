@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "example-silent",
   "name": "Silent template",
-  "author": "Nihon",
   "music": {
-    "menu": { "shuffle": false, "tracks": [] },
-    "library": { "shuffle": false, "tracks": [] },
-    "browse": { "shuffle": false, "tracks": [] },
-    "reader": { "shuffle": false, "tracks": [] },
-    "settings": { "shuffle": false, "tracks": [] },
-    "downloads": { "shuffle": false, "tracks": [] }
+    "mainMenu": [],
+    "library": [],
+    "browse": [],
+    "reader": [],
+    "settings": [],
+    "downloads": []
   },
-  "sfx": {}
+  "sfx": {},
+  "wallpapers": {},
+  "files": []
 }

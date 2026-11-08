@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron';
 import { IPC_CHANNELS } from '../shared/bridge';
 import type { AppInfo, NihonBridge } from '../shared/bridge';
 import type { SuwayomiStatus } from '../shared/suwayomi';
+import type { LoadedPack, PackSummary } from '../shared/packs';
 
 // Expose named capabilities; never expose ipcRenderer, Node, or arbitrary channels.
 const bridge: NihonBridge = {
@@ -21,6 +22,15 @@ const bridge: NihonBridge = {
       ipcRenderer.on(IPC_CHANNELS.sidecarStatusChanged, handler);
       return () => ipcRenderer.removeListener(IPC_CHANNELS.sidecarStatusChanged, handler);
     },
+  },
+  packs: {
+    list: (): Promise<PackSummary[]> => ipcRenderer.invoke(IPC_CHANNELS.packList),
+    load: (id): Promise<LoadedPack> => ipcRenderer.invoke(IPC_CHANNELS.packLoad, id),
+    saveManifest: (id, manifest): Promise<LoadedPack> =>
+      ipcRenderer.invoke(IPC_CHANNELS.packSave, id, manifest),
+    saveAnalysis: (id, analysis): Promise<void> =>
+      ipcRenderer.invoke(IPC_CHANNELS.packAnalysis, id, analysis),
+    openFolder: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.packOpen),
   },
 };
 

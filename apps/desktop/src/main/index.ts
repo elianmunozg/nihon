@@ -1,11 +1,25 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, shell } from 'electron';
 import type { IpcMainInvokeEvent } from 'electron';
 import { IPC_CHANNELS } from '../shared/bridge';
 import type { AppInfo } from '../shared/bridge';
 import { isTrustedRenderer, validateDevServerUrl } from './security';
 import { SuwayomiManager } from './suwayomi/SuwayomiManager';
+import { PackService } from './media/PackService';
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'nihon-pack',
+    privileges: {
+      standard: true,
+      secure: true,
+      supportFetchAPI: true,
+      stream: true,
+      corsEnabled: true,
+    },
+  },
+]);
 
 app.setName('Nihon');
 
@@ -17,6 +31,7 @@ if (!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_USER_D
 const hasLock = process.env.NIHON_E2E === '1' || app.requestSingleInstanceLock();
 let mainWindow: BrowserWindow | null = null;
 let manager: SuwayomiManager | null = null;
+let packs: PackService | null = null;
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
 
@@ -52,7 +67,7 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M1',
+      milestone: 'M2+M3',
     };
   });
   ipcMain.handle(IPC_CHANNELS.minimize, (event) => {
@@ -81,6 +96,31 @@ function installBridge(rendererUrl: string): void {
     void manager
       .restart()
       .catch((error: unknown) => console.error('Suwayomi retry failed:', error));
+  });
+  const requirePacks = (event: IpcMainInvokeEvent): PackService => {
+    trustedWindow(event, rendererUrl);
+    if (!packs) throw new Error('Pack storage is not initialized.');
+    return packs;
+  };
+  const requireId = (id: unknown): string => {
+    if (typeof id !== 'string') throw new Error('A pack identifier is required.');
+    return id;
+  };
+  ipcMain.handle(IPC_CHANNELS.packList, (event) => requirePacks(event).list());
+  ipcMain.handle(IPC_CHANNELS.packLoad, (event, id: unknown) =>
+    requirePacks(event).load(requireId(id)),
+  );
+  ipcMain.handle(IPC_CHANNELS.packSave, (event, id: unknown, manifest: unknown) =>
+    requirePacks(event).saveManifest(requireId(id), manifest),
+  );
+  ipcMain.handle(IPC_CHANNELS.packAnalysis, (event, id: unknown, analysis: unknown) =>
+    requirePacks(event).saveAnalysis(requireId(id), analysis),
+  );
+  ipcMain.handle(IPC_CHANNELS.packOpen, async (event) => {
+    const service = requirePacks(event);
+    await service.list();
+    const error = await shell.openPath(service.root);
+    if (error) throw new Error(`Cannot open the packs folder: ${error}`);
   });
 }
 
@@ -144,6 +184,8 @@ if (!hasLock) {
       nativeTheme.themeSource = 'dark';
       Menu.setApplicationMenu(null);
       try {
+        packs = new PackService(app.getPath('userData'));
+        protocol.handle('nihon-pack', (request) => packs!.mediaResponse(request));
         manager = new SuwayomiManager({
           userDataDir: app.getPath('userData'),
           resourcesDir:
