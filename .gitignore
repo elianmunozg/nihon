@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-electron/
+release/
+coverage/
+test-results/
+playwright-report/
+.vite/
+.env
+.env.*
+!.env.example
+*.log
+*.tsbuildinfo
+Thumbs.db
+.DS_Store
