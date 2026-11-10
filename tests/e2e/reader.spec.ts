@@ -184,6 +184,9 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
     app = await launch(profile);
     let page = await app.firstWindow();
     await prepare(app, page);
+    const webgpuAvailable = await page.evaluate(async () =>
+      Boolean(await navigator.gpu?.requestAdapter()),
+    );
     await page.getByRole('button', { name: 'Start reading', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Retry page 1', exact: true })).toBeVisible();
     failFirst = false;
@@ -200,12 +203,59 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
           .getByLabel('Image fit', { exact: true })
           .selectOption(['screen', 'width', 'height', 'original'][styleIndex]!);
         await dialog.getByLabel('Top bar mode', { exact: true }).selectOption('simple');
+        await dialog
+          .getByLabel('Upscaling', { exact: true })
+          .selectOption(styleIndex % 2 ? 'quality' : 'fast');
+        await dialog.getByLabel('Upscale sharpness', { exact: true }).fill('55');
         await dialog.getByRole('button', { name: 'Done', exact: true }).click();
         await expect(reader).toHaveAttribute('data-style', style);
         await expect(reader).toHaveAttribute('data-direction', direction);
         await page.getByRole('region', { name: 'Reading pages' }).focus();
         await page.keyboard.press('Home');
         await expect(page.getByTestId('reader-page')).toHaveText('1 / 6');
+        await expect
+          .poll(() => reader.locator('[data-page-ready="1"]').getAttribute('data-upscaler'), {
+            timeout: 20000,
+          })
+          .toMatch(/^(webgpu|webgl|smoothing)$/);
+        if (webgpuAvailable)
+          await expect(reader.locator('[data-page-ready="1"]')).toHaveAttribute(
+            'data-upscaler',
+            'webgpu',
+            { timeout: 20000 },
+          );
+        if (styleIndex === 0 && direction === 'ltr')
+          console.log(
+            '[reader graphics]',
+            await reader.locator('[data-page-ready="1"]').evaluate((element) => ({
+              backend: element.getAttribute('data-upscaler'),
+              note: element.getAttribute('data-upscaler-note'),
+            })),
+          );
+        const pixels = await reader
+          .locator('[data-page-ready="1"] canvas')
+          .last()
+          .evaluate((canvas) => {
+            const element = canvas as HTMLCanvasElement;
+            const pixel = element
+              .getContext('2d')!
+              .getImageData(
+                Math.floor(element.width / 2),
+                Math.floor(element.height / 2),
+                1,
+                1,
+              ).data;
+            return {
+              width: element.width,
+              height: element.height,
+              alpha: pixel[3],
+              color: pixel[0]! + pixel[1]! + pixel[2]!,
+            };
+          });
+        expect(pixels.width).toBeGreaterThan(0);
+        expect(pixels.height).toBeGreaterThan(0);
+        expect(pixels.alpha).toBe(255);
+        expect(pixels.color).toBeGreaterThan(100);
         if (style === 'double')
           await expect
             .poll(() =>
@@ -220,6 +270,10 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
           style === 'strip' ? 'Space' : direction === 'ltr' ? 'ArrowRight' : 'ArrowLeft',
         );
         await expect(page.getByTestId('reader-page')).not.toHaveText('1 / 6');
+        if (style === 'double') {
+          await page.keyboard.press(direction === 'ltr' ? 'ArrowRight' : 'ArrowLeft');
+          await expect(page.getByTestId('reader-page')).toHaveText('4 / 6');
+        }
       }
     await page.keyboard.press('g');
     await page.keyboard.press('+');
@@ -231,7 +285,57 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
     await settings.getByLabel('Reading direction', { exact: true }).selectOption('ltr');
     await settings.getByRole('checkbox', { name: 'Use preferences only for this manga' }).check();
     await settings.getByRole('button', { name: 'Done', exact: true }).click();
-    await page.getByRole('region', { name: 'Reading pages' }).focus();
+    const readingPane = page.getByRole('region', { name: 'Reading pages' });
+    await readingPane.focus();
+    await page.keyboard.press('Home');
+    const bounds = await readingPane.boundingBox();
+    if (!bounds) throw new Error('Reading viewport missing.');
+    await readingPane.click({ position: { x: bounds.width * 0.9, y: bounds.height * 0.5 } });
+    await expect(page.getByTestId('reader-page')).toHaveText('2 / 6');
+    await page.mouse.wheel(0, 180);
+    await expect(page.getByTestId('reader-page')).toHaveText('3 / 6');
+    await readingPane.dblclick({ position: { x: bounds.width * 0.5, y: bounds.height * 0.5 } });
+    await expect(reader).toHaveAttribute('data-zoom', '2.00');
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByTestId('reader-page')).toHaveText('3 / 6');
+    await expect
+      .poll(() => readingPane.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+    await page.keyboard.press('ArrowLeft');
+    await expect.poll(() => readingPane.evaluate((element) => element.scrollLeft)).toBe(0);
+    await pressGamepad(page, 15);
+    await expect(page.getByTestId('reader-page')).toHaveText('3 / 6');
+    await expect
+      .poll(() => readingPane.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+    await pressGamepad(page, 14);
+    await expect.poll(() => readingPane.evaluate((element) => element.scrollLeft)).toBe(0);
+    await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5);
+    await page.mouse.down();
+    await page.mouse.move(bounds.x + bounds.width * 0.3, bounds.y + bounds.height * 0.5, {
+      steps: 4,
+    });
+    await page.mouse.up();
+    await expect
+      .poll(() => readingPane.evaluate((element) => element.scrollLeft))
+      .toBeGreaterThan(0);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up('Control');
+    await expect(reader).toHaveAttribute('data-zoom', '2.20');
+    await page.keyboard.press('0');
+    await page.keyboard.press('f');
+    await expect
+      .poll(() =>
+        app!.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.isFullScreen()),
+      )
+      .toBe(true);
+    await page.keyboard.press('f');
+    await expect
+      .poll(() =>
+        app!.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.isFullScreen()),
+      )
+      .toBe(false);
     await page.keyboard.press('End');
     await expect(page.locator('[data-page-ready="6"]')).toBeVisible();
     await expect.poll(() => manga.chapters.nodes[0]?.isRead).toBe(true);

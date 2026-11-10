@@ -1,7 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { ImageFit, ReadingDirection, ReadingStyle } from './model';
+import type { UpscaleMode } from './upscaling/upscaler';
 export interface ReaderPreferences {
+  upscaleMode: UpscaleMode;
+  sharpness: number;
   style: ReadingStyle;
   direction: ReadingDirection;
   fit: ImageFit;
@@ -14,6 +17,8 @@ export interface ReaderPreferences {
   autoAdvance: boolean;
 }
 export const DEFAULT_READER: ReaderPreferences = {
+  upscaleMode: 'off',
+  sharpness: 0.4,
   style: 'single',
   direction: 'ltr',
   fit: 'screen',
@@ -32,6 +37,13 @@ export function parseReaderPreferences(value: unknown): ReaderPreferences {
       ? Math.max(0, Math.min(max, Math.round(value)))
       : fallback;
   return {
+    upscaleMode: ['off', 'fast', 'quality'].includes(data.upscaleMode ?? '')
+      ? data.upscaleMode!
+      : 'off',
+    sharpness:
+      typeof data.sharpness === 'number' && Number.isFinite(data.sharpness)
+        ? Math.max(0, Math.min(1, data.sharpness))
+        : 0.4,
     style: ['strip', 'single', 'double', 'plus'].includes(data.style ?? '')
       ? data.style!
       : 'single',

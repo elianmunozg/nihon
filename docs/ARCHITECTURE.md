@@ -14,9 +14,15 @@ flowchart LR
   Reader --> Scheduler[Two-load scheduler / cancellation]
   Scheduler --> Cache[96 MiB decoded LRU]
   Cache --> Tiles[Visible page slices / virtual strip]
+  Tiles --> Worker[Upscaler worker / bounded tile queue]
+  Worker --> GPU[Anime4K WebGPU or original WebGL]
+  GPU --> Enhanced[Enhanced visible tile]
+  Worker --> Smoothing[High-quality smoothing fallback]
 ```
 
 Reader style/direction/fit/pairing are pure functions. Local global/per-manga preferences do not replace server reading progress. The reader reuses the existing focus/gamepad and audio providers, reserves space for auto-hiding chrome, and restores the underlying detail focus on close. Page URL resolution is origin/path constrained. Main validates progress IPC and drains its generated writes before server shutdown. See DECISIONS.md for index semantics, pairing, resource limits and failure behavior.
+
+The `Upscaler` interface isolates enhancement from page loading, layout and progress. Its worker owns GPU contexts, pipelines, intermediate resources and serial execution. Transferable tiles are bounded and replace stale queued work; originals are painted immediately. WebGPU imports the pinned package lazily, WebGL is an original shader fallback and 2D smoothing is the final fallback. The renderer monitors frame time and can stop the worker with a notice. Only same-origin worker scripts are allowed by CSP. License text is copied through Vite's public assets. Optional external AI tooling is not implemented.
 
 ## M5 catalog and library
 

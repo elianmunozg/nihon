@@ -21,8 +21,12 @@ Use Reader preferences for global defaults or enable **Use preferences only for 
 
 When chrome controls have focus, controller directions/A operate those controls. Y/X opens reader preferences from the reading surface. The chapter drawer supports search. Reaching past either chapter boundary opens a transition; optional auto-advance waits 2.5 seconds and can be canceled.
 
+When an image overflows the viewport, arrows/D-pad/stick pan in that axis and the wheel scrolls within the page. Space, PageUp/PageDown, the page buttons and controller A still turn pages in paged styles. Oversized mixed spreads align at the top, and changing direction repaints cropped tiles in their new positions.
+
 Loaded final pages mark the chapter read; Long Strip waits until the last page's bottom is reached. Progress is debounced for 600ms in main and flushed before normal window shutdown. Errors stay readable with retry controls. Empty/removed chapters do not invent page content or read progress.
 
 Page loads and decoded caches are bounded; very large images are reduced above eight megapixels. This can soften extreme webtoon pages at high zoom. Only visible slices are painted, the strip is windowed, and jumps cancel obsolete loads. A corrupt/failed image keeps its own retry placeholder. Runtime pages are private and never committed or bundled.
 
-Level 1 shader upscaling is the next M6 checkpoint. Optional Level 2 AI/Vulkan upscaling is not implemented and no external AI runtime is downloaded. M7 has not started.
+Reader preferences include **Off / Fast / Quality** upscaling and sharpness. Fast enhances lines and resamples; Quality adds CNN reconstruction when WebGPU is available. A worker processes only visible tiles while originals stay readable. The fallback chain is WebGPU → WebGL → high-quality smoothing. WebGL Quality approximates enhancement rather than running the CNN. Sustained slow frames or a timed-out worker pause enhancement with a notice and Retry. Working-set caps can soften large pages; use Off to retain the original decoded image. Dependency provenance, maintenance limits and bundled MIT notices are documented in CREDITS.md and DECISIONS.md.
+
+Optional Level 2 AI/Vulkan upscaling is not implemented, its control is disabled, and no external AI runtime/models are downloaded. M7 has not started.

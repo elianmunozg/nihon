@@ -25,6 +25,7 @@ export default defineConfig(({ command }) => ({
                 "img-src 'self' data: blob: nihon-pack: nihon-cover: http://127.0.0.1:*",
                 "font-src 'self'",
                 "media-src 'self' nihon-pack:",
+                "worker-src 'self'",
                 command === 'serve'
                   ? "connect-src 'self' nihon-pack: http://127.0.0.1:* ws://127.0.0.1:*"
                   : 'connect-src nihon-pack: http://127.0.0.1:*',
@@ -48,5 +49,6 @@ export default defineConfig(({ command }) => ({
     },
   },
   server: { host: '127.0.0.1', port: 5173 },
+  worker: { format: 'es' },
   build: { outDir: 'dist', emptyOutDir: true, target: 'chrome130' },
 }));

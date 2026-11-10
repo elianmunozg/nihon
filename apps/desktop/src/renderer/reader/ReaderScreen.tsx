@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useReducer,
@@ -29,6 +30,7 @@ import {
 import type { PageSize } from './model';
 import { useReaderSettings } from './preferences';
 import { ReaderPreferencesDialog } from './ReaderPreferences';
+import { WorkerUpscaler } from './upscaling/upscaler';
 import styles from './reader.module.css';
 
 const pageKey = (chapter: number, index: number) => `${chapter}:${index}`;
@@ -56,6 +58,15 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   const [fullscreen, setFullscreen] = useState(false);
   const [nextPages, setNextPages] = useState<Pages | null>(null);
   const [closing, setClosing] = useState(false);
+  const [upscaleNotice, setUpscaleNotice] = useState('');
+  const [upscaleVersion, setUpscaleVersion] = useState(0);
+  const [upscaler] = useState(
+    () =>
+      new WorkerUpscaler((message) => {
+        setUpscaleNotice(message);
+        if (message) setOverlay(true);
+      }),
+  );
   const root = useRef<HTMLDivElement>(null),
     pane = useRef<HTMLDivElement>(null);
   const initialPage = useRef<number | null>(null);
@@ -137,11 +148,13 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       original.setAttribute('aria-hidden', 'true');
     }
     live.current = true;
+    upscaler.resume();
     scheduler.resume();
     pane.current?.focus();
     return () => {
       live.current = false;
       scheduler.dispose();
+      upscaler.dispose();
       if (original) {
         original.inert = oldInert ?? false;
         if (oldHidden === null || oldHidden === undefined) original.removeAttribute('aria-hidden');
@@ -150,7 +163,8 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       clearTimeout(clickTimer.current);
       if (fullRef.current) void window.nihon.window.setFullscreen(false);
     };
-  }, [scheduler]);
+  }, [scheduler, upscaler]);
+  useEffect(() => upscaler.setMode(prefs.upscaleMode), [upscaler, prefs.upscaleMode]);
   useEffect(() => {
     const previous = previousMusic.current;
     setScreen('reader');
@@ -381,13 +395,16 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     if (prefs.pageTurnSound) play('pageTurn', { pageTurnSound: true });
   }
   function turn(step: -1 | 1) {
+    if (loading || !pages.length) return;
     if (transition) {
       if (step > 0 && transition === 'end' && next) changeChapter(next.id);
       else if (step < 0 && transition === 'start' && previous) changeChapter(previous.id);
       else setTransition(null);
       return;
     }
-    const target = prefs.style === 'strip' ? page + step : groups[groupIndex + step]?.[0];
+    const adjacent = groups[groupIndex + step];
+    const target =
+      prefs.style === 'strip' ? page + step : adjacent ? Math.min(...adjacent) : undefined;
     if (target === undefined || target < 0 || target >= pages.length) {
       setTransition(step > 0 ? 'end' : 'start');
       setOverlay(true);
@@ -408,6 +425,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     [focusPage, resetLoad],
   );
   function chapterStep(step: -1 | 1) {
+    if (loading || !book) return;
     const chapter = step > 0 ? next : previous;
     if (chapter) changeChapter(chapter.id);
     else {
@@ -418,15 +436,42 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   function changeZoom(value: number) {
     setZoom(Math.max(0.25, Math.min(5, value)));
   }
+  function pan(direction: 'left' | 'right' | 'up' | 'down') {
+    const node = pane.current;
+    if (!node) return false;
+    const horizontal = direction === 'left' || direction === 'right';
+    if (
+      horizontal
+        ? node.scrollWidth <= node.clientWidth + 1
+        : node.scrollHeight <= node.clientHeight + 1
+    )
+      return false;
+    node.scrollBy({
+      left: horizontal ? (direction === 'right' ? 1 : -1) * node.clientWidth * 0.45 : 0,
+      top: horizontal ? 0 : (direction === 'down' ? 1 : -1) * node.clientHeight * 0.45,
+      behavior: 'instant',
+    });
+    return true;
+  }
   function toggleMenu() {
     setOverlay((value) => !value);
     focusPage();
   }
   async function toggleFullscreen() {
-    const value = !fullscreen;
-    await window.nihon.window.setFullscreen(value);
+    const previous = fullRef.current;
+    const value = !previous;
     fullRef.current = value;
     setFullscreen(value);
+    try {
+      await window.nihon.window.setFullscreen(value);
+    } catch {
+      if (fullRef.current === value) {
+        fullRef.current = previous;
+        setFullscreen(previous);
+      }
+      setSaveState('Could not change fullscreen. Try the Fullscreen button.');
+      play('error');
+    }
   }
   useEffect(
     () =>
@@ -449,106 +494,116 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     const timer = setTimeout(() => changeChapter(target.id), 2500);
     return () => clearTimeout(timer);
   }, [transition, prefs.autoAdvance, next, previous, changeChapter]);
+  const keyboard = useEffectEvent((event: Event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const key = event.detail as KeyboardEvent;
+    if (
+      key.target instanceof HTMLInputElement ||
+      key.target instanceof HTMLSelectElement ||
+      key.target instanceof HTMLTextAreaElement
+    )
+      return;
+    if (key.ctrlKey || key.altKey || key.metaKey) return;
+    const rtl = prefs.direction === 'rtl';
+    let used = true;
+    if (key.key === 'ArrowRight') {
+      if (!pan('right')) turn(rtl ? -1 : 1);
+    } else if (key.key === 'ArrowLeft') {
+      if (!pan('left')) turn(rtl ? 1 : -1);
+    } else if (key.key === 'ArrowDown') {
+      if (!pan('down')) turn(1);
+    } else if (key.key === 'ArrowUp') {
+      if (!pan('up')) turn(-1);
+    } else if (key.key === 'PageDown' || key.key === ' ') {
+      if (prefs.style === 'strip')
+        pane.current?.scrollBy({
+          top: viewport.height * (key.shiftKey ? -0.8 : 0.8),
+          behavior: 'instant',
+        });
+      else turn(key.shiftKey ? -1 : 1);
+    } else if (key.key === 'PageUp') {
+      if (prefs.style === 'strip')
+        pane.current?.scrollBy({ top: -viewport.height * 0.8, behavior: 'instant' });
+      else turn(-1);
+    } else if (key.key === 'Home') jump(0);
+    else if (key.key === 'End') {
+      jump(pages.length - 1);
+      if (prefs.style === 'strip')
+        requestAnimationFrame(() =>
+          pane.current?.scrollTo({ top: layout.height, behavior: 'instant' }),
+        );
+    } else if (key.key === '[') chapterStep(-1);
+    else if (key.key === ']') chapterStep(1);
+    else if (key.key.toLowerCase() === 'm') toggleMenu();
+    else if (key.key.toLowerCase() === 'f') void toggleFullscreen();
+    else if (key.key.toLowerCase() === 'g') store.update(mangaId, { gap: prefs.gap ? 0 : 16 });
+    else if (key.key === '+' || key.key === '=') changeZoom(zoom + 0.25);
+    else if (key.key === '-') changeZoom(zoom - 0.25);
+    else if (key.key === '0') changeZoom(1);
+    else used = false;
+    if (used) event.preventDefault();
+  });
+  const controller = useEffectEvent((event: Event) => {
+    if (!(event instanceof CustomEvent)) return;
+    const action = String(event.detail);
+    if (action === 'back') return;
+    if (
+      barVisible &&
+      document.activeElement?.closest('[data-reader-ui]') &&
+      ['up', 'down', 'left', 'right', 'confirm'].includes(action)
+    )
+      return;
+    let used = true;
+    if (action === 'confirm') turn(1);
+    else if (action === 'up' || action === 'down') {
+      if (!pan(action)) turn(action === 'down' ? 1 : -1);
+    } else if (action === 'left' || action === 'right') {
+      if (!pan(action)) turn((action === 'right') === (prefs.direction === 'ltr') ? 1 : -1);
+    } else if (action === 'nextTab') chapterStep(1);
+    else if (action === 'previousTab') chapterStep(-1);
+    else if (action === 'zoomIn') changeZoom(zoom + 0.15);
+    else if (action === 'zoomOut') changeZoom(zoom - 0.15);
+    else if (action === 'filters' || action === 'secondary') setPreferencesOpen(true);
+    else used = false;
+    if (used) event.preventDefault();
+  });
   useEffect(() => {
-    const keyboard = (event: Event) => {
-      if (!(event instanceof CustomEvent)) return;
-      const key = event.detail as KeyboardEvent;
-      if (
-        key.target instanceof HTMLInputElement ||
-        key.target instanceof HTMLSelectElement ||
-        key.target instanceof HTMLTextAreaElement
-      )
-        return;
-      if (key.ctrlKey || key.altKey || key.metaKey) return;
-      const rtl = prefs.direction === 'rtl';
-      let used = true;
-      if (key.key === 'ArrowRight') turn(rtl ? -1 : 1);
-      else if (key.key === 'ArrowLeft') turn(rtl ? 1 : -1);
-      else if (key.key === 'ArrowDown' || key.key === 'PageDown' || key.key === ' ') {
-        if (prefs.style === 'strip')
-          pane.current?.scrollBy({
-            top: viewport.height * (key.shiftKey ? -0.8 : 0.8),
-            behavior: 'instant',
-          });
-        else turn(key.shiftKey ? -1 : 1);
-      } else if (key.key === 'ArrowUp' || key.key === 'PageUp') {
-        if (prefs.style === 'strip')
-          pane.current?.scrollBy({ top: -viewport.height * 0.8, behavior: 'instant' });
-        else turn(-1);
-      } else if (key.key === 'Home') jump(0);
-      else if (key.key === 'End') {
-        jump(pages.length - 1);
-        if (prefs.style === 'strip')
-          requestAnimationFrame(() =>
-            pane.current?.scrollTo({ top: layout.height, behavior: 'instant' }),
-          );
-      } else if (key.key === '[') chapterStep(-1);
-      else if (key.key === ']') chapterStep(1);
-      else if (key.key.toLowerCase() === 'm') toggleMenu();
-      else if (key.key.toLowerCase() === 'f') void toggleFullscreen();
-      else if (key.key.toLowerCase() === 'g') store.update(mangaId, { gap: prefs.gap ? 0 : 16 });
-      else if (key.key === '+' || key.key === '=') changeZoom(zoom + 0.25);
-      else if (key.key === '-') changeZoom(zoom - 0.25);
-      else if (key.key === '0') changeZoom(1);
-      else used = false;
-      if (used) event.preventDefault();
-    };
-    const controller = (event: Event) => {
-      if (!(event instanceof CustomEvent)) return;
-      const action = String(event.detail);
-      if (action === 'back') return;
-      if (
-        barVisible &&
-        document.activeElement?.closest('[data-reader-ui]') &&
-        ['up', 'down', 'left', 'right', 'confirm'].includes(action)
-      )
-        return;
-      let used = true;
-      if (action === 'confirm') turn(1);
-      else if (action === 'up' || action === 'down') {
-        if (prefs.style === 'strip')
-          pane.current?.scrollBy({
-            top: (action === 'down' ? 1 : -1) * viewport.height * 0.45,
-            behavior: 'instant',
-          });
-        else turn(action === 'down' ? 1 : -1);
-      } else if (action === 'left' || action === 'right')
-        turn((action === 'right') === (prefs.direction === 'ltr') ? 1 : -1);
-      else if (action === 'nextTab') chapterStep(1);
-      else if (action === 'previousTab') chapterStep(-1);
-      else if (action === 'zoomIn') changeZoom(zoom + 0.15);
-      else if (action === 'zoomOut') changeZoom(zoom - 0.15);
-      else if (action === 'filters' || action === 'secondary') setPreferencesOpen(true);
-      else used = false;
-      if (used) event.preventDefault();
-    };
     window.addEventListener('nihon:reader-key', keyboard);
     window.addEventListener('nihon:reader-action', controller);
     return () => {
       window.removeEventListener('nihon:reader-key', keyboard);
       window.removeEventListener('nihon:reader-action', controller);
     };
+  }, []);
+  const wheel = useEffectEvent((event: WheelEvent) => {
+    const node = pane.current;
+    if (!node) return;
+    if (event.ctrlKey) {
+      event.preventDefault();
+      changeZoom(zoom * (event.deltaY > 0 ? 0.9 : 1.1));
+      return;
+    }
+    if (prefs.style === 'strip') return;
+    const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
+    if (
+      horizontal
+        ? node.scrollWidth > node.clientWidth + 1
+        : node.scrollHeight > node.clientHeight + 1
+    )
+      return;
+    event.preventDefault();
+    if (performance.now() - lastWheel.current < 220) return;
+    lastWheel.current = performance.now();
+    if (Math.abs(event.deltaX) > Math.abs(event.deltaY))
+      turn(event.deltaX > 0 === (prefs.direction === 'ltr') ? 1 : -1);
+    else turn(event.deltaY > 0 ? 1 : -1);
   });
   useEffect(() => {
     const node = pane.current;
     if (!node) return;
-    const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey) {
-        event.preventDefault();
-        changeZoom(zoom * (event.deltaY > 0 ? 0.9 : 1.1));
-        return;
-      }
-      if (prefs.style === 'strip') return;
-      event.preventDefault();
-      if (performance.now() - lastWheel.current < 220) return;
-      lastWheel.current = performance.now();
-      if (Math.abs(event.deltaX) > Math.abs(event.deltaY))
-        turn(event.deltaX > 0 === (prefs.direction === 'ltr') ? 1 : -1);
-      else turn(event.deltaY > 0 ? 1 : -1);
-    };
     node.addEventListener('wheel', wheel, { passive: false });
     return () => node.removeEventListener('wheel', wheel);
-  });
+  }, []);
 
   function pointerDown(event: ReactPointerEvent<HTMLDivElement>) {
     if ((event.target as HTMLElement).closest('button,input,select')) return;
@@ -606,7 +661,18 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     const size = { width: dimensions.width, height: dimensions.height };
     const message = scheduler?.errors.get(pageKey(activeChapter, index));
     return value ? (
-      <PageSurface page={value} size={size} viewport={pane} index={index} />
+      <PageSurface
+        page={value}
+        size={size}
+        viewport={pane}
+        index={index}
+        enhancement={{
+          upscaler,
+          mode: prefs.upscaleMode,
+          sharpness: prefs.sharpness,
+          version: upscaleVersion,
+        }}
+      />
     ) : (
       <div
         className={styles.placeholder}
@@ -750,9 +816,20 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
             ))}
           </div>
         ) : (
-          <div className={styles.spread}>
+          <div
+            className={styles.spread}
+            style={{
+              alignItems: group.some(
+                (index) =>
+                  displaySize(pageSizes[index], viewport, prefs.fit, zoom, group.length).height >
+                  viewport.height,
+              )
+                ? 'flex-start'
+                : 'center',
+            }}
+          >
             {group.map((index) => (
-              <div key={index} data-pair-page={index + 1}>
+              <div key={`${prefs.direction}:${index}`} data-pair-page={index + 1}>
                 {pageElement(index)}
               </div>
             ))}
@@ -850,6 +927,22 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
             <button type="button" onClick={() => save(page, complete.current.has(activeChapter))}>
               Retry progress
             </button>
+          ) : null}
+          {upscaleNotice ? (
+            <>
+              <span role="status" className={styles.status}>
+                {upscaleNotice}
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  upscaler.retry();
+                  setUpscaleVersion((value) => value + 1);
+                }}
+              >
+                Retry upscaling
+              </button>
+            </>
           ) : null}
         </div>
         <div className={styles.help}>

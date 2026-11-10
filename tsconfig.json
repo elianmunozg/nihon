@@ -19,7 +19,7 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "vite/client", "vitest/globals"],
+    "types": ["node", "vite/client", "vitest/globals", "@webgpu/types"],
     "paths": {
       "@nihon/ui": ["./packages/ui/src/index.ts"],
       "@nihon/api-client": ["./packages/api-client/src/index.ts"],

@@ -28,6 +28,40 @@ export function ReaderPreferencesDialog({
     >
       <div className={styles.preferences}>
         <label>
+          Upscaling
+          <select
+            aria-label="Upscaling"
+            value={preferences.upscaleMode}
+            onChange={(event) =>
+              update({ upscaleMode: event.target.value as Preferences['upscaleMode'] })
+            }
+          >
+            <option value="off">Off</option>
+            <option value="fast">Fast</option>
+            <option value="quality">Quality</option>
+          </select>
+        </label>
+        <label>
+          Sharpness
+          <input
+            aria-label="Upscale sharpness"
+            type="range"
+            min={0}
+            max={100}
+            value={preferences.sharpness * 100}
+            onChange={(event) => update({ sharpness: Number(event.target.value) / 100 })}
+          />
+          <output>{Math.round(preferences.sharpness * 100)}%</output>
+        </label>
+        <p>
+          Visible pages use GPU shaders when available. Originals stay readable during processing.
+        </p>
+        <label>
+          <input type="checkbox" disabled />
+          AI upscaling (beta)
+        </label>
+        <p>Not available in this version.</p>
+        <label>
           <input
             type="checkbox"
             checked={Boolean(store.manga[mangaId])}

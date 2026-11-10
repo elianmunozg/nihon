@@ -1,5 +1,19 @@
 # Implementation decisions
 
+## 2026-11-10 — M6 shader upscaling
+
+Level 1 uses an `Upscaler` interface with a single worker, transferable image tiles, one running request and at most four queued tiles. A newer request replaces an older queued tile for the same page; cancellation releases bitmaps and ignores obsolete results. Original high-quality canvas rendering remains visible until enhancement succeeds. Only visible page slices are enhanced, including in Long Strip, all fit modes and zoom. GPU work and shader compilation occur in the worker rather than on the UI thread.
+
+The selected browser package is `anime4k-webgpu` **1.0.0** ([official source](https://github.com/Anime4KWebBoost/Anime4K-WebGPU), MIT). Its package metadata, README, declarations, UMD exports, published LICENSE.md and repository activity were inspected. It is not archived, but its last code commit is `ad1ef0c010fd0d69371d0e2a340ab1bffc38d24b` on **2024-06-07**; original Anime4K's last code commit was **2024-04-25**. This is a maintenance limitation and an explicit adaptation to the request for a maintained implementation: there is no claim that the upstream package is actively releasing in 2026. Nihon maintains the pinned adapter and original fallback, verifies them in current Electron, and does not follow a floating release. Both MIT notices are included as public build assets; no demonstration art or video is copied. WebGPU declarations are pinned to `@webgpu/types` 0.1.71 (BSD-3-Clause).
+
+WebGPU Fast applies Anime4K DoG line restoration with GPU resampling. Quality adds its CNNx2M reconstruction before DoG. Sharpness controls DoG strength. The source package uses UMD exports despite named declarations, so the adapter verifies/unwraps those exports before use. Failure or device loss falls back to an original WebGL bicubic/edge-sharpening implementation, then high-quality smoothing if neither GPU path is available. WebGL Quality is an approximation, not the CNN model. Intermediate textures/buffers are released after submission; terminating the worker releases its device/context.
+
+To bound GPU working sets, Fast input tiles are capped at 600,000 pixels, Quality at 360,000 and output at four megapixels. These caps can soften unusually large pages; Off retains the original decoded canvas. After three warmup frames, five consecutive UI frames above 42ms pause shader work with a readable notice and Retry. A 12-second worker watchdog also retains the original image. GPU availability/fallback selection, actual fallback recovery and the frame budget are unit tested; the Electron reader flow checks real worker output pixels in both modes and every style/direction. The dependency is loaded lazily in the worker only when shaders are enabled.
+
+Optional **Level 2 AI/Vulkan upscaling is not completed**. Its UI control is disabled with an availability explanation; no models, sidecar downloads, Vulkan requirement, AI cache or placeholder success behavior is introduced. M7 remains unstarted.
+
+Rapid-input verification exposed stale page callbacks between a DOM commit and passive-effect replacement. Reader keyboard/controller/wheel listeners now use React's [Effect Events](https://react.dev/reference/react/useEffectEvent) to read current committed page, fit and zoom state without resubscribing on each render. Fullscreen tracks the desired state immediately before its IPC acknowledgement. Directional input pans oversized images; explicit page actions retain page navigation. Repeated desktop verification covers these cases.
+
 ## 2026-11-10 — M6 reader contract and behavior
 
 Before reader changes, lint, typecheck and all 151 M5 unit tests passed. The running pinned v2.4.2366 server was introspected again, and the new reader documents were validated by live codegen; the schema snapshot did not change.
