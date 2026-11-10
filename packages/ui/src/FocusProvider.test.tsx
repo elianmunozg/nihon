@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { FocusProvider } from './FocusProvider';
+import { Dialog, TabBar } from './menus';
 
 beforeEach(() => {
   vi.stubGlobal('PointerEvent', MouseEvent);
@@ -92,6 +94,35 @@ describe('one document focus controller', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Start' }));
     fireEvent.keyDown(document.activeElement!, { key: 'Tab', shiftKey: true });
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'End' }));
+  });
+  it('releases tab navigation while a closing dialog is still animating', () => {
+    function ClosingDialog() {
+      const [open, setOpen] = useState(true);
+      const [tab, setTab] = useState('available');
+      return (
+        <FocusProvider>
+          <TabBar
+            tabs={[
+              { id: 'available', label: 'Available' },
+              { id: 'updates', label: 'Updates' },
+            ]}
+            value={tab}
+            onChange={setTab}
+          />
+          <Dialog open={open} title="Languages" onClose={() => setOpen(false)}>
+            <button type="button" onClick={() => setOpen(false)}>
+              Done
+            </button>
+          </Dialog>
+        </FocusProvider>
+      );
+    }
+    render(<ClosingDialog />);
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    // Animation frames are paused, so the exit panel remains in the DOM.
+    expect(document.querySelector('[data-nav-dialog]')?.hasAttribute('inert')).toBe(true);
+    fireEvent.keyDown(document, { key: 'PageDown' });
+    expect(screen.getByRole('tab', { name: 'Updates' }).getAttribute('aria-selected')).toBe('true');
   });
   it('preserves native range arrow handling', () => {
     render(

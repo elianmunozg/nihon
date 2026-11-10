@@ -9,6 +9,7 @@ import { useAppearance } from './store';
 import styles from './DesktopRoot.module.css';
 import { AudioSettings } from './audio/AudioSettings';
 import { useAudioExperience } from './audio/experience-context';
+import { ExtensionsScreen, SourcesScreen, ExtensionTrustSettings } from './extensions';
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',
@@ -97,8 +98,8 @@ function ServerFacts({ summary }: { summary: ServerSummary }) {
       {summary.extensionStores.length === 0 ? (
         <p className={styles.repositoryNote}>
           <Icon name="extensions" size={17} />
-          No extension repositories are configured. Source and library management arrive in later
-          milestones.
+          No extension repositories are configured. Add one from Extensions to see available
+          sources.
         </p>
       ) : (
         <p className={styles.repositoryNote}>
@@ -237,9 +238,19 @@ export function DesktopRoot() {
   if (menuOpen && ready && summary) {
     return (
       <App
-        onDiagnostics={() => setMenuOpen(false)}
+        onDiagnostics={() => {
+          setRefreshIndex((value) => value + 1);
+          setMenuOpen(false);
+        }}
         serverVersion={summary.version}
-        settingsContent={<AudioSettings />}
+        settingsContent={
+          <>
+            <ExtensionTrustSettings />
+            <AudioSettings />
+          </>
+        }
+        extensionsContent={<ExtensionsScreen />}
+        browseContent={<SourcesScreen />}
         onContextChange={setScreen}
       />
     );

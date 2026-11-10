@@ -3,10 +3,15 @@ import { IPC_CHANNELS } from '../shared/bridge';
 import type { AppInfo, NihonBridge } from '../shared/bridge';
 import type { SuwayomiStatus } from '../shared/suwayomi';
 import type { LoadedPack, PackSummary } from '../shared/packs';
+import type { RepositoryHealth } from '../shared/repositories';
 
 // Expose named capabilities; never expose ipcRenderer, Node, or arbitrary channels.
 const bridge: NihonBridge = {
   app: { getInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC_CHANNELS.appInfo) },
+  repositories: {
+    inspect: (url): Promise<RepositoryHealth> =>
+      ipcRenderer.invoke(IPC_CHANNELS.repositoryInspect, url),
+  },
   window: {
     minimize: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.minimize),
     toggleMaximize: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.toggleMaximize),

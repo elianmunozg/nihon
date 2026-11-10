@@ -1,6 +1,26 @@
 # Architecture
 
-## Current runtime (M2 + M3)
+## M4 extensions and sources
+
+```mermaid
+flowchart LR
+  UI[Extensions / Sources screens] --> API[Shared endpoint-scoped typed urql client]
+  API --> GQL[Local Suwayomi GraphQL]
+  GQL --> DB[Repository config and source metadata]
+  UI --> Bridge[preload repositories.inspect]
+  Bridge --> Probe[Main bounded HTTP/index inspection]
+  Probe --> Repos[User-selected repository indexes]
+  GQL --> Repos
+  UI --> Icons[Lazy icons through local server proxy]
+```
+
+The screens use generated fragments and operations from the pinned server. Catalog/source caches live in memory and survive tab/screen changes; refresh and mutation results update them. Each repository is checked separately because Suwayomi's aggregate refresh does not expose per-repository failures. Failed repository entries retain the last good in-memory snapshot with actions blocked until health recovers. A new profile has no repositories.
+
+Repository inspection is a narrow typed IPC capability with validated arguments and trusted-sender checks. The renderer CSP allows icons only from the local server origin family, alongside private pack media. The API resolves and rejects cross-origin icon URLs. Main performs bounded HTTP(S) reads and never executes repository content; Suwayomi validates and runs APK extensions.
+
+Source visibility and pinning use persisted client metadata `nihon.enabled` / `nihon.pinned`, because the schema has no native source enable/disable fields. This controls Nihon's source entry points, not the server extension runtime. Source selection opens a placeholder; no manga search, popular/latest fetch, or reader logic is included in M4.
+
+## Retained media and menu foundation (M2 + M3)
 
 The sidecar architecture below is retained. M2 + M3 add a shared focus/theme layer and private media path:
 

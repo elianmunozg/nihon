@@ -8,7 +8,7 @@ The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.m
 | M1        | Pinned Suwayomi sidecar lifecycle and introspected typed GraphQL client        | Complete; verified on Windows 2026-11-07 |
 | M2        | Theme engine, reusable menu components, full keyboard/gamepad navigation, demo | Complete in combined M2+M3 checkpoint    |
 | M3        | Audio engine, user packs, original procedural SFX, audio settings              | Complete in combined M2+M3 checkpoint    |
-| M4        | Repository management, extensions, sources and filters                         | Not started                              |
+| M4        | Repository management, extensions, sources and filters                         | Complete; verified on Windows 2026-11-10 |
 | M5        | Source browsing, manga detail, library and categories                          | Not started                              |
 | M6        | Reader modes, pages, preload, progress sync and controls                       | Not started                              |
 | M7        | Updates, history, downloads and offline reading                                | Not started                              |
@@ -68,3 +68,20 @@ Verification covers 97 unit tests and five Electron scenarios: retained sidecar/
 The personal KHS import mapped six MP3 effects and one later-added JPG, with no unmapped files or conflicts. Originals are outside the source tree and are never modified; no personal media is in Git or installer resources. Empty music remains silent, page turn is silent unless its 15% cursor-reuse toggle is enabled, and absent wallpapers use the original starfield. See PACK_IMPORT_NOTES.md for filenames and metadata only.
 
 The final combined checkpoint uses `feat(m2-m3): kh-style ui, audio packs and wallpaper system`. It includes the importer add-on. M4 implementation begins after this checkpoint; no M5 work is included.
+
+## M4 implementation and verification
+
+M4 implements Installed / Available / Updates extension tabs, search, multi-language filtering, adult-content visibility, status badges, local recent-action sorting, install/update/uninstall progress, Update all, trust acknowledgement and repository management. New profiles still ship with no repositories. A bounded main-process inspector checks user-selected indexes and reports individual failures; cached entries from failed repositories stay visible with install/update blocked. Icons are lazy-loaded through the local server proxy. Windowed lists and explicit row paging keep long catalogs usable with keyboard and standard gamepad input.
+
+Browse now contains Sources, grouped by language with pinned sources above the groups. Source availability and pins are saved through generated server metadata mutations. Selecting an enabled source opens an M5 placeholder; focus moves into it and returns to the source search on back. Disabling a source controls availability in Nihon while leaving its extension installed. The schema has no native enabled/pinned fields or upstream extension update timestamp; these documented adaptations are the M4 deviations.
+
+Verification on Windows x64:
+
+- `npm run check` passed formatting, lint, strict typechecking, 133 unit tests and six Electron E2E scenarios. M4 adds URL/index validation, filtering/sorting/status, metadata/cache and list-windowing tests, plus a closing-dialog navigation regression.
+- The mocked GraphQL Electron flow exercises the empty state, a bad URL, adding a repository, language/adult filtering, first-install trust and its remembered choice, successful install, source browse/back focus, disable/pin writes, uninstall, a readable server install failure, 201 filtered virtual entries, keyboard row paging and tab switching.
+- The retained five Electron scenarios cover real service boot, sandbox/preload security, appearance and audio-pack persistence, simulated controller navigation, and forced main-process cleanup. Physical controller hardware is unavailable; Windows x64 is the runtime target actually exercised.
+- The real desktop acceptance check added the exact JSON URL provided by the user. Suwayomi migrated it to the canonical protobuf index and returned 1,488 catalog entries. xkcd 1.6.1 was installed; its xkcd (FR) source was disabled and pinned. A full application/server restart preserved both values, confirmed through the UI and generated GraphQL operations. No manga browsing was performed.
+- Live code generation passed against the restarted pinned server; its schema snapshot remained unchanged. Generated operations/types are committed. Runtime repository records, downloaded APKs, private packs and test profiles remain outside Git.
+- `npm run test:integration` passed both real pinned-server tests again: cold provisioning and generated operations, cached restart, normal shutdown, forced guardian exit and recorded Java/guardian cleanup. Tests use isolated profiles and do not stop a user's running Nihon instance.
+
+The milestone commit is `feat(m4): extensions and sources screens`. M5 has not started.

@@ -418,11 +418,15 @@ export function App({
   onDiagnostics,
   serverVersion,
   settingsContent,
+  extensionsContent,
+  browseContent,
   onContextChange,
 }: {
   onDiagnostics: () => void;
   serverVersion: string;
   settingsContent?: ReactNode;
+  extensionsContent?: ReactNode;
+  browseContent?: ReactNode;
   onContextChange?: ((context: string) => void) | undefined;
 }) {
   const [destination, setDestination] = useState<Destination>('library');
@@ -619,6 +623,10 @@ export function App({
                 <Settings version={version} theme={theme} onThemeChange={setTheme}>
                   {settingsContent}
                 </Settings>
+              ) : destination === 'extensions' && extensionsContent ? (
+                extensionsContent
+              ) : destination === 'browse' && browseContent ? (
+                browseContent
               ) : (
                 <ServiceEmpty destination={destination} navigate={navigate} />
               )}

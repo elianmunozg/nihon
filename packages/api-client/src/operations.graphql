@@ -24,6 +24,52 @@ query NihonInstalledExtensions {
   }
 }
 
+fragment NihonExtensionFields on ExtensionType {
+  pkgName
+  name
+  lang
+  versionName
+  versionCodeLong
+  hasUpdate
+  isInstalled
+  isObsolete
+  iconUrl
+  contentWarning
+  storeIndexUrl
+}
+
+query NihonExtensionCatalog {
+  extensions {
+    nodes {
+      ...NihonExtensionFields
+    }
+  }
+}
+
+mutation NihonFetchExtensions {
+  fetchExtensions(input: {}) {
+    extensions {
+      ...NihonExtensionFields
+    }
+  }
+}
+
+mutation NihonUpdateExtension($id: String!, $patch: UpdateExtensionPatchInput!) {
+  updateExtension(input: { id: $id, patch: $patch }) {
+    extension {
+      ...NihonExtensionFields
+    }
+  }
+}
+
+mutation NihonUpdateExtensions($ids: [String!]!, $patch: UpdateExtensionPatchInput!) {
+  updateExtensions(input: { ids: $ids, patch: $patch }) {
+    extensions {
+      ...NihonExtensionFields
+    }
+  }
+}
+
 query NihonSources {
   sources {
     totalCount
@@ -35,6 +81,44 @@ query NihonSources {
       contentWarning
       supportsLatest
       isConfigurable
+    }
+  }
+}
+
+fragment NihonSourceFields on SourceType {
+  id
+  name
+  displayName
+  lang
+  iconUrl
+  contentWarning
+  supportsLatest
+  isConfigurable
+  extension {
+    pkgName
+    name
+  }
+  meta {
+    sourceId
+    key
+    value
+  }
+}
+
+query NihonSourcesDetailed {
+  sources {
+    nodes {
+      ...NihonSourceFields
+    }
+  }
+}
+
+mutation NihonSetSourceMeta($meta: SourceMetaTypeInput!) {
+  setSourceMeta(input: { meta: $meta }) {
+    meta {
+      sourceId
+      key
+      value
     }
   }
 }
@@ -90,14 +174,21 @@ query NihonCategories {
   }
 }
 
+fragment NihonExtensionStoreFields on ExtensionStoreType {
+  indexUrl
+  name
+  isLegacy
+  extensionListUrl
+  badgeLabel
+  contactWebsite
+  signingKey
+}
+
 query NihonExtensionStores {
   extensionStores {
     totalCount
     nodes {
-      indexUrl
-      name
-      isLegacy
-      extensionListUrl
+      ...NihonExtensionStoreFields
     }
   }
 }
@@ -105,10 +196,7 @@ query NihonExtensionStores {
 mutation NihonAddExtensionStore($indexUrl: String!) {
   addExtensionStore(input: { indexUrl: $indexUrl }) {
     extensionStore {
-      indexUrl
-      name
-      isLegacy
-      extensionListUrl
+      ...NihonExtensionStoreFields
     }
   }
 }

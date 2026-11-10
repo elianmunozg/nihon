@@ -166,6 +166,8 @@ export function Dialog({
   }, [onClose]);
   useEffect(() => {
     if (!open) return;
+    const dialogElement = container.current;
+    dialogElement?.removeAttribute('inert');
     const previous = document.activeElement;
     emit('menuOpen');
     const removeBack = registerBackHandler(() => {
@@ -175,6 +177,8 @@ export function Dialog({
     container.current?.querySelector<HTMLElement>('button,input,select,[tabindex]')?.focus();
     return () => {
       removeBack();
+      // AnimatePresence retains closing panels; they must leave navigation scope now.
+      dialogElement?.setAttribute('inert', '');
       emit('menuClose');
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };

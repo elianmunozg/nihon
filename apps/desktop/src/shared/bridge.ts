@@ -1,6 +1,7 @@
 import type { SuwayomiStatus } from './suwayomi';
 import type { LoadedPack, PackSummary } from './packs';
 import type { AnalysisCache, PackManifest } from '@nihon/audio';
+import type { RepositoryHealth } from './repositories';
 
 export interface AppInfo {
   name: string;
@@ -11,6 +12,9 @@ export interface AppInfo {
 
 export interface NihonBridge {
   app: { getInfo(): Promise<AppInfo> };
+  repositories: {
+    inspect(url: string): Promise<RepositoryHealth>;
+  };
   window: {
     minimize(): Promise<void>;
     toggleMaximize(): Promise<void>;
@@ -33,6 +37,7 @@ export interface NihonBridge {
 
 export const IPC_CHANNELS = {
   appInfo: 'nihon:app-info',
+  repositoryInspect: 'nihon:repositories:inspect',
   minimize: 'nihon:window:minimize',
   toggleMaximize: 'nihon:window:toggle-maximize',
   close: 'nihon:window:close',

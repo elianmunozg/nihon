@@ -2,11 +2,11 @@
 
 A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
 
-## Current milestone: M2 + M3
+## Current milestone: M4
 
 M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The menu opens automatically once the service is ready; server diagnostics remain available from its footer.
 
-M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. Manga browsing, extension-management screens, the reader, downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
+M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management, extension install/update/uninstall, filters and source visibility/pins. Manga browsing, the reader, downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
 
 ## Run locally
 
@@ -37,13 +37,19 @@ The script reads the live connection marker under Nihon's user-data directory, i
 
 The urql client exposes typed operations for server information, installed extensions, sources, server settings, categories, and extension repositories. This server version changes repositories through `extensionStores` queries and dedicated add/remove mutations; repository URLs cannot be changed through `setSettings`.
 
+## Extensions and sources
+
+Open **Extensions → Manage repositories**, enter your trusted repository index URL and select **Add repository**. New profiles start empty. Suwayomi can migrate a legacy JSON index URL to a newer canonical protobuf index; the repository dialog shows the stored result. Available/Installed/Updates tabs have search, multiple language selection, adult-content visibility and sorting. Refresh reports failed repositories individually; successful actions update the cached lists. The first install explains third-party extension trust, with an optional remembered acknowledgement that can be reset in Settings.
+
+Open **Browse** to manage the sources supplied by installed extensions. Sources are grouped by language and can be pinned or disabled. These preferences are saved in Suwayomi client metadata and survive restart. Disabling controls access in Nihon; it does not unload extension code from the server. Selecting an enabled source opens an explicit M5 placeholder. Recently updated sorts by successful installs/updates on this device because the server has no release timestamp. Long lists render a bounded window and include previous/next row buttons for keyboard and gamepad navigation.
+
 ## Validate
 
 ```powershell
 npm run check
 ```
 
-The aggregate check runs formatting, lint, strict typechecking, unit tests, and real Electron smoke tests. E2E setup builds the app and prepares a verified shared test runtime; the test windows use isolated temporary profiles. The first test-runtime setup may download the release. The tests exercise boot-to-GraphQL, diagnostics, keyboard navigation, persisted appearance, normal shutdown, and forced Electron termination.
+The aggregate check runs formatting, lint, strict typechecking, unit tests, and real Electron smoke tests. E2E setup builds the app and prepares a verified shared test runtime; the test windows use isolated temporary profiles. The first test-runtime setup may download the release. The tests exercise boot-to-GraphQL, diagnostics, keyboard/gamepad navigation, persisted appearance/audio, normal shutdown, forced Electron termination, and repository/extension/source flows with mocked GraphQL.
 
 Run the heavier real-server integration suite separately:
 
@@ -53,7 +59,7 @@ npm run test:integration
 
 It provisions a cold cache, queries the actual server with generated operations, checks cached startup, and verifies Java/guardian process cleanup. CI skips this suite unless `NIHON_RUN_INTEGRATION=1`. `NIHON_TEST_ARCHIVE` can supply an already downloaded official archive; its size and checksum are still verified. The E2E tests require an interactive desktop session. Generated test reports and runtime data are ignored by Git.
 
-Verified on Windows on 2026-11-07: 49 unit tests, 2 real-server integration tests, 3 Electron E2E tests, lint, strict typechecking, build, and live code generation. The normal development window reached the connected screen, and cached server startup took approximately 5.6 seconds from Java launch to GraphQL readiness on the development machine. Native window closure stopped Java and its guardian and removed the live connection marker. See [MILESTONES.md](docs/MILESTONES.md) for verification details and limits.
+M4 verification on Windows on 2026-11-10: 133 unit tests and six Electron E2E scenarios, formatting, lint, strict typechecking and build. Live code generation succeeded against the pinned server. The real-repository check installed xkcd and confirmed a disabled/pinned source survived an app/server restart. See [MILESTONES.md](docs/MILESTONES.md) for verification details and limits, including the sidecar integration suite and cleanup guarantees.
 
 Individual commands:
 
@@ -81,7 +87,7 @@ Individual commands:
 apps/desktop/       Electron main, preload, and React renderer
 packages/ui/        Original reusable visual components
 packages/api-client/ Introspected schema, generated types/documents, and urql client
-packages/audio/     Audio boundary; engine implementation begins in M3
+packages/audio/     Validated packs, Web Audio engine, and copy-only importer
 audio-packs/        Documented pack template; no bundled music
 docs/               Architecture, decisions, credits, and roadmap
 ```

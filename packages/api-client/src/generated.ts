@@ -123,6 +123,18 @@ export type SettingsDownloadConversionTypeInput = {
 export type SortOrder =
   'ASC' | 'ASC_NULLS_FIRST' | 'ASC_NULLS_LAST' | 'DESC' | 'DESC_NULLS_FIRST' | 'DESC_NULLS_LAST';
 
+export type SourceMetaTypeInput = {
+  key: string;
+  sourceId: string;
+  value: string;
+};
+
+export type UpdateExtensionPatchInput = {
+  install?: boolean | null | undefined;
+  uninstall?: boolean | null | undefined;
+  update?: boolean | null | undefined;
+};
+
 export type WebUiChannel = 'BUNDLED' | 'PREVIEW' | 'STABLE';
 
 export type WebUiFlavor = 'CUSTOM' | 'VUI' | 'WEBUI';
@@ -159,6 +171,106 @@ export type NihonInstalledExtensionsQuery = {
   };
 };
 
+export type NihonExtensionFieldsFragment = {
+  pkgName: string;
+  name: string;
+  lang: string;
+  versionName: string;
+  versionCodeLong: string;
+  hasUpdate: boolean;
+  isInstalled: boolean;
+  isObsolete: boolean;
+  iconUrl: string;
+  contentWarning: ContentWarning;
+  storeIndexUrl: string | null;
+};
+
+export type NihonExtensionCatalogQueryVariables = Exact<{ [key: string]: never }>;
+
+export type NihonExtensionCatalogQuery = {
+  extensions: {
+    nodes: Array<{
+      pkgName: string;
+      name: string;
+      lang: string;
+      versionName: string;
+      versionCodeLong: string;
+      hasUpdate: boolean;
+      isInstalled: boolean;
+      isObsolete: boolean;
+      iconUrl: string;
+      contentWarning: ContentWarning;
+      storeIndexUrl: string | null;
+    }>;
+  };
+};
+
+export type NihonFetchExtensionsMutationVariables = Exact<{ [key: string]: never }>;
+
+export type NihonFetchExtensionsMutation = {
+  fetchExtensions: {
+    extensions: Array<{
+      pkgName: string;
+      name: string;
+      lang: string;
+      versionName: string;
+      versionCodeLong: string;
+      hasUpdate: boolean;
+      isInstalled: boolean;
+      isObsolete: boolean;
+      iconUrl: string;
+      contentWarning: ContentWarning;
+      storeIndexUrl: string | null;
+    }>;
+  } | null;
+};
+
+export type NihonUpdateExtensionMutationVariables = Exact<{
+  id: string;
+  patch: UpdateExtensionPatchInput;
+}>;
+
+export type NihonUpdateExtensionMutation = {
+  updateExtension: {
+    extension: {
+      pkgName: string;
+      name: string;
+      lang: string;
+      versionName: string;
+      versionCodeLong: string;
+      hasUpdate: boolean;
+      isInstalled: boolean;
+      isObsolete: boolean;
+      iconUrl: string;
+      contentWarning: ContentWarning;
+      storeIndexUrl: string | null;
+    } | null;
+  } | null;
+};
+
+export type NihonUpdateExtensionsMutationVariables = Exact<{
+  ids: Array<string> | string;
+  patch: UpdateExtensionPatchInput;
+}>;
+
+export type NihonUpdateExtensionsMutation = {
+  updateExtensions: {
+    extensions: Array<{
+      pkgName: string;
+      name: string;
+      lang: string;
+      versionName: string;
+      versionCodeLong: string;
+      hasUpdate: boolean;
+      isInstalled: boolean;
+      isObsolete: boolean;
+      iconUrl: string;
+      contentWarning: ContentWarning;
+      storeIndexUrl: string | null;
+    }>;
+  } | null;
+};
+
 export type NihonSourcesQueryVariables = Exact<{ [key: string]: never }>;
 
 export type NihonSourcesQuery = {
@@ -174,6 +286,46 @@ export type NihonSourcesQuery = {
       isConfigurable: boolean;
     }>;
   };
+};
+
+export type NihonSourceFieldsFragment = {
+  id: string;
+  name: string;
+  displayName: string;
+  lang: string;
+  iconUrl: string;
+  contentWarning: ContentWarning;
+  supportsLatest: boolean;
+  isConfigurable: boolean;
+  extension: { pkgName: string; name: string };
+  meta: Array<{ sourceId: string; key: string; value: string }>;
+};
+
+export type NihonSourcesDetailedQueryVariables = Exact<{ [key: string]: never }>;
+
+export type NihonSourcesDetailedQuery = {
+  sources: {
+    nodes: Array<{
+      id: string;
+      name: string;
+      displayName: string;
+      lang: string;
+      iconUrl: string;
+      contentWarning: ContentWarning;
+      supportsLatest: boolean;
+      isConfigurable: boolean;
+      extension: { pkgName: string; name: string };
+      meta: Array<{ sourceId: string; key: string; value: string }>;
+    }>;
+  };
+};
+
+export type NihonSetSourceMetaMutationVariables = Exact<{
+  meta: SourceMetaTypeInput;
+}>;
+
+export type NihonSetSourceMetaMutation = {
+  setSourceMeta: { meta: { sourceId: string; key: string; value: string } } | null;
 };
 
 export type NihonServerSettingsFragment = {
@@ -273,6 +425,16 @@ export type NihonCategoriesQuery = {
   };
 };
 
+export type NihonExtensionStoreFieldsFragment = {
+  indexUrl: string;
+  name: string;
+  isLegacy: boolean;
+  extensionListUrl: string | null;
+  badgeLabel: string;
+  contactWebsite: string;
+  signingKey: string;
+};
+
 export type NihonExtensionStoresQueryVariables = Exact<{ [key: string]: never }>;
 
 export type NihonExtensionStoresQuery = {
@@ -283,6 +445,9 @@ export type NihonExtensionStoresQuery = {
       name: string;
       isLegacy: boolean;
       extensionListUrl: string | null;
+      badgeLabel: string;
+      contactWebsite: string;
+      signingKey: string;
     }>;
   };
 };
@@ -298,6 +463,9 @@ export type NihonAddExtensionStoreMutation = {
       name: string;
       isLegacy: boolean;
       extensionListUrl: string | null;
+      badgeLabel: string;
+      contactWebsite: string;
+      signingKey: string;
     };
   } | null;
 };
@@ -320,6 +488,78 @@ export type NihonServerSummaryQuery = {
   extensionStores: { nodes: Array<{ indexUrl: string }> };
 };
 
+export const NihonExtensionFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionCodeLong' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hasUpdate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isInstalled' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isObsolete' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'storeIndexUrl' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonExtensionFieldsFragment, unknown>;
+export const NihonSourceFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SourceType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'supportsLatest' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isConfigurable' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'extension' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'meta' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFieldsFragment, unknown>;
 export const NihonServerSettingsFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -355,6 +595,28 @@ export const NihonServerSettingsFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<NihonServerSettingsFragment, unknown>;
+export const NihonExtensionStoreFieldsFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionStoreFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionStoreType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'indexUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isLegacy' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'extensionListUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'badgeLabel' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contactWebsite' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'signingKey' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonExtensionStoreFieldsFragment, unknown>;
 export const NihonServerInfoDocument = {
   kind: 'Document',
   definitions: [
@@ -442,6 +704,329 @@ export const NihonInstalledExtensionsDocument = {
     },
   ],
 } as unknown as DocumentNode<NihonInstalledExtensionsQuery, NihonInstalledExtensionsQueryVariables>;
+export const NihonExtensionCatalogDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonExtensionCatalog' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'extensions' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonExtensionFields' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionCodeLong' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hasUpdate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isInstalled' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isObsolete' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'storeIndexUrl' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonExtensionCatalogQuery, NihonExtensionCatalogQueryVariables>;
+export const NihonFetchExtensionsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonFetchExtensions' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fetchExtensions' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'ObjectValue', fields: [] },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'extensions' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonExtensionFields' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionCodeLong' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hasUpdate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isInstalled' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isObsolete' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'storeIndexUrl' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonFetchExtensionsMutation, NihonFetchExtensionsMutationVariables>;
+export const NihonUpdateExtensionDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonUpdateExtension' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UpdateExtensionPatchInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateExtension' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'id' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'extension' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonExtensionFields' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionCodeLong' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hasUpdate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isInstalled' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isObsolete' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'storeIndexUrl' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonUpdateExtensionMutation, NihonUpdateExtensionMutationVariables>;
+export const NihonUpdateExtensionsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonUpdateExtensions' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+              },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UpdateExtensionPatchInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateExtensions' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'extensions' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonExtensionFields' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'versionCodeLong' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'hasUpdate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isInstalled' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isObsolete' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'storeIndexUrl' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonUpdateExtensionsMutation, NihonUpdateExtensionsMutationVariables>;
 export const NihonSourcesDocument = {
   kind: 'Document',
   definitions: [
@@ -483,6 +1068,146 @@ export const NihonSourcesDocument = {
     },
   ],
 } as unknown as DocumentNode<NihonSourcesQuery, NihonSourcesQueryVariables>;
+export const NihonSourcesDetailedDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonSourcesDetailed' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'sources' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFields' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SourceType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'iconUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'supportsLatest' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isConfigurable' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'extension' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'pkgName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'meta' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourcesDetailedQuery, NihonSourcesDetailedQueryVariables>;
+export const NihonSetSourceMetaDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonSetSourceMeta' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'meta' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'SourceMetaTypeInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'setSourceMeta' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'meta' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'meta' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSetSourceMetaMutation, NihonSetSourceMetaMutationVariables>;
 export const NihonSettingsDocument = {
   kind: 'Document',
   definitions: [
@@ -694,16 +1419,33 @@ export const NihonExtensionStoresDocument = {
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'indexUrl' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'isLegacy' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'extensionListUrl' } },
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonExtensionStoreFields' },
+                      },
                     ],
                   },
                 },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionStoreFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionStoreType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'indexUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isLegacy' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'extensionListUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'badgeLabel' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contactWebsite' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'signingKey' } },
         ],
       },
     },
@@ -757,16 +1499,33 @@ export const NihonAddExtensionStoreDocument = {
                   selectionSet: {
                     kind: 'SelectionSet',
                     selections: [
-                      { kind: 'Field', name: { kind: 'Name', value: 'indexUrl' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'isLegacy' } },
-                      { kind: 'Field', name: { kind: 'Name', value: 'extensionListUrl' } },
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonExtensionStoreFields' },
+                      },
                     ],
                   },
                 },
               ],
             },
           },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonExtensionStoreFields' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ExtensionStoreType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'indexUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isLegacy' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'extensionListUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'badgeLabel' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'contactWebsite' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'signingKey' } },
         ],
       },
     },

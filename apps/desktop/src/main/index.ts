@@ -7,6 +7,7 @@ import type { AppInfo } from '../shared/bridge';
 import { isTrustedRenderer, validateDevServerUrl } from './security';
 import { SuwayomiManager } from './suwayomi/SuwayomiManager';
 import { PackService } from './media/PackService';
+import { inspectRepository } from './repositories/inspect';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -67,8 +68,12 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M2+M3',
+      milestone: 'M4',
     };
+  });
+  ipcMain.handle(IPC_CHANNELS.repositoryInspect, (event, url: unknown) => {
+    trustedWindow(event, rendererUrl);
+    return inspectRepository(url);
   });
   ipcMain.handle(IPC_CHANNELS.minimize, (event) => {
     trustedWindow(event, rendererUrl).minimize();

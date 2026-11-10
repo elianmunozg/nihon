@@ -33,6 +33,8 @@ The existing icon, status-pill, and linear-gauge exports remain available. Readi
 
 ## One focus controller
 
+M4's Extensions and Sources screens use these same primitives and controller. The catalog is windowed with overscan; Previous/Next rows buttons keep all entries reachable by keyboard and standard gamepad. Source pins have their own group above language groups. The local action prompt follows the focused control, and install/result actions emit confirm, success/error and the pack's addToLibrary sound. Closing dialogs become inert as soon as dismissal begins, releasing navigation while their visual exit finishes.
+
 The application root wraps its content in `FocusProvider`. It discovers visible buttons, links, native inputs/selects, disclosure summaries, and explicit tab stops. Hidden, inert, or disabled controls are excluded. The provider uses one document-level keyboard/focus/click path and one standard Gamepad API poller for the whole application.
 
 | Input                           | Action                                                |

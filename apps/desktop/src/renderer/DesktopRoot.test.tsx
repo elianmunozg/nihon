@@ -17,6 +17,11 @@ vi.mock('./App', () => ({
 vi.mock('./audio/experience-context', () => ({
   useAudioExperience: () => ({ setScreen: () => undefined }),
 }));
+vi.mock('./extensions', () => ({
+  ExtensionsScreen: () => null,
+  SourcesScreen: () => null,
+  ExtensionTrustSettings: () => null,
+}));
 
 const ready: SuwayomiStatus = {
   state: 'ready',
@@ -39,6 +44,7 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
   let listener: ((status: SuwayomiStatus) => void) | undefined;
   const unsubscribe = vi.fn();
   const bridge: NihonBridge = {
+    repositories: { inspect: vi.fn() },
     app: {
       getInfo: vi
         .fn()
