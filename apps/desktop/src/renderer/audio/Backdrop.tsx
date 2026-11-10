@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import type { WallpaperSlot } from '@nihon/audio';
 import { useAppearance } from '../store';
@@ -6,7 +6,17 @@ import { useAudioExperience } from './experience-context';
 import { useExperience } from './preferences';
 import styles from './experience.module.css';
 
-function FrozenGif({ url, fit, blur }: { url: string; fit: 'cover' | 'contain'; blur: number }) {
+function FrozenGif({
+  url,
+  fit,
+  blur,
+  onError,
+}: {
+  url: string;
+  fit: 'cover' | 'contain';
+  blur: number;
+  onError(): void;
+}) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const image = new Image();
@@ -21,15 +31,21 @@ function FrozenGif({ url, fit, blur }: { url: string; fit: 'cover' | 'contain'; 
         element.getContext('2d')?.drawImage(image, 0, 0, element.width, element.height);
       }
       image.onload = null;
+      image.onerror = null;
       image.src = '';
+    };
+    image.onerror = () => {
+      if (active) onError();
+      image.onerror = null;
     };
     image.src = url;
     return () => {
       active = false;
       image.onload = null;
+      image.onerror = null;
       image.src = '';
     };
-  }, [url]);
+  }, [url, onError]);
   return (
     <canvas
       ref={canvas}
@@ -98,13 +114,17 @@ export function Backdrop() {
   const { simpleMode } = useAppearance();
   const reduced = useReducedMotion();
   const [focused, setFocused] = useState(true);
+  const [failedWallpaper, setFailedWallpaper] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const activeScreen = previewContext ?? screen;
   const path =
     pack?.manifest.wallpapers[activeScreen as WallpaperSlot] ??
     pack?.manifest.wallpapers.global ??
     pack?.manifest.wallpapers.mainMenu;
-  const file = pack?.files.find((candidate) => candidate.path === path);
+  const candidate = pack?.files.find((entry) => entry.path === path);
+  const mediaKey = candidate ? `${candidate.url}:${candidate.modifiedMs}:${candidate.bytes}` : '';
+  const file = mediaKey === failedWallpaper ? undefined : candidate;
+  const mediaError = useCallback(() => setFailedWallpaper(mediaKey), [mediaKey]);
   const isVideo = file && /\.(mp4|webm)$/i.test(file.path);
   const freeze = wallpaper.staticVideo || Boolean(reduced) || simpleMode;
   useEffect(() => {
@@ -140,6 +160,7 @@ export function Backdrop() {
             loop
             playsInline
             preload="auto"
+            onError={mediaError}
             onLoadedData={() => {
               if (freeze || !focused) video.current?.pause();
               else void video.current?.play().catch(() => undefined);
@@ -147,12 +168,18 @@ export function Backdrop() {
             style={{ objectFit: wallpaper.fit, filter: `blur(${wallpaper.blur}px)` }}
           />
         ) : freeze && /\.gif$/i.test(file.path) ? (
-          <FrozenGif url={file.url} fit={wallpaper.fit} blur={wallpaper.blur} />
+          <FrozenGif
+            url={file.url}
+            fit={wallpaper.fit}
+            blur={wallpaper.blur}
+            onError={mediaError}
+          />
         ) : (
           <img
             key={file.url}
             src={file.url}
             alt=""
+            onError={mediaError}
             style={{ objectFit: wallpaper.fit, filter: `blur(${wallpaper.blur}px)` }}
           />
         )

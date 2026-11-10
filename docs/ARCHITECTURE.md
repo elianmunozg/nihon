@@ -1,5 +1,32 @@
 # Architecture
 
+## M5 catalog and library
+
+```mermaid
+flowchart LR
+  Sources[Sources] --> Browse[Source Browse: modes, filters, pagination]
+  Browse --> Detail[Manga detail and chapter flags]
+  Library[Library: category views and bulk actions] --> Detail
+  Browse --> API[Generated MangaApi operations]
+  Detail --> API
+  Library --> API
+  API --> Server[Local pinned Suwayomi]
+  Library <--> Memory[Shared in-memory snapshot]
+  Memory <--> IPC[Typed library preload]
+  IPC <--> Disk[Validated atomic snapshot in userData]
+  Covers[Lazy virtualized cover grid] --> Protocol[nihon-cover protocol]
+  Protocol --> Cache[Bounded memory/disk cover cache]
+  Cache --> Server
+```
+
+MangaApi reuses the managed urql client and generated documents. Library reads all server pages in batches of 200 before publishing a complete snapshot. Source results use one-based page numbers, keyed reducer state, deduplication and cancellation to prevent a delayed search from overwriting a newer one. urql owns its fetch AbortController, so navigation cancellation unsubscribes from the operation; passing a fetchOptions signal alone is insufficient. Source requests, detail reads and library revalidation have lifecycle-owned cancellation.
+
+The Library view subscribes to one memory snapshot, hydrates from the narrow main-process cache bridge, then revalidates. Category mutations, membership changes and chapter flag changes refresh that snapshot and unread counts. Preferences are local and validated per category; membership, category ordering and chapter flags are server-owned. Browse/detail subroutes use nested back handlers above the app fallback, with explicit focus on entry/return. Reading routes remain M6 placeholders.
+
+VirtualGrid renders visible rows with a small overscan, lazy covers and explicit previous/next cover controls. Chapters reuse the windowed list. The private cover protocol accepts only positive manga IDs and a bounded version token; main constructs the known local thumbnail proxy URL from the manager endpoint. It accepts bounded PNG/JPEG/GIF/WebP bytes, rejects redirects/non-images, deduplicates loads, caps concurrency at four and uses memory/disk eviction. Cache paths are fixed beneath userData/library-cache; linked snapshot files and cache-root links are rejected. No renderer filesystem or arbitrary network capability is added.
+
+The cover cache budgets are 32 MiB memory and 256 MiB disk, with a 16 MiB per-cover cap; snapshot JSON is separately capped at 16 MiB. A disk-cache write failure is surfaced while the fresh in-memory view remains available. Cached data is private runtime material and remains outside the repository and installer resources.
+
 ## M4 extensions and sources
 
 ```mermaid

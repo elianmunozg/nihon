@@ -8,8 +8,13 @@ import { isTrustedRenderer, validateDevServerUrl } from './security';
 import { SuwayomiManager } from './suwayomi/SuwayomiManager';
 import { PackService } from './media/PackService';
 import { inspectRepository } from './repositories/inspect';
+import { LibraryCache } from './library/LibraryCache';
 
 protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'nihon-cover',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true },
+  },
   {
     scheme: 'nihon-pack',
     privileges: {
@@ -33,6 +38,7 @@ const hasLock = process.env.NIHON_E2E === '1' || app.requestSingleInstanceLock()
 let mainWindow: BrowserWindow | null = null;
 let manager: SuwayomiManager | null = null;
 let packs: PackService | null = null;
+let library: LibraryCache | null = null;
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
 
@@ -68,12 +74,21 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M4',
+      milestone: 'M5',
     };
   });
   ipcMain.handle(IPC_CHANNELS.repositoryInspect, (event, url: unknown) => {
     trustedWindow(event, rendererUrl);
     return inspectRepository(url);
+  });
+  ipcMain.handle(IPC_CHANNELS.libraryLoad, (event) => {
+    trustedWindow(event, rendererUrl);
+    return library?.load() ?? null;
+  });
+  ipcMain.handle(IPC_CHANNELS.librarySave, (event, value: unknown) => {
+    trustedWindow(event, rendererUrl);
+    if (!library) throw new Error('Library cache is unavailable.');
+    return library.save(value);
   });
   ipcMain.handle(IPC_CHANNELS.minimize, (event) => {
     trustedWindow(event, rendererUrl).minimize();
@@ -207,6 +222,8 @@ if (!hasLock) {
             mainWindow.webContents.send(IPC_CHANNELS.sidecarStatusChanged, status);
           }
         });
+        library = new LibraryCache(app.getPath('userData'), () => manager?.getStatus().endpoint);
+        protocol.handle('nihon-cover', (request) => library!.response(request));
         await createMainWindow();
         void manager
           .start()

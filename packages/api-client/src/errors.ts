@@ -1,4 +1,5 @@
 import { CombinedError } from '@urql/core';
+import type { OperationResult, OperationResultSource } from '@urql/core';
 
 export type ApiErrorKind =
   'unavailable' | 'invalid-endpoint' | 'transport' | 'graphql' | 'invalid-response';
@@ -43,4 +44,41 @@ export function requireData<T>(result: {
     throw new ApiError('invalid-response', 'The local reading service returned no GraphQL data.');
   }
   return result.data;
+}
+
+/** urql owns its fetch AbortController; unsubscribing is its cancellation contract. */
+export function settledResult<T extends OperationResult>(
+  source: OperationResultSource<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (!signal) return source.toPromise();
+  const canceled = () => new ApiError('transport', 'The request was canceled.', signal.reason);
+  if (signal.aborted) return Promise.reject(canceled());
+  return new Promise<T>((resolve, reject) => {
+    let subscription: ReturnType<OperationResultSource<T>['subscribe']> | undefined;
+    let done = false;
+    const abort = () => {
+      if (done) return;
+      done = true;
+      signal.removeEventListener('abort', abort);
+      subscription?.unsubscribe();
+      reject(canceled());
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    try {
+      subscription = source.subscribe((result) => {
+        if (done || result.stale || result.hasNext) return;
+        done = true;
+        signal.removeEventListener('abort', abort);
+        subscription?.unsubscribe();
+        resolve(result);
+      });
+      if (done) subscription.unsubscribe();
+      else if (signal.aborted) abort();
+    } catch (error) {
+      done = true;
+      signal.removeEventListener('abort', abort);
+      reject(error);
+    }
+  });
 }

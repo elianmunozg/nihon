@@ -420,6 +420,7 @@ export function App({
   settingsContent,
   extensionsContent,
   browseContent,
+  libraryContent,
   onContextChange,
 }: {
   onDiagnostics: () => void;
@@ -427,6 +428,7 @@ export function App({
   settingsContent?: ReactNode;
   extensionsContent?: ReactNode;
   browseContent?: ReactNode;
+  libraryContent?: ReactNode;
   onContextChange?: ((context: string) => void) | undefined;
 }) {
   const [destination, setDestination] = useState<Destination>('library');
@@ -618,7 +620,7 @@ export function App({
               {demoOpen ? (
                 <DemoScreen />
               ) : destination === 'library' ? (
-                <Library navigate={navigate} />
+                (libraryContent ?? <Library navigate={navigate} />)
               ) : destination === 'settings' ? (
                 <Settings version={version} theme={theme} onThemeChange={setTheme}>
                   {settingsContent}

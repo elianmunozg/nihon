@@ -1,5 +1,5 @@
 import { Client, cacheExchange, fetchExchange } from '@urql/core';
-import { ApiError, requireData, toApiError } from './errors';
+import { ApiError, requireData, toApiError, settledResult } from './errors';
 import {
   NihonAddExtensionStoreDocument,
   NihonCategoriesDocument,
@@ -268,8 +268,17 @@ export class NihonApi {
     ).setSettings.settings;
   }
 
-  async listCategories(): Promise<NihonCategoriesQuery['categories']> {
-    return requireData(await this.client.query(NihonCategoriesDocument, {}).toPromise()).categories;
+  async listCategories(signal?: AbortSignal): Promise<NihonCategoriesQuery['categories']> {
+    return requireData(
+      await settledResult(
+        this.client.query(
+          NihonCategoriesDocument,
+          {},
+          { requestPolicy: 'network-only', ...(signal ? { fetchOptions: { signal } } : {}) },
+        ),
+        signal,
+      ),
+    ).categories;
   }
 
   async listExtensionRepositories(): Promise<NihonExtensionStoresQuery['extensionStores']> {

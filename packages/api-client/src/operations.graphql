@@ -8,6 +8,278 @@ query NihonServerInfo {
   }
 }
 
+fragment NihonMangaCard on MangaType {
+  id
+  title
+  initialized
+  thumbnailUrl
+  thumbnailUrlLastFetched
+  inLibrary
+  inLibraryAt
+  unreadCount
+  downloadCount
+  bookmarkCount
+  status
+  chaptersLastFetchedAt
+  lastReadChapter {
+    lastReadAt
+    lastPageRead
+  }
+  latestUploadedChapter {
+    uploadDate
+  }
+  source {
+    id
+    displayName
+    lang
+    contentWarning
+    meta {
+      sourceId
+      key
+      value
+    }
+  }
+  categories {
+    nodes {
+      id
+      name
+    }
+  }
+}
+
+fragment NihonChapter on ChapterType {
+  id
+  mangaId
+  chapterNumber
+  name
+  uploadDate
+  scanlator
+  sourceOrder
+  isRead
+  isBookmarked
+  isDownloaded
+  lastPageRead
+  pageCount
+}
+
+fragment NihonMangaDetail on MangaType {
+  ...NihonMangaCard
+  author
+  artist
+  description
+  genre
+  realUrl
+  chapters {
+    nodes {
+      ...NihonChapter
+    }
+  }
+}
+
+fragment NihonSourceFilterLeaf on Filter {
+  __typename
+  ... on TextFilter {
+    name
+    textDefault: default
+  }
+  ... on CheckBoxFilter {
+    name
+    checkBoxDefault: default
+  }
+  ... on SelectFilter {
+    name
+    values
+    selectDefault: default
+  }
+  ... on TriStateFilter {
+    name
+    triDefault: default
+  }
+  ... on SortFilter {
+    name
+    values
+    sortDefault: default {
+      index
+      ascending
+    }
+  }
+  ... on HeaderFilter {
+    name
+  }
+  ... on SeparatorFilter {
+    name
+  }
+  ... on GroupFilter {
+    name
+  }
+}
+
+fragment NihonSourceFilterLevel1 on Filter {
+  ...NihonSourceFilterLeaf
+  ... on GroupFilter {
+    filters {
+      ...NihonSourceFilterLeaf
+    }
+  }
+}
+
+fragment NihonSourceFilterLevel2 on Filter {
+  ...NihonSourceFilterLeaf
+  ... on GroupFilter {
+    filters {
+      ...NihonSourceFilterLevel1
+    }
+  }
+}
+
+fragment NihonSourceFilterLevel3 on Filter {
+  ...NihonSourceFilterLeaf
+  ... on GroupFilter {
+    filters {
+      ...NihonSourceFilterLevel2
+    }
+  }
+}
+fragment NihonSourceFilterLevel4 on Filter {
+  ...NihonSourceFilterLeaf
+  ... on GroupFilter {
+    filters {
+      ...NihonSourceFilterLevel3
+    }
+  }
+}
+fragment NihonSourceFilterLevel5 on Filter {
+  ...NihonSourceFilterLeaf
+  ... on GroupFilter {
+    filters {
+      ...NihonSourceFilterLevel4
+    }
+  }
+}
+
+query NihonSourceBrowse($id: LongString!) {
+  source(id: $id) {
+    id
+    displayName
+    lang
+    supportsLatest
+    contentWarning
+    meta {
+      sourceId
+      key
+      value
+    }
+    filters {
+      ...NihonSourceFilterLevel5
+    }
+  }
+}
+
+mutation NihonBrowseSource($input: FetchSourceMangaInput!) {
+  fetchSourceManga(input: $input) {
+    hasNextPage
+    mangas {
+      ...NihonMangaCard
+    }
+  }
+}
+
+query NihonLibrary($offset: Int!, $first: Int!) {
+  mangas(
+    condition: { inLibrary: true }
+    offset: $offset
+    first: $first
+    order: [{ by: ID, byType: ASC }]
+  ) {
+    nodes {
+      ...NihonMangaCard
+    }
+    pageInfo {
+      hasNextPage
+    }
+    totalCount
+  }
+}
+
+query NihonManga($id: Int!) {
+  manga(id: $id) {
+    ...NihonMangaDetail
+  }
+}
+
+mutation NihonRefreshManga($input: FetchMangaAndChaptersInput!) {
+  fetchMangaAndChapters(input: $input) {
+    manga {
+      ...NihonMangaDetail
+    }
+  }
+}
+
+mutation NihonSetLibrary($ids: [Int!]!, $patch: UpdateMangaPatchInput!) {
+  updateMangas(input: { ids: $ids, patch: $patch }) {
+    mangas {
+      ...NihonMangaCard
+    }
+  }
+}
+
+mutation NihonAssignCategories($ids: [Int!]!, $patch: UpdateMangaCategoriesPatchInput!) {
+  updateMangasCategories(input: { ids: $ids, patch: $patch }) {
+    mangas {
+      ...NihonMangaCard
+    }
+  }
+}
+
+mutation NihonUpdateChapters($ids: [Int!]!, $patch: UpdateChapterPatchInput!) {
+  updateChapters(input: { ids: $ids, patch: $patch }) {
+    chapters {
+      ...NihonChapter
+    }
+  }
+}
+
+mutation NihonCreateCategory($input: CreateCategoryInput!) {
+  createCategory(input: $input) {
+    category {
+      id
+      name
+      order
+      isDefaultCategory
+    }
+  }
+}
+
+mutation NihonRenameCategory($id: Int!, $name: String!) {
+  updateCategory(input: { id: $id, patch: { name: $name } }) {
+    category {
+      id
+      name
+      order
+      isDefaultCategory
+    }
+  }
+}
+
+mutation NihonReorderCategory($id: Int!, $position: Int!) {
+  updateCategoryOrder(input: { id: $id, position: $position }) {
+    categories {
+      id
+      name
+      order
+      isDefaultCategory
+    }
+  }
+}
+
+mutation NihonDeleteCategory($id: Int!) {
+  deleteCategory(input: { categoryId: $id }) {
+    category {
+      id
+    }
+  }
+}
+
 query NihonInstalledExtensions {
   extensions(condition: { isInstalled: true }) {
     totalCount

@@ -2,7 +2,8 @@ export type InputDevice = 'keyboard' | 'gamepad' | 'pointer';
 export type UiSoundEvent =
   'cursorMove' | 'confirm' | 'cancel' | 'menuOpen' | 'menuClose' | 'tabSwitch';
 export type Direction = 'up' | 'down' | 'left' | 'right';
-export type NavigationAction = Direction | 'confirm' | 'back' | 'previousTab' | 'nextTab';
+export type NavigationAction =
+  Direction | 'confirm' | 'back' | 'previousTab' | 'nextTab' | 'secondary' | 'filters';
 export interface FocusRect {
   left: number;
   top: number;
@@ -59,6 +60,8 @@ export function gamepadActions(pad: GamepadSnapshot): NavigationAction[] {
   if (pressed(15) || x > 0.65) actions.push('right');
   if (pressed(0)) actions.push('confirm');
   if (pressed(1)) actions.push('back');
+  if (pressed(2)) actions.push('secondary');
+  if (pressed(3)) actions.push('filters');
   if (pressed(4)) actions.push('previousTab');
   if (pressed(5)) actions.push('nextTab');
   return actions;

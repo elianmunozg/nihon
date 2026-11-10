@@ -10,6 +10,7 @@ import styles from './DesktopRoot.module.css';
 import { AudioSettings } from './audio/AudioSettings';
 import { useAudioExperience } from './audio/experience-context';
 import { ExtensionsScreen, SourcesScreen, ExtensionTrustSettings } from './extensions';
+import { LibraryScreen, BrowseScreen, CatalogSettings } from './catalog';
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',
@@ -245,12 +246,18 @@ export function DesktopRoot() {
         serverVersion={summary.version}
         settingsContent={
           <>
+            <CatalogSettings />
             <ExtensionTrustSettings />
             <AudioSettings />
           </>
         }
         extensionsContent={<ExtensionsScreen />}
-        browseContent={<SourcesScreen />}
+        browseContent={
+          <SourcesScreen
+            renderBrowse={(source, onBack) => <BrowseScreen source={source} onBack={onBack} />}
+          />
+        }
+        libraryContent={<LibraryScreen />}
         onContextChange={setScreen}
       />
     );

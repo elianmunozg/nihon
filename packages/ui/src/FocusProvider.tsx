@@ -163,7 +163,12 @@ export function FocusProvider({
       window.dispatchEvent(new CustomEvent('nihon:gamepad-interaction'));
       selectDevice('gamepad');
       if (action === 'back') back();
-      else if (action === 'confirm') {
+      else if (action === 'secondary' || action === 'filters') {
+        if (scope() === document)
+          window.dispatchEvent(
+            new CustomEvent('nihon:catalog-action', { detail: action, cancelable: true }),
+          );
+      } else if (action === 'confirm') {
         const active = document.activeElement;
         if (active instanceof HTMLInputElement && active.type === 'checkbox') active.click();
         else if (active instanceof HTMLSelectElement) {
@@ -188,6 +193,24 @@ export function FocusProvider({
     const keydown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       selectDevice('keyboard');
+      if (
+        ['x', 'y'].includes(event.key.toLowerCase()) &&
+        scope() === document &&
+        !(
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLTextAreaElement ||
+          event.target instanceof HTMLSelectElement ||
+          (event.target instanceof HTMLElement && event.target.isContentEditable)
+        )
+      ) {
+        const action = new CustomEvent('nihon:catalog-action', {
+          detail: event.key.toLowerCase() === 'x' ? 'secondary' : 'filters',
+          cancelable: true,
+        });
+        window.dispatchEvent(action);
+        if (action.defaultPrevented) event.preventDefault();
+        return;
+      }
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();

@@ -9,7 +9,7 @@ The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.m
 | M2        | Theme engine, reusable menu components, full keyboard/gamepad navigation, demo | Complete in combined M2+M3 checkpoint    |
 | M3        | Audio engine, user packs, original procedural SFX, audio settings              | Complete in combined M2+M3 checkpoint    |
 | M4        | Repository management, extensions, sources and filters                         | Complete; verified on Windows 2026-11-10 |
-| M5        | Source browsing, manga detail, library and categories                          | Not started                              |
+| M5        | Source browsing, manga detail, library and categories                          | Complete; verified on Windows 2026-11-10 |
 | M6        | Reader modes, pages, preload, progress sync and controls                       | Not started                              |
 | M7        | Updates, history, downloads and offline reading                                | Not started                              |
 | M8        | Backup/restore, settings, polish, performance and Simple mode                  | Not started                              |
@@ -85,3 +85,26 @@ Verification on Windows x64:
 - `npm run test:integration` passed both real pinned-server tests again: cold provisioning and generated operations, cached restart, normal shutdown, forced guardian exit and recorded Java/guardian cleanup. Tests use isolated profiles and do not stop a user's running Nihon instance.
 
 The milestone commit is `feat(m4): extensions and sources screens`. M5 has not started.
+
+## M5 implementation and verification
+
+M5 replaces the source placeholder with Popular / Latest / Search browsing, debounced queries, generated source-filter controls, paginated cover grids and readable retry states. Manga detail includes metadata, expandable descriptions, categories, chapter search/order/filters, bookmarks, bulk read/unread/previous-read actions and a progress gauge. Library adds All/category tabs, category creation/rename/reordering/deletion, per-category search/filter/sort/layout preferences and bulk membership/category/chapter actions.
+
+Virtual grids and chapter lists bound the rendered rows. Lazy covers use a private main-process protocol with a 32 MiB memory cache, 256 MiB disk cache, 16 MiB image limit and four concurrent loads. A validated atomic library snapshot displays after service startup while the server revalidates. Typed reads cancel on navigation by unsubscribing from urql. Membership, category and chapter changes remain server-owned. The existing focus controller supplies X/Y shortcuts, bumper tabs and contextual action prompts; results use the private pack or procedural audio sounds. Simple mode and reduced motion remain supported.
+
+Verified on Windows x64 on 2026-11-10:
+
+- The pre-change baseline passed lint, strict typechecking and all 133 unit tests.
+- `npm run check` passed formatting, lint, strict typechecking, 151 unit tests and seven Electron E2E scenarios. M5 tests cover sorting/filtering, chapter ordering, stale pagination, category preferences, nested filter serialization, snapshot validation, bounded cover caching, generated API pagination and actual transport cancellation.
+- The new mocked GraphQL desktop scenario creates/renames/reorders/deletes categories, browses Popular/Latest and additional pages, searches and applies nested filters, handles a rate-limit error and retry, adds manga to a new category, changes chapter read flags and checks the updated unread badge. It restarts with a delayed network response to verify the disk snapshot and category layout preferences, then removes the manga. It also checks cover loading, default NSFW filtering and focused action prompts.
+- The six retained Electron scenarios cover sidecar boot/security, appearance persistence, generated audio packs, simulated standard gamepad navigation, forced-process cleanup and the M4 repository/extension/source lifecycle.
+- The real app browsed the already-installed xkcd (EN) source, fetched 3,321 chapters, added xkcd to **Nihon M5 verification**, and confirmed its category, membership and unread count after a full app/server restart. No real chapter was marked read and no pages were downloaded. Live `npm run codegen` passed against the restarted pinned server; the schema snapshot remained unchanged. Both recorded JVM processes exited after app closure.
+- `npm run test:integration` passed both real pinned-server tests: cold provisioning, generated operations/settings, cached restart, graceful shutdown and forced guardian/Java cleanup. Real Library/detail screenshots were reviewed; date-unit normalization and unreadable-wallpaper fallback were verified in the latest build.
+
+The milestone commit is `feat(m5): browse, manga detail and library`. Personal packs, downloaded extensions, source covers, library data, test profiles and screenshots remain outside Git.
+
+## M5 boundaries and API adaptations
+
+Reader entry points open a clearly labeled M6 placeholder; no reader or upscaling implementation is included. Download state is displayed, while download execution remains a later milestone. This server exposes NSFW warnings only at source level, so the default-on Browse filter hides mixed/adult sources. It exposes only a Latest capability flag; explicit unsupported responses disable Popular/Search. Source filter fragments support five nested group levels and label deeper groups as unavailable. Completed means publication completed/finished; Started means a server last-read chapter exists. These semantics and generated operations are recorded in DECISIONS.md.
+
+Only Windows x64 and simulated standard controllers have been exercised. Physical gamepad hardware, other operating systems and source-specific challenge handling remain unverified. M6 has not started.

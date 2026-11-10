@@ -2,11 +2,11 @@
 
 A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
 
-## Current milestone: M4
+## Current milestone: M5
 
 M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The menu opens automatically once the service is ready; server diagnostics remain available from its footer.
 
-M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management, extension install/update/uninstall, filters and source visibility/pins. Manga browsing, the reader, downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
+M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management and extension/source controls. M5 adds source browsing/search/filters, manga details, chapter flags, and a category-based library with private cover/snapshot caches. The reader, downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
 
 ## Run locally
 
@@ -41,7 +41,17 @@ The urql client exposes typed operations for server information, installed exten
 
 Open **Extensions → Manage repositories**, enter your trusted repository index URL and select **Add repository**. New profiles start empty. Suwayomi can migrate a legacy JSON index URL to a newer canonical protobuf index; the repository dialog shows the stored result. Available/Installed/Updates tabs have search, multiple language selection, adult-content visibility and sorting. Refresh reports failed repositories individually; successful actions update the cached lists. The first install explains third-party extension trust, with an optional remembered acknowledgement that can be reset in Settings.
 
-Open **Browse** to manage the sources supplied by installed extensions. Sources are grouped by language and can be pinned or disabled. These preferences are saved in Suwayomi client metadata and survive restart. Disabling controls access in Nihon; it does not unload extension code from the server. Selecting an enabled source opens an explicit M5 placeholder. Recently updated sorts by successful installs/updates on this device because the server has no release timestamp. Long lists render a bounded window and include previous/next row buttons for keyboard and gamepad navigation.
+Open **Browse** to manage the sources supplied by installed extensions. Sources are grouped by language and can be pinned or disabled. These preferences are saved in Suwayomi client metadata and survive restart. Disabling controls access in Nihon; it does not unload extension code from the server. Selecting an enabled source opens its Browse screen. Recently updated extension sorting uses successful installs/updates on this device because the server has no release timestamp. Long lists render a bounded window and include previous/next row buttons for keyboard and gamepad navigation.
+
+## Browse, manga and Library
+
+Choose an enabled source, use **Popular / Latest / Search**, and open **Source filters** for its generated controls. Latest appears only when supported. Searches debounce and old requests cancel on navigation; additional pages load near the end of the grid or through **Load more titles**. The Settings → **Library & Browse** adult-content filter defaults on. Because this server exposes warnings at source level, it hides both adult and mixed sources rather than guessing individual titles' ratings.
+
+Open a cover for metadata, description, genres and chapters. **Add to library** opens a category picker that can also create a category. Chapter search/order/filters and selection support mark read/unread, mark previous as read and bookmark actions. The progress gauge and library unread badges use server state. **Start reading / Resume** opens a labeled placeholder; M6 has not started and no pages are fetched or marked read by opening it.
+
+Library includes **All**, server categories, category management, filters, local search, sorting and multiple selection. Use **Library filters** to save a category's cover size/display options; Settings supplies defaults. Controller X adds/removes the focused title, Y opens filters, A opens a cover, B goes back and bumpers switch tabs. Keyboard X/Y and Page Up/Down offer the same actions. Native controls remain keyboard editable. Controller input is tested through simulation; physical mappings are not verified.
+
+After service startup, the saved library appears immediately and revalidates in the background. Its validated snapshot and covers live under `%APPDATA%\Nihon\library-cache`, separate from the source tree. Covers have a 32 MiB memory budget, a 256 MiB disk budget, a 16 MiB per-image limit and at most four concurrent loads. Snapshot writes are atomic and limited to 16 MiB. Unavailable covers use original geometry. Runtime media and manga metadata are never bundled or committed.
 
 ## Validate
 
@@ -59,7 +69,7 @@ npm run test:integration
 
 It provisions a cold cache, queries the actual server with generated operations, checks cached startup, and verifies Java/guardian process cleanup. CI skips this suite unless `NIHON_RUN_INTEGRATION=1`. `NIHON_TEST_ARCHIVE` can supply an already downloaded official archive; its size and checksum are still verified. The E2E tests require an interactive desktop session. Generated test reports and runtime data are ignored by Git.
 
-M4 verification on Windows on 2026-11-10: 133 unit tests and six Electron E2E scenarios, formatting, lint, strict typechecking and build. Live code generation succeeded against the pinned server. The real-repository check installed xkcd and confirmed a disabled/pinned source survived an app/server restart. See [MILESTONES.md](docs/MILESTONES.md) for verification details and limits, including the sidecar integration suite and cleanup guarantees.
+See [MILESTONES.md](docs/MILESTONES.md) for verification counts and limits. M5's real-source check browsed the installed xkcd (EN) source, loaded 3,321 chapters, added the manga to a category and confirmed it persisted after a full app/server restart. Live code generation succeeded against the restarted pinned server. Generated test content contains no third-party manga images.
 
 Individual commands:
 

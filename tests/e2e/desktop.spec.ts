@@ -83,6 +83,13 @@ async function waitUntilGone(pid: number): Promise<void> {
 }
 
 async function controllerButton(page: Page, button: number): Promise<void> {
+  await page.bringToFront();
+  // Native window focus settles asynchronously; the real poller ignores background windows.
+  await expect
+    .poll(() => page.evaluate(() => document.hasFocus()), {
+      message: 'The desktop window must have focus before sending a controller button',
+    })
+    .toBe(true);
   await page.evaluate(async (index) => {
     type TestPad = { buttons: Array<{ pressed: boolean; touched: boolean; value: number }> };
     const local = globalThis as typeof globalThis & { nihonTestPad?: TestPad };
@@ -154,7 +161,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
       page.getByRole('navigation', { name: 'Main menu' }).getByRole('button'),
     ).toHaveCount(7);
     const info = await page.evaluate(() => window.nihon.app.getInfo());
-    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M4' });
+    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M5' });
     expect(info.platform).toBe(process.platform);
 
     const rendererGlobals = await page.evaluate(() => ({
@@ -165,7 +172,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
     expect(rendererGlobals).toEqual({
       require: 'undefined',
       process: 'undefined',
-      bridgeKeys: ['app', 'packs', 'repositories', 'suwayomi', 'window'],
+      bridgeKeys: ['app', 'library', 'packs', 'repositories', 'suwayomi', 'window'],
     });
     expect(
       await app.evaluate(({ BrowserWindow }) =>

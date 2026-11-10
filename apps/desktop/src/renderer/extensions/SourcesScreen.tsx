@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
   filterSources,
   groupSourcesByLanguage,
@@ -13,6 +14,7 @@ import { ContextHelp, LanguageDialog, MediaIcon, Notice } from './common';
 import { useNotice } from './use-notice';
 import { WindowedList } from './WindowedList';
 import styles from './extensions.module.css';
+import { useCatalogPreferences } from '../catalog/preferences';
 
 type SourceRow =
   | { kind: 'heading'; key: string; label: string; count: number }
@@ -21,7 +23,11 @@ function rowHeight(row: SourceRow) {
   return row.kind === 'heading' ? 44 : 154;
 }
 
-export function SourcesScreen() {
+export function SourcesScreen({
+  renderBrowse,
+}: {
+  renderBrowse?: (source: SourceEntry, onBack: () => void) => ReactNode;
+}) {
   const [api, setApi] = useState<NihonApi | null>(null);
   const [sources, setSources] = useState<SourceEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,6 +45,7 @@ export function SourcesScreen() {
   const navigation = useFocusNavigation();
   const { registerBackHandler } = navigation;
   const { play } = useAudioExperience();
+  const hideNsfw = useCatalogPreferences((state) => state.hideNsfw);
   const { notify, notice, dismiss } = useNotice();
 
   const load = useCallback(
@@ -81,8 +88,11 @@ export function SourcesScreen() {
     [sources],
   );
   const filtered = useMemo(
-    () => filterSources(sources, { search, languages }),
-    [sources, search, languages],
+    () =>
+      filterSources(sources, { search, languages }).filter(
+        (source) => !hideNsfw || source.contentWarning === 'SAFE',
+      ),
+    [sources, search, languages, hideNsfw],
   );
   const rows = useMemo<SourceRow[]>(() => {
     const pinned = filtered.filter(sourcePinned);
@@ -227,7 +237,12 @@ export function SourcesScreen() {
         if (label?.trim()) setFocusedAction(label.trim());
       }}
     >
-      {selected ? (
+      {selected && renderBrowse ? (
+        renderBrowse(selected, () => {
+          play('menuClose');
+          setSelected(null);
+        })
+      ) : selected ? (
         <Panel className={styles.sourceRoute} label="Source browse placeholder">
           <MediaIcon api={api} path={selected.iconUrl} name={selected.displayName} />
           <p className={styles.subtle}>SOURCE / BROWSE PREVIEW</p>
@@ -334,7 +349,9 @@ export function SourcesScreen() {
           />
         </>
       )}
-      <ContextHelp action={selected ? 'Return to sources' : focusedAction} />
+      {!selected || !renderBrowse ? (
+        <ContextHelp action={selected ? 'Return to sources' : focusedAction} />
+      ) : null}
       <Notice notice={notice} dismiss={dismiss} />
     </div>
   );

@@ -4,6 +4,7 @@ import type { AppInfo, NihonBridge } from '../shared/bridge';
 import type { SuwayomiStatus } from '../shared/suwayomi';
 import type { LoadedPack, PackSummary } from '../shared/packs';
 import type { RepositoryHealth } from '../shared/repositories';
+import type { LibrarySnapshot } from '@nihon/api-client';
 
 // Expose named capabilities; never expose ipcRenderer, Node, or arbitrary channels.
 const bridge: NihonBridge = {
@@ -11,6 +12,10 @@ const bridge: NihonBridge = {
   repositories: {
     inspect: (url): Promise<RepositoryHealth> =>
       ipcRenderer.invoke(IPC_CHANNELS.repositoryInspect, url),
+  },
+  library: {
+    load: (): Promise<LibrarySnapshot | null> => ipcRenderer.invoke(IPC_CHANNELS.libraryLoad),
+    save: (snapshot): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.librarySave, snapshot),
   },
   window: {
     minimize: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.minimize),

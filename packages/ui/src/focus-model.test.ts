@@ -30,6 +30,12 @@ describe('shared focus navigation', () => {
     ]);
     expect(gamepadActions({ buttons: [], axes: [-0.7, 0] })).toEqual(['left']);
   });
+  it('maps X and Y to active catalog actions', () => {
+    const buttons = Array.from({ length: 16 }, (_, index) => ({
+      pressed: index === 2 || index === 3,
+    }));
+    expect(gamepadActions({ buttons, axes: [] })).toEqual(['secondary', 'filters']);
+  });
   it('does not repeat held confirm and rate-limits directional repeats', () => {
     const repeater = new GamepadRepeater();
     expect(repeater.update(['down', 'confirm'], 0)).toEqual(['down', 'confirm']);

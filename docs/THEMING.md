@@ -31,6 +31,8 @@ Application panels remain translucent so a private pack wallpaper or the default
 
 The existing icon, status-pill, and linear-gauge exports remain available. Reading examples in the component gallery are explicitly labeled demonstration values; they are not user library records.
 
+M5 adds `VirtualGrid` for cover rows, with lazy images, a small overscan and keyboard/controller paging controls. Library, source Browse and manga detail use the same Panel/Dialog/TabBar/CurvedGauge primitives. X performs the focused cover's membership action and Y opens the active view's filters; the shared focus controller emits these actions without introducing another gamepad polling loop. Text-input editing retains native behavior. Skeletons respect reduced motion and Simple mode, and empty states use original CSS/SVG rather than sample manga images.
+
 ## One focus controller
 
 M4's Extensions and Sources screens use these same primitives and controller. The catalog is windowed with overscan; Previous/Next rows buttons keep all entries reachable by keyboard and standard gamepad. Source pins have their own group above language groups. The local action prompt follows the focused control, and install/result actions emit confirm, success/error and the pack's addToLibrary sound. Closing dialogs become inert as soon as dismissal begins, releasing navigation while their visual exit finishes.

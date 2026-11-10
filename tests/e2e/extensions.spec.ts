@@ -84,13 +84,6 @@ test('extension repositories, filters, install trust, source metadata and uninst
     await menu(page, 'Browse');
     const source = page.getByTestId('source-912345678901234567');
     await expect(source).toContainText('Fixture source');
-    await source.getByRole('button', { name: 'Browse Fixture source', exact: true }).click();
-    await expect(page.getByRole('region', { name: 'Source browse placeholder' })).toContainText(
-      'Manga browsing arrives in M5.',
-    );
-    await expect(page.getByRole('button', { name: 'Back to sources', exact: true })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('searchbox', { name: 'Sources search' })).toBeFocused();
     await source.getByRole('switch').click();
     await expect(source.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
     await source.getByRole('button', { name: /Pin/ }).click();

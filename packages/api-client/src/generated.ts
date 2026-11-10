@@ -10,13 +10,59 @@ export type CbzMediaType = 'COMPATIBLE' | 'LEGACY' | 'MODERN';
 
 export type ContentWarning = 'MIXED' | 'NSFW' | 'SAFE';
 
+export type CreateCategoryInput = {
+  clientMutationId?: string | null | undefined;
+  default?: boolean | null | undefined;
+  includeInDownload?: IncludeOrExclude | null | undefined;
+  includeInUpdate?: IncludeOrExclude | null | undefined;
+  name: string;
+  order?: number | null | undefined;
+};
+
 export type DatabaseType = 'H2' | 'POSTGRESQL';
+
+export type FetchMangaAndChaptersInput = {
+  clientMutationId?: string | null | undefined;
+  fetchChapters: boolean;
+  fetchManga: boolean;
+  id: number;
+};
+
+export type FetchSourceMangaInput = {
+  clientMutationId?: string | null | undefined;
+  filters?: Array<FilterChangeInput> | null | undefined;
+  page: number;
+  query?: string | null | undefined;
+  source: string;
+  type: FetchSourceMangaType;
+};
+
+export type FetchSourceMangaType = 'LATEST' | 'POPULAR' | 'SEARCH';
+
+export type FilterChangeInput = {
+  checkBoxState?: boolean | null | undefined;
+  groupChange?: FilterChangeInput | null | undefined;
+  position: number;
+  selectState?: number | null | undefined;
+  sortState?: SortSelectionInput | null | undefined;
+  textState?: string | null | undefined;
+  triState?: TriState | null | undefined;
+};
 
 export type IncludeOrExclude = 'EXCLUDE' | 'INCLUDE' | 'UNSET';
 
 export type KoreaderSyncChecksumMethod = 'BINARY' | 'FILENAME';
 
 export type KoreaderSyncConflictStrategy = 'DISABLED' | 'KEEP_LOCAL' | 'KEEP_REMOTE' | 'PROMPT';
+
+export type MangaStatus =
+  | 'CANCELLED'
+  | 'COMPLETED'
+  | 'LICENSED'
+  | 'ONGOING'
+  | 'ON_HIATUS'
+  | 'PUBLISHING_FINISHED'
+  | 'UNKNOWN';
 
 export type PartialSettingsTypeInput = {
   authMode?: AuthMode | null | undefined;
@@ -123,16 +169,39 @@ export type SettingsDownloadConversionTypeInput = {
 export type SortOrder =
   'ASC' | 'ASC_NULLS_FIRST' | 'ASC_NULLS_LAST' | 'DESC' | 'DESC_NULLS_FIRST' | 'DESC_NULLS_LAST';
 
+export type SortSelectionInput = {
+  ascending: boolean;
+  index: number;
+};
+
 export type SourceMetaTypeInput = {
   key: string;
   sourceId: string;
   value: string;
 };
 
+export type TriState = 'EXCLUDE' | 'IGNORE' | 'INCLUDE';
+
+export type UpdateChapterPatchInput = {
+  isBookmarked?: boolean | null | undefined;
+  isRead?: boolean | null | undefined;
+  lastPageRead?: number | null | undefined;
+};
+
 export type UpdateExtensionPatchInput = {
   install?: boolean | null | undefined;
   uninstall?: boolean | null | undefined;
   update?: boolean | null | undefined;
+};
+
+export type UpdateMangaCategoriesPatchInput = {
+  addToCategories?: Array<number> | null | undefined;
+  clearCategories?: boolean | null | undefined;
+  removeFromCategories?: Array<number> | null | undefined;
+};
+
+export type UpdateMangaPatchInput = {
+  inLibrary?: boolean | null | undefined;
 };
 
 export type WebUiChannel = 'BUNDLED' | 'PREVIEW' | 'STABLE';
@@ -151,6 +220,1191 @@ export type NihonServerInfoQuery = {
     buildTime: string;
     github: string;
   };
+};
+
+export type NihonMangaCardFragment = {
+  id: number;
+  title: string;
+  initialized: boolean;
+  thumbnailUrl: string | null;
+  thumbnailUrlLastFetched: string | null;
+  inLibrary: boolean;
+  inLibraryAt: string;
+  unreadCount: number;
+  downloadCount: number;
+  bookmarkCount: number;
+  status: MangaStatus;
+  chaptersLastFetchedAt: string | null;
+  lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+  latestUploadedChapter: { uploadDate: string } | null;
+  source: {
+    id: string;
+    displayName: string;
+    lang: string;
+    contentWarning: ContentWarning;
+    meta: Array<{ sourceId: string; key: string; value: string }>;
+  } | null;
+  categories: { nodes: Array<{ id: number; name: string }> };
+};
+
+export type NihonChapterFragment = {
+  id: number;
+  mangaId: number;
+  chapterNumber: number;
+  name: string;
+  uploadDate: string;
+  scanlator: string | null;
+  sourceOrder: number;
+  isRead: boolean;
+  isBookmarked: boolean;
+  isDownloaded: boolean;
+  lastPageRead: number;
+  pageCount: number;
+};
+
+export type NihonMangaDetailFragment = {
+  author: string | null;
+  artist: string | null;
+  description: string | null;
+  genre: Array<string>;
+  realUrl: string | null;
+  id: number;
+  title: string;
+  initialized: boolean;
+  thumbnailUrl: string | null;
+  thumbnailUrlLastFetched: string | null;
+  inLibrary: boolean;
+  inLibraryAt: string;
+  unreadCount: number;
+  downloadCount: number;
+  bookmarkCount: number;
+  status: MangaStatus;
+  chaptersLastFetchedAt: string | null;
+  chapters: {
+    nodes: Array<{
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+    }>;
+  };
+  lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+  latestUploadedChapter: { uploadDate: string } | null;
+  source: {
+    id: string;
+    displayName: string;
+    lang: string;
+    contentWarning: ContentWarning;
+    meta: Array<{ sourceId: string; key: string; value: string }>;
+  } | null;
+  categories: { nodes: Array<{ id: number; name: string }> };
+};
+
+type NihonSourceFilterLeaf_CheckBoxFilter_Fragment = {
+  __typename: 'CheckBoxFilter';
+  name: string;
+  checkBoxDefault: boolean;
+};
+
+type NihonSourceFilterLeaf_GroupFilter_Fragment = { __typename: 'GroupFilter'; name: string };
+
+type NihonSourceFilterLeaf_HeaderFilter_Fragment = { __typename: 'HeaderFilter'; name: string };
+
+type NihonSourceFilterLeaf_SelectFilter_Fragment = {
+  __typename: 'SelectFilter';
+  name: string;
+  values: Array<string>;
+  selectDefault: number;
+};
+
+type NihonSourceFilterLeaf_SeparatorFilter_Fragment = {
+  __typename: 'SeparatorFilter';
+  name: string;
+};
+
+type NihonSourceFilterLeaf_SortFilter_Fragment = {
+  __typename: 'SortFilter';
+  name: string;
+  values: Array<string>;
+  sortDefault: { index: number; ascending: boolean } | null;
+};
+
+type NihonSourceFilterLeaf_TextFilter_Fragment = {
+  __typename: 'TextFilter';
+  name: string;
+  textDefault: string;
+};
+
+type NihonSourceFilterLeaf_TriStateFilter_Fragment = {
+  __typename: 'TriStateFilter';
+  name: string;
+  triDefault: TriState;
+};
+
+export type NihonSourceFilterLeafFragment =
+  | NihonSourceFilterLeaf_CheckBoxFilter_Fragment
+  | NihonSourceFilterLeaf_GroupFilter_Fragment
+  | NihonSourceFilterLeaf_HeaderFilter_Fragment
+  | NihonSourceFilterLeaf_SelectFilter_Fragment
+  | NihonSourceFilterLeaf_SeparatorFilter_Fragment
+  | NihonSourceFilterLeaf_SortFilter_Fragment
+  | NihonSourceFilterLeaf_TextFilter_Fragment
+  | NihonSourceFilterLeaf_TriStateFilter_Fragment;
+
+type NihonSourceFilterLevel1_CheckBoxFilter_Fragment = {
+  __typename: 'CheckBoxFilter';
+  name: string;
+  checkBoxDefault: boolean;
+};
+
+type NihonSourceFilterLevel1_GroupFilter_Fragment = {
+  __typename: 'GroupFilter';
+  name: string;
+  filters: Array<
+    | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+    | { __typename: 'GroupFilter'; name: string }
+    | { __typename: 'HeaderFilter'; name: string }
+    | { __typename: 'SelectFilter'; name: string; values: Array<string>; selectDefault: number }
+    | { __typename: 'SeparatorFilter'; name: string }
+    | {
+        __typename: 'SortFilter';
+        name: string;
+        values: Array<string>;
+        sortDefault: { index: number; ascending: boolean } | null;
+      }
+    | { __typename: 'TextFilter'; name: string; textDefault: string }
+    | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+  >;
+};
+
+type NihonSourceFilterLevel1_HeaderFilter_Fragment = { __typename: 'HeaderFilter'; name: string };
+
+type NihonSourceFilterLevel1_SelectFilter_Fragment = {
+  __typename: 'SelectFilter';
+  name: string;
+  values: Array<string>;
+  selectDefault: number;
+};
+
+type NihonSourceFilterLevel1_SeparatorFilter_Fragment = {
+  __typename: 'SeparatorFilter';
+  name: string;
+};
+
+type NihonSourceFilterLevel1_SortFilter_Fragment = {
+  __typename: 'SortFilter';
+  name: string;
+  values: Array<string>;
+  sortDefault: { index: number; ascending: boolean } | null;
+};
+
+type NihonSourceFilterLevel1_TextFilter_Fragment = {
+  __typename: 'TextFilter';
+  name: string;
+  textDefault: string;
+};
+
+type NihonSourceFilterLevel1_TriStateFilter_Fragment = {
+  __typename: 'TriStateFilter';
+  name: string;
+  triDefault: TriState;
+};
+
+export type NihonSourceFilterLevel1Fragment =
+  | NihonSourceFilterLevel1_CheckBoxFilter_Fragment
+  | NihonSourceFilterLevel1_GroupFilter_Fragment
+  | NihonSourceFilterLevel1_HeaderFilter_Fragment
+  | NihonSourceFilterLevel1_SelectFilter_Fragment
+  | NihonSourceFilterLevel1_SeparatorFilter_Fragment
+  | NihonSourceFilterLevel1_SortFilter_Fragment
+  | NihonSourceFilterLevel1_TextFilter_Fragment
+  | NihonSourceFilterLevel1_TriStateFilter_Fragment;
+
+type NihonSourceFilterLevel2_CheckBoxFilter_Fragment = {
+  __typename: 'CheckBoxFilter';
+  name: string;
+  checkBoxDefault: boolean;
+};
+
+type NihonSourceFilterLevel2_GroupFilter_Fragment = {
+  __typename: 'GroupFilter';
+  name: string;
+  filters: Array<
+    | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+    | {
+        __typename: 'GroupFilter';
+        name: string;
+        filters: Array<
+          | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+          | { __typename: 'GroupFilter'; name: string }
+          | { __typename: 'HeaderFilter'; name: string }
+          | {
+              __typename: 'SelectFilter';
+              name: string;
+              values: Array<string>;
+              selectDefault: number;
+            }
+          | { __typename: 'SeparatorFilter'; name: string }
+          | {
+              __typename: 'SortFilter';
+              name: string;
+              values: Array<string>;
+              sortDefault: { index: number; ascending: boolean } | null;
+            }
+          | { __typename: 'TextFilter'; name: string; textDefault: string }
+          | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+        >;
+      }
+    | { __typename: 'HeaderFilter'; name: string }
+    | { __typename: 'SelectFilter'; name: string; values: Array<string>; selectDefault: number }
+    | { __typename: 'SeparatorFilter'; name: string }
+    | {
+        __typename: 'SortFilter';
+        name: string;
+        values: Array<string>;
+        sortDefault: { index: number; ascending: boolean } | null;
+      }
+    | { __typename: 'TextFilter'; name: string; textDefault: string }
+    | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+  >;
+};
+
+type NihonSourceFilterLevel2_HeaderFilter_Fragment = { __typename: 'HeaderFilter'; name: string };
+
+type NihonSourceFilterLevel2_SelectFilter_Fragment = {
+  __typename: 'SelectFilter';
+  name: string;
+  values: Array<string>;
+  selectDefault: number;
+};
+
+type NihonSourceFilterLevel2_SeparatorFilter_Fragment = {
+  __typename: 'SeparatorFilter';
+  name: string;
+};
+
+type NihonSourceFilterLevel2_SortFilter_Fragment = {
+  __typename: 'SortFilter';
+  name: string;
+  values: Array<string>;
+  sortDefault: { index: number; ascending: boolean } | null;
+};
+
+type NihonSourceFilterLevel2_TextFilter_Fragment = {
+  __typename: 'TextFilter';
+  name: string;
+  textDefault: string;
+};
+
+type NihonSourceFilterLevel2_TriStateFilter_Fragment = {
+  __typename: 'TriStateFilter';
+  name: string;
+  triDefault: TriState;
+};
+
+export type NihonSourceFilterLevel2Fragment =
+  | NihonSourceFilterLevel2_CheckBoxFilter_Fragment
+  | NihonSourceFilterLevel2_GroupFilter_Fragment
+  | NihonSourceFilterLevel2_HeaderFilter_Fragment
+  | NihonSourceFilterLevel2_SelectFilter_Fragment
+  | NihonSourceFilterLevel2_SeparatorFilter_Fragment
+  | NihonSourceFilterLevel2_SortFilter_Fragment
+  | NihonSourceFilterLevel2_TextFilter_Fragment
+  | NihonSourceFilterLevel2_TriStateFilter_Fragment;
+
+type NihonSourceFilterLevel3_CheckBoxFilter_Fragment = {
+  __typename: 'CheckBoxFilter';
+  name: string;
+  checkBoxDefault: boolean;
+};
+
+type NihonSourceFilterLevel3_GroupFilter_Fragment = {
+  __typename: 'GroupFilter';
+  name: string;
+  filters: Array<
+    | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+    | {
+        __typename: 'GroupFilter';
+        name: string;
+        filters: Array<
+          | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+          | {
+              __typename: 'GroupFilter';
+              name: string;
+              filters: Array<
+                | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                | { __typename: 'GroupFilter'; name: string }
+                | { __typename: 'HeaderFilter'; name: string }
+                | {
+                    __typename: 'SelectFilter';
+                    name: string;
+                    values: Array<string>;
+                    selectDefault: number;
+                  }
+                | { __typename: 'SeparatorFilter'; name: string }
+                | {
+                    __typename: 'SortFilter';
+                    name: string;
+                    values: Array<string>;
+                    sortDefault: { index: number; ascending: boolean } | null;
+                  }
+                | { __typename: 'TextFilter'; name: string; textDefault: string }
+                | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+              >;
+            }
+          | { __typename: 'HeaderFilter'; name: string }
+          | {
+              __typename: 'SelectFilter';
+              name: string;
+              values: Array<string>;
+              selectDefault: number;
+            }
+          | { __typename: 'SeparatorFilter'; name: string }
+          | {
+              __typename: 'SortFilter';
+              name: string;
+              values: Array<string>;
+              sortDefault: { index: number; ascending: boolean } | null;
+            }
+          | { __typename: 'TextFilter'; name: string; textDefault: string }
+          | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+        >;
+      }
+    | { __typename: 'HeaderFilter'; name: string }
+    | { __typename: 'SelectFilter'; name: string; values: Array<string>; selectDefault: number }
+    | { __typename: 'SeparatorFilter'; name: string }
+    | {
+        __typename: 'SortFilter';
+        name: string;
+        values: Array<string>;
+        sortDefault: { index: number; ascending: boolean } | null;
+      }
+    | { __typename: 'TextFilter'; name: string; textDefault: string }
+    | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+  >;
+};
+
+type NihonSourceFilterLevel3_HeaderFilter_Fragment = { __typename: 'HeaderFilter'; name: string };
+
+type NihonSourceFilterLevel3_SelectFilter_Fragment = {
+  __typename: 'SelectFilter';
+  name: string;
+  values: Array<string>;
+  selectDefault: number;
+};
+
+type NihonSourceFilterLevel3_SeparatorFilter_Fragment = {
+  __typename: 'SeparatorFilter';
+  name: string;
+};
+
+type NihonSourceFilterLevel3_SortFilter_Fragment = {
+  __typename: 'SortFilter';
+  name: string;
+  values: Array<string>;
+  sortDefault: { index: number; ascending: boolean } | null;
+};
+
+type NihonSourceFilterLevel3_TextFilter_Fragment = {
+  __typename: 'TextFilter';
+  name: string;
+  textDefault: string;
+};
+
+type NihonSourceFilterLevel3_TriStateFilter_Fragment = {
+  __typename: 'TriStateFilter';
+  name: string;
+  triDefault: TriState;
+};
+
+export type NihonSourceFilterLevel3Fragment =
+  | NihonSourceFilterLevel3_CheckBoxFilter_Fragment
+  | NihonSourceFilterLevel3_GroupFilter_Fragment
+  | NihonSourceFilterLevel3_HeaderFilter_Fragment
+  | NihonSourceFilterLevel3_SelectFilter_Fragment
+  | NihonSourceFilterLevel3_SeparatorFilter_Fragment
+  | NihonSourceFilterLevel3_SortFilter_Fragment
+  | NihonSourceFilterLevel3_TextFilter_Fragment
+  | NihonSourceFilterLevel3_TriStateFilter_Fragment;
+
+type NihonSourceFilterLevel4_CheckBoxFilter_Fragment = {
+  __typename: 'CheckBoxFilter';
+  name: string;
+  checkBoxDefault: boolean;
+};
+
+type NihonSourceFilterLevel4_GroupFilter_Fragment = {
+  __typename: 'GroupFilter';
+  name: string;
+  filters: Array<
+    | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+    | {
+        __typename: 'GroupFilter';
+        name: string;
+        filters: Array<
+          | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+          | {
+              __typename: 'GroupFilter';
+              name: string;
+              filters: Array<
+                | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                | {
+                    __typename: 'GroupFilter';
+                    name: string;
+                    filters: Array<
+                      | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                      | { __typename: 'GroupFilter'; name: string }
+                      | { __typename: 'HeaderFilter'; name: string }
+                      | {
+                          __typename: 'SelectFilter';
+                          name: string;
+                          values: Array<string>;
+                          selectDefault: number;
+                        }
+                      | { __typename: 'SeparatorFilter'; name: string }
+                      | {
+                          __typename: 'SortFilter';
+                          name: string;
+                          values: Array<string>;
+                          sortDefault: { index: number; ascending: boolean } | null;
+                        }
+                      | { __typename: 'TextFilter'; name: string; textDefault: string }
+                      | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+                    >;
+                  }
+                | { __typename: 'HeaderFilter'; name: string }
+                | {
+                    __typename: 'SelectFilter';
+                    name: string;
+                    values: Array<string>;
+                    selectDefault: number;
+                  }
+                | { __typename: 'SeparatorFilter'; name: string }
+                | {
+                    __typename: 'SortFilter';
+                    name: string;
+                    values: Array<string>;
+                    sortDefault: { index: number; ascending: boolean } | null;
+                  }
+                | { __typename: 'TextFilter'; name: string; textDefault: string }
+                | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+              >;
+            }
+          | { __typename: 'HeaderFilter'; name: string }
+          | {
+              __typename: 'SelectFilter';
+              name: string;
+              values: Array<string>;
+              selectDefault: number;
+            }
+          | { __typename: 'SeparatorFilter'; name: string }
+          | {
+              __typename: 'SortFilter';
+              name: string;
+              values: Array<string>;
+              sortDefault: { index: number; ascending: boolean } | null;
+            }
+          | { __typename: 'TextFilter'; name: string; textDefault: string }
+          | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+        >;
+      }
+    | { __typename: 'HeaderFilter'; name: string }
+    | { __typename: 'SelectFilter'; name: string; values: Array<string>; selectDefault: number }
+    | { __typename: 'SeparatorFilter'; name: string }
+    | {
+        __typename: 'SortFilter';
+        name: string;
+        values: Array<string>;
+        sortDefault: { index: number; ascending: boolean } | null;
+      }
+    | { __typename: 'TextFilter'; name: string; textDefault: string }
+    | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+  >;
+};
+
+type NihonSourceFilterLevel4_HeaderFilter_Fragment = { __typename: 'HeaderFilter'; name: string };
+
+type NihonSourceFilterLevel4_SelectFilter_Fragment = {
+  __typename: 'SelectFilter';
+  name: string;
+  values: Array<string>;
+  selectDefault: number;
+};
+
+type NihonSourceFilterLevel4_SeparatorFilter_Fragment = {
+  __typename: 'SeparatorFilter';
+  name: string;
+};
+
+type NihonSourceFilterLevel4_SortFilter_Fragment = {
+  __typename: 'SortFilter';
+  name: string;
+  values: Array<string>;
+  sortDefault: { index: number; ascending: boolean } | null;
+};
+
+type NihonSourceFilterLevel4_TextFilter_Fragment = {
+  __typename: 'TextFilter';
+  name: string;
+  textDefault: string;
+};
+
+type NihonSourceFilterLevel4_TriStateFilter_Fragment = {
+  __typename: 'TriStateFilter';
+  name: string;
+  triDefault: TriState;
+};
+
+export type NihonSourceFilterLevel4Fragment =
+  | NihonSourceFilterLevel4_CheckBoxFilter_Fragment
+  | NihonSourceFilterLevel4_GroupFilter_Fragment
+  | NihonSourceFilterLevel4_HeaderFilter_Fragment
+  | NihonSourceFilterLevel4_SelectFilter_Fragment
+  | NihonSourceFilterLevel4_SeparatorFilter_Fragment
+  | NihonSourceFilterLevel4_SortFilter_Fragment
+  | NihonSourceFilterLevel4_TextFilter_Fragment
+  | NihonSourceFilterLevel4_TriStateFilter_Fragment;
+
+type NihonSourceFilterLevel5_CheckBoxFilter_Fragment = {
+  __typename: 'CheckBoxFilter';
+  name: string;
+  checkBoxDefault: boolean;
+};
+
+type NihonSourceFilterLevel5_GroupFilter_Fragment = {
+  __typename: 'GroupFilter';
+  name: string;
+  filters: Array<
+    | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+    | {
+        __typename: 'GroupFilter';
+        name: string;
+        filters: Array<
+          | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+          | {
+              __typename: 'GroupFilter';
+              name: string;
+              filters: Array<
+                | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                | {
+                    __typename: 'GroupFilter';
+                    name: string;
+                    filters: Array<
+                      | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                      | {
+                          __typename: 'GroupFilter';
+                          name: string;
+                          filters: Array<
+                            | {
+                                __typename: 'CheckBoxFilter';
+                                name: string;
+                                checkBoxDefault: boolean;
+                              }
+                            | { __typename: 'GroupFilter'; name: string }
+                            | { __typename: 'HeaderFilter'; name: string }
+                            | {
+                                __typename: 'SelectFilter';
+                                name: string;
+                                values: Array<string>;
+                                selectDefault: number;
+                              }
+                            | { __typename: 'SeparatorFilter'; name: string }
+                            | {
+                                __typename: 'SortFilter';
+                                name: string;
+                                values: Array<string>;
+                                sortDefault: { index: number; ascending: boolean } | null;
+                              }
+                            | { __typename: 'TextFilter'; name: string; textDefault: string }
+                            | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+                          >;
+                        }
+                      | { __typename: 'HeaderFilter'; name: string }
+                      | {
+                          __typename: 'SelectFilter';
+                          name: string;
+                          values: Array<string>;
+                          selectDefault: number;
+                        }
+                      | { __typename: 'SeparatorFilter'; name: string }
+                      | {
+                          __typename: 'SortFilter';
+                          name: string;
+                          values: Array<string>;
+                          sortDefault: { index: number; ascending: boolean } | null;
+                        }
+                      | { __typename: 'TextFilter'; name: string; textDefault: string }
+                      | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+                    >;
+                  }
+                | { __typename: 'HeaderFilter'; name: string }
+                | {
+                    __typename: 'SelectFilter';
+                    name: string;
+                    values: Array<string>;
+                    selectDefault: number;
+                  }
+                | { __typename: 'SeparatorFilter'; name: string }
+                | {
+                    __typename: 'SortFilter';
+                    name: string;
+                    values: Array<string>;
+                    sortDefault: { index: number; ascending: boolean } | null;
+                  }
+                | { __typename: 'TextFilter'; name: string; textDefault: string }
+                | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+              >;
+            }
+          | { __typename: 'HeaderFilter'; name: string }
+          | {
+              __typename: 'SelectFilter';
+              name: string;
+              values: Array<string>;
+              selectDefault: number;
+            }
+          | { __typename: 'SeparatorFilter'; name: string }
+          | {
+              __typename: 'SortFilter';
+              name: string;
+              values: Array<string>;
+              sortDefault: { index: number; ascending: boolean } | null;
+            }
+          | { __typename: 'TextFilter'; name: string; textDefault: string }
+          | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+        >;
+      }
+    | { __typename: 'HeaderFilter'; name: string }
+    | { __typename: 'SelectFilter'; name: string; values: Array<string>; selectDefault: number }
+    | { __typename: 'SeparatorFilter'; name: string }
+    | {
+        __typename: 'SortFilter';
+        name: string;
+        values: Array<string>;
+        sortDefault: { index: number; ascending: boolean } | null;
+      }
+    | { __typename: 'TextFilter'; name: string; textDefault: string }
+    | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+  >;
+};
+
+type NihonSourceFilterLevel5_HeaderFilter_Fragment = { __typename: 'HeaderFilter'; name: string };
+
+type NihonSourceFilterLevel5_SelectFilter_Fragment = {
+  __typename: 'SelectFilter';
+  name: string;
+  values: Array<string>;
+  selectDefault: number;
+};
+
+type NihonSourceFilterLevel5_SeparatorFilter_Fragment = {
+  __typename: 'SeparatorFilter';
+  name: string;
+};
+
+type NihonSourceFilterLevel5_SortFilter_Fragment = {
+  __typename: 'SortFilter';
+  name: string;
+  values: Array<string>;
+  sortDefault: { index: number; ascending: boolean } | null;
+};
+
+type NihonSourceFilterLevel5_TextFilter_Fragment = {
+  __typename: 'TextFilter';
+  name: string;
+  textDefault: string;
+};
+
+type NihonSourceFilterLevel5_TriStateFilter_Fragment = {
+  __typename: 'TriStateFilter';
+  name: string;
+  triDefault: TriState;
+};
+
+export type NihonSourceFilterLevel5Fragment =
+  | NihonSourceFilterLevel5_CheckBoxFilter_Fragment
+  | NihonSourceFilterLevel5_GroupFilter_Fragment
+  | NihonSourceFilterLevel5_HeaderFilter_Fragment
+  | NihonSourceFilterLevel5_SelectFilter_Fragment
+  | NihonSourceFilterLevel5_SeparatorFilter_Fragment
+  | NihonSourceFilterLevel5_SortFilter_Fragment
+  | NihonSourceFilterLevel5_TextFilter_Fragment
+  | NihonSourceFilterLevel5_TriStateFilter_Fragment;
+
+export type NihonSourceBrowseQueryVariables = Exact<{
+  id: string;
+}>;
+
+export type NihonSourceBrowseQuery = {
+  source: {
+    id: string;
+    displayName: string;
+    lang: string;
+    supportsLatest: boolean;
+    contentWarning: ContentWarning;
+    meta: Array<{ sourceId: string; key: string; value: string }>;
+    filters: Array<
+      | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+      | {
+          __typename: 'GroupFilter';
+          name: string;
+          filters: Array<
+            | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+            | {
+                __typename: 'GroupFilter';
+                name: string;
+                filters: Array<
+                  | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                  | {
+                      __typename: 'GroupFilter';
+                      name: string;
+                      filters: Array<
+                        | { __typename: 'CheckBoxFilter'; name: string; checkBoxDefault: boolean }
+                        | {
+                            __typename: 'GroupFilter';
+                            name: string;
+                            filters: Array<
+                              | {
+                                  __typename: 'CheckBoxFilter';
+                                  name: string;
+                                  checkBoxDefault: boolean;
+                                }
+                              | {
+                                  __typename: 'GroupFilter';
+                                  name: string;
+                                  filters: Array<
+                                    | {
+                                        __typename: 'CheckBoxFilter';
+                                        name: string;
+                                        checkBoxDefault: boolean;
+                                      }
+                                    | { __typename: 'GroupFilter'; name: string }
+                                    | { __typename: 'HeaderFilter'; name: string }
+                                    | {
+                                        __typename: 'SelectFilter';
+                                        name: string;
+                                        values: Array<string>;
+                                        selectDefault: number;
+                                      }
+                                    | { __typename: 'SeparatorFilter'; name: string }
+                                    | {
+                                        __typename: 'SortFilter';
+                                        name: string;
+                                        values: Array<string>;
+                                        sortDefault: { index: number; ascending: boolean } | null;
+                                      }
+                                    | {
+                                        __typename: 'TextFilter';
+                                        name: string;
+                                        textDefault: string;
+                                      }
+                                    | {
+                                        __typename: 'TriStateFilter';
+                                        name: string;
+                                        triDefault: TriState;
+                                      }
+                                  >;
+                                }
+                              | { __typename: 'HeaderFilter'; name: string }
+                              | {
+                                  __typename: 'SelectFilter';
+                                  name: string;
+                                  values: Array<string>;
+                                  selectDefault: number;
+                                }
+                              | { __typename: 'SeparatorFilter'; name: string }
+                              | {
+                                  __typename: 'SortFilter';
+                                  name: string;
+                                  values: Array<string>;
+                                  sortDefault: { index: number; ascending: boolean } | null;
+                                }
+                              | { __typename: 'TextFilter'; name: string; textDefault: string }
+                              | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+                            >;
+                          }
+                        | { __typename: 'HeaderFilter'; name: string }
+                        | {
+                            __typename: 'SelectFilter';
+                            name: string;
+                            values: Array<string>;
+                            selectDefault: number;
+                          }
+                        | { __typename: 'SeparatorFilter'; name: string }
+                        | {
+                            __typename: 'SortFilter';
+                            name: string;
+                            values: Array<string>;
+                            sortDefault: { index: number; ascending: boolean } | null;
+                          }
+                        | { __typename: 'TextFilter'; name: string; textDefault: string }
+                        | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+                      >;
+                    }
+                  | { __typename: 'HeaderFilter'; name: string }
+                  | {
+                      __typename: 'SelectFilter';
+                      name: string;
+                      values: Array<string>;
+                      selectDefault: number;
+                    }
+                  | { __typename: 'SeparatorFilter'; name: string }
+                  | {
+                      __typename: 'SortFilter';
+                      name: string;
+                      values: Array<string>;
+                      sortDefault: { index: number; ascending: boolean } | null;
+                    }
+                  | { __typename: 'TextFilter'; name: string; textDefault: string }
+                  | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+                >;
+              }
+            | { __typename: 'HeaderFilter'; name: string }
+            | {
+                __typename: 'SelectFilter';
+                name: string;
+                values: Array<string>;
+                selectDefault: number;
+              }
+            | { __typename: 'SeparatorFilter'; name: string }
+            | {
+                __typename: 'SortFilter';
+                name: string;
+                values: Array<string>;
+                sortDefault: { index: number; ascending: boolean } | null;
+              }
+            | { __typename: 'TextFilter'; name: string; textDefault: string }
+            | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+          >;
+        }
+      | { __typename: 'HeaderFilter'; name: string }
+      | { __typename: 'SelectFilter'; name: string; values: Array<string>; selectDefault: number }
+      | { __typename: 'SeparatorFilter'; name: string }
+      | {
+          __typename: 'SortFilter';
+          name: string;
+          values: Array<string>;
+          sortDefault: { index: number; ascending: boolean } | null;
+        }
+      | { __typename: 'TextFilter'; name: string; textDefault: string }
+      | { __typename: 'TriStateFilter'; name: string; triDefault: TriState }
+    >;
+  };
+};
+
+export type NihonBrowseSourceMutationVariables = Exact<{
+  input: FetchSourceMangaInput;
+}>;
+
+export type NihonBrowseSourceMutation = {
+  fetchSourceManga: {
+    hasNextPage: boolean;
+    mangas: Array<{
+      id: number;
+      title: string;
+      initialized: boolean;
+      thumbnailUrl: string | null;
+      thumbnailUrlLastFetched: string | null;
+      inLibrary: boolean;
+      inLibraryAt: string;
+      unreadCount: number;
+      downloadCount: number;
+      bookmarkCount: number;
+      status: MangaStatus;
+      chaptersLastFetchedAt: string | null;
+      lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+      latestUploadedChapter: { uploadDate: string } | null;
+      source: {
+        id: string;
+        displayName: string;
+        lang: string;
+        contentWarning: ContentWarning;
+        meta: Array<{ sourceId: string; key: string; value: string }>;
+      } | null;
+      categories: { nodes: Array<{ id: number; name: string }> };
+    }>;
+  } | null;
+};
+
+export type NihonLibraryQueryVariables = Exact<{
+  offset: number;
+  first: number;
+}>;
+
+export type NihonLibraryQuery = {
+  mangas: {
+    totalCount: number;
+    nodes: Array<{
+      id: number;
+      title: string;
+      initialized: boolean;
+      thumbnailUrl: string | null;
+      thumbnailUrlLastFetched: string | null;
+      inLibrary: boolean;
+      inLibraryAt: string;
+      unreadCount: number;
+      downloadCount: number;
+      bookmarkCount: number;
+      status: MangaStatus;
+      chaptersLastFetchedAt: string | null;
+      lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+      latestUploadedChapter: { uploadDate: string } | null;
+      source: {
+        id: string;
+        displayName: string;
+        lang: string;
+        contentWarning: ContentWarning;
+        meta: Array<{ sourceId: string; key: string; value: string }>;
+      } | null;
+      categories: { nodes: Array<{ id: number; name: string }> };
+    }>;
+    pageInfo: { hasNextPage: boolean };
+  };
+};
+
+export type NihonMangaQueryVariables = Exact<{
+  id: number;
+}>;
+
+export type NihonMangaQuery = {
+  manga: {
+    author: string | null;
+    artist: string | null;
+    description: string | null;
+    genre: Array<string>;
+    realUrl: string | null;
+    id: number;
+    title: string;
+    initialized: boolean;
+    thumbnailUrl: string | null;
+    thumbnailUrlLastFetched: string | null;
+    inLibrary: boolean;
+    inLibraryAt: string;
+    unreadCount: number;
+    downloadCount: number;
+    bookmarkCount: number;
+    status: MangaStatus;
+    chaptersLastFetchedAt: string | null;
+    chapters: {
+      nodes: Array<{
+        id: number;
+        mangaId: number;
+        chapterNumber: number;
+        name: string;
+        uploadDate: string;
+        scanlator: string | null;
+        sourceOrder: number;
+        isRead: boolean;
+        isBookmarked: boolean;
+        isDownloaded: boolean;
+        lastPageRead: number;
+        pageCount: number;
+      }>;
+    };
+    lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+    latestUploadedChapter: { uploadDate: string } | null;
+    source: {
+      id: string;
+      displayName: string;
+      lang: string;
+      contentWarning: ContentWarning;
+      meta: Array<{ sourceId: string; key: string; value: string }>;
+    } | null;
+    categories: { nodes: Array<{ id: number; name: string }> };
+  };
+};
+
+export type NihonRefreshMangaMutationVariables = Exact<{
+  input: FetchMangaAndChaptersInput;
+}>;
+
+export type NihonRefreshMangaMutation = {
+  fetchMangaAndChapters: {
+    manga: {
+      author: string | null;
+      artist: string | null;
+      description: string | null;
+      genre: Array<string>;
+      realUrl: string | null;
+      id: number;
+      title: string;
+      initialized: boolean;
+      thumbnailUrl: string | null;
+      thumbnailUrlLastFetched: string | null;
+      inLibrary: boolean;
+      inLibraryAt: string;
+      unreadCount: number;
+      downloadCount: number;
+      bookmarkCount: number;
+      status: MangaStatus;
+      chaptersLastFetchedAt: string | null;
+      chapters: {
+        nodes: Array<{
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        }>;
+      };
+      lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+      latestUploadedChapter: { uploadDate: string } | null;
+      source: {
+        id: string;
+        displayName: string;
+        lang: string;
+        contentWarning: ContentWarning;
+        meta: Array<{ sourceId: string; key: string; value: string }>;
+      } | null;
+      categories: { nodes: Array<{ id: number; name: string }> };
+    };
+  } | null;
+};
+
+export type NihonSetLibraryMutationVariables = Exact<{
+  ids: Array<number> | number;
+  patch: UpdateMangaPatchInput;
+}>;
+
+export type NihonSetLibraryMutation = {
+  updateMangas: {
+    mangas: Array<{
+      id: number;
+      title: string;
+      initialized: boolean;
+      thumbnailUrl: string | null;
+      thumbnailUrlLastFetched: string | null;
+      inLibrary: boolean;
+      inLibraryAt: string;
+      unreadCount: number;
+      downloadCount: number;
+      bookmarkCount: number;
+      status: MangaStatus;
+      chaptersLastFetchedAt: string | null;
+      lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+      latestUploadedChapter: { uploadDate: string } | null;
+      source: {
+        id: string;
+        displayName: string;
+        lang: string;
+        contentWarning: ContentWarning;
+        meta: Array<{ sourceId: string; key: string; value: string }>;
+      } | null;
+      categories: { nodes: Array<{ id: number; name: string }> };
+    }>;
+  } | null;
+};
+
+export type NihonAssignCategoriesMutationVariables = Exact<{
+  ids: Array<number> | number;
+  patch: UpdateMangaCategoriesPatchInput;
+}>;
+
+export type NihonAssignCategoriesMutation = {
+  updateMangasCategories: {
+    mangas: Array<{
+      id: number;
+      title: string;
+      initialized: boolean;
+      thumbnailUrl: string | null;
+      thumbnailUrlLastFetched: string | null;
+      inLibrary: boolean;
+      inLibraryAt: string;
+      unreadCount: number;
+      downloadCount: number;
+      bookmarkCount: number;
+      status: MangaStatus;
+      chaptersLastFetchedAt: string | null;
+      lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+      latestUploadedChapter: { uploadDate: string } | null;
+      source: {
+        id: string;
+        displayName: string;
+        lang: string;
+        contentWarning: ContentWarning;
+        meta: Array<{ sourceId: string; key: string; value: string }>;
+      } | null;
+      categories: { nodes: Array<{ id: number; name: string }> };
+    }>;
+  } | null;
+};
+
+export type NihonUpdateChaptersMutationVariables = Exact<{
+  ids: Array<number> | number;
+  patch: UpdateChapterPatchInput;
+}>;
+
+export type NihonUpdateChaptersMutation = {
+  updateChapters: {
+    chapters: Array<{
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+    }>;
+  } | null;
+};
+
+export type NihonCreateCategoryMutationVariables = Exact<{
+  input: CreateCategoryInput;
+}>;
+
+export type NihonCreateCategoryMutation = {
+  createCategory: {
+    category: { id: number; name: string; order: number; isDefaultCategory: boolean };
+  } | null;
+};
+
+export type NihonRenameCategoryMutationVariables = Exact<{
+  id: number;
+  name: string;
+}>;
+
+export type NihonRenameCategoryMutation = {
+  updateCategory: {
+    category: { id: number; name: string; order: number; isDefaultCategory: boolean };
+  } | null;
+};
+
+export type NihonReorderCategoryMutationVariables = Exact<{
+  id: number;
+  position: number;
+}>;
+
+export type NihonReorderCategoryMutation = {
+  updateCategoryOrder: {
+    categories: Array<{ id: number; name: string; order: number; isDefaultCategory: boolean }>;
+  } | null;
+};
+
+export type NihonDeleteCategoryMutationVariables = Exact<{
+  id: number;
+}>;
+
+export type NihonDeleteCategoryMutation = {
+  deleteCategory: { category: { id: number } | null } | null;
 };
 
 export type NihonInstalledExtensionsQueryVariables = Exact<{ [key: string]: never }>;
@@ -488,6 +1742,1511 @@ export type NihonServerSummaryQuery = {
   extensionStores: { nodes: Array<{ indexUrl: string }> };
 };
 
+export const NihonMangaCardFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonMangaCardFragment, unknown>;
+export const NihonChapterFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonChapterFragment, unknown>;
+export const NihonMangaDetailFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaDetail' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'author' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'artist' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'genre' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'realUrl' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'chapters' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonMangaDetailFragment, unknown>;
+export const NihonSourceFilterLeafFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFilterLeafFragment, unknown>;
+export const NihonSourceFilterLevel1FragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFilterLevel1Fragment, unknown>;
+export const NihonSourceFilterLevel2FragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFilterLevel2Fragment, unknown>;
+export const NihonSourceFilterLevel3FragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFilterLevel3Fragment, unknown>;
+export const NihonSourceFilterLevel4FragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel4' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFilterLevel4Fragment, unknown>;
+export const NihonSourceFilterLevel5FragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel5' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel4' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel4' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceFilterLevel5Fragment, unknown>;
 export const NihonExtensionFieldsFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -646,6 +3405,1785 @@ export const NihonServerInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<NihonServerInfoQuery, NihonServerInfoQueryVariables>;
+export const NihonSourceBrowseDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonSourceBrowse' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'LongString' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'supportsLatest' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel5' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: '__typename' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TextFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'textDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'CheckBoxFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'checkBoxDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SelectFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'selectDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'TriStateFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'triDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SortFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'values' } },
+                {
+                  kind: 'Field',
+                  alias: { kind: 'Name', value: 'sortDefault' },
+                  name: { kind: 'Name', value: 'default' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'index' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'ascending' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'HeaderFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'SeparatorFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLeaf' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel1' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel2' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel4' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel3' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonSourceFilterLevel5' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'Filter' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonSourceFilterLeaf' } },
+          {
+            kind: 'InlineFragment',
+            typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'GroupFilter' } },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'filters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonSourceFilterLevel4' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSourceBrowseQuery, NihonSourceBrowseQueryVariables>;
+export const NihonBrowseSourceDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonBrowseSource' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'FetchSourceMangaInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fetchSourceManga' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'hasNextPage' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'mangas' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonBrowseSourceMutation, NihonBrowseSourceMutationVariables>;
+export const NihonLibraryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonLibrary' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'mangas' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'condition' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'inLibrary' },
+                      value: { kind: 'BooleanValue', value: true },
+                    },
+                  ],
+                },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'offset' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'order' },
+                value: {
+                  kind: 'ListValue',
+                  values: [
+                    {
+                      kind: 'ObjectValue',
+                      fields: [
+                        {
+                          kind: 'ObjectField',
+                          name: { kind: 'Name', value: 'by' },
+                          value: { kind: 'EnumValue', value: 'ID' },
+                        },
+                        {
+                          kind: 'ObjectField',
+                          name: { kind: 'Name', value: 'byType' },
+                          value: { kind: 'EnumValue', value: 'ASC' },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'hasNextPage' } }],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonLibraryQuery, NihonLibraryQueryVariables>;
+export const NihonMangaDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonManga' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'manga' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaDetail' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaDetail' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'author' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'artist' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'genre' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'realUrl' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'chapters' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonMangaQuery, NihonMangaQueryVariables>;
+export const NihonRefreshMangaDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonRefreshManga' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'FetchMangaAndChaptersInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fetchMangaAndChapters' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaDetail' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaDetail' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'author' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'artist' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'description' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'genre' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'realUrl' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'chapters' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonRefreshMangaMutation, NihonRefreshMangaMutationVariables>;
+export const NihonSetLibraryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonSetLibrary' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UpdateMangaPatchInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateMangas' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'mangas' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonSetLibraryMutation, NihonSetLibraryMutationVariables>;
+export const NihonAssignCategoriesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonAssignCategories' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'NamedType',
+              name: { kind: 'Name', value: 'UpdateMangaCategoriesPatchInput' },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateMangasCategories' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'mangas' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonAssignCategoriesMutation, NihonAssignCategoriesMutationVariables>;
+export const NihonUpdateChaptersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonUpdateChapters' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UpdateChapterPatchInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateChapters' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonUpdateChaptersMutation, NihonUpdateChaptersMutationVariables>;
+export const NihonCreateCategoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonCreateCategory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'CreateCategoryInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'createCategory' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'category' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'order' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'isDefaultCategory' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonCreateCategoryMutation, NihonCreateCategoryMutationVariables>;
+export const NihonRenameCategoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonRenameCategory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'name' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateCategory' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'id' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: {
+                        kind: 'ObjectValue',
+                        fields: [
+                          {
+                            kind: 'ObjectField',
+                            name: { kind: 'Name', value: 'name' },
+                            value: { kind: 'Variable', name: { kind: 'Name', value: 'name' } },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'category' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'order' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'isDefaultCategory' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonRenameCategoryMutation, NihonRenameCategoryMutationVariables>;
+export const NihonReorderCategoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonReorderCategory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'position' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateCategoryOrder' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'id' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'position' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'position' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'categories' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'order' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'isDefaultCategory' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonReorderCategoryMutation, NihonReorderCategoryMutationVariables>;
+export const NihonDeleteCategoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonDeleteCategory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'deleteCategory' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'categoryId' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'category' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'id' } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonDeleteCategoryMutation, NihonDeleteCategoryMutationVariables>;
 export const NihonInstalledExtensionsDocument = {
   kind: 'Document',
   definitions: [

@@ -382,3 +382,44 @@
 :global([data-simple-mode='true']) .loadingTrack span {
   animation: none;
 }
+.virtualGrid {
+  min-width: 0;
+}
+.gridViewport {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-color: #678ca6 #0d1c31;
+}
+.gridRow {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  gap: 16px;
+  padding: 3px 4px 12px;
+}
+.gridRow > div {
+  min-width: 0;
+  height: 100%;
+}
+.gridPaging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+.gridPaging button {
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--panel-end);
+  border: 1px solid var(--border);
+  border-radius: 8px 2px;
+  cursor: pointer;
+}
+.gridPaging button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

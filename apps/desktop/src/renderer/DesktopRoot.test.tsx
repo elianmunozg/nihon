@@ -22,6 +22,11 @@ vi.mock('./extensions', () => ({
   SourcesScreen: () => null,
   ExtensionTrustSettings: () => null,
 }));
+vi.mock('./catalog', () => ({
+  LibraryScreen: () => null,
+  BrowseScreen: () => null,
+  CatalogSettings: () => null,
+}));
 
 const ready: SuwayomiStatus = {
   state: 'ready',
@@ -44,6 +49,7 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
   let listener: ((status: SuwayomiStatus) => void) | undefined;
   const unsubscribe = vi.fn();
   const bridge: NihonBridge = {
+    library: { load: vi.fn().mockResolvedValue(null), save: vi.fn() },
     repositories: { inspect: vi.fn() },
     app: {
       getInfo: vi
