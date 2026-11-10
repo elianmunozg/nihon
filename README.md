@@ -2,11 +2,11 @@
 
 A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
 
-## Current milestone: M5
+## Current milestone: M6 reader core
 
 M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The menu opens automatically once the service is ready; server diagnostics remain available from its footer.
 
-M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management and extension/source controls. M5 adds source browsing/search/filters, manga details, chapter flags, and a category-based library with private cover/snapshot caches. The reader, downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
+M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management and extension/source controls. M5 adds source browsing/search/filters, manga details, chapter flags, and a category-based library with private cover/snapshot caches. M6 adds the real reader; shader upscaling is its next checkpoint. Downloads, backup import, and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ Open **Browse** to manage the sources supplied by installed extensions. Sources 
 
 Choose an enabled source, use **Popular / Latest / Search**, and open **Source filters** for its generated controls. Latest appears only when supported. Searches debounce and old requests cancel on navigation; additional pages load near the end of the grid or through **Load more titles**. The Settings → **Library & Browse** adult-content filter defaults on. Because this server exposes warnings at source level, it hides both adult and mixed sources rather than guessing individual titles' ratings.
 
-Open a cover for metadata, description, genres and chapters. **Add to library** opens a category picker that can also create a category. Chapter search/order/filters and selection support mark read/unread, mark previous as read and bookmark actions. The progress gauge and library unread badges use server state. **Start reading / Resume** opens a labeled placeholder; M6 has not started and no pages are fetched or marked read by opening it.
+Open a cover for metadata, description, genres and chapters. **Add to library** opens a category picker that can also create a category. Chapter search/order/filters and selection support mark read/unread, mark previous as read and bookmark actions. The progress gauge and library unread badges use server state. **Start reading / Resume** and chapter buttons open the real M6 reader, with four styles, both directions, fit/zoom/pan controls, progress synchronization and global/per-manga preferences. See [READER.md](docs/READER.md) for controls and pairing behavior. Shader upscaling is the second M6 checkpoint; M7 has not started.
 
 Library includes **All**, server categories, category management, filters, local search, sorting and multiple selection. Use **Library filters** to save a category's cover size/display options; Settings supplies defaults. Controller X adds/removes the focused title, Y opens filters, A opens a cover, B goes back and bumpers switch tabs. Keyboard X/Y and Page Up/Down offer the same actions. Native controls remain keyboard editable. Controller input is tested through simulation; physical mappings are not verified.
 

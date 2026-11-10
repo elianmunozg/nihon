@@ -1,5 +1,23 @@
 # Architecture
 
+## M6 reader core
+
+```mermaid
+flowchart LR
+  Detail[Manga detail / Resume] --> Reader[Reader portal]
+  Reader --> API[Generated ReaderApi]
+  API --> Server[Managed Suwayomi]
+  Reader --> Queue[Typed progress IPC / main debounce]
+  Queue --> Server
+  Quit[Native quit] --> Flush[Flush queued progress]
+  Flush --> Stop[Stop sidecar]
+  Reader --> Scheduler[Two-load scheduler / cancellation]
+  Scheduler --> Cache[96 MiB decoded LRU]
+  Cache --> Tiles[Visible page slices / virtual strip]
+```
+
+Reader style/direction/fit/pairing are pure functions. Local global/per-manga preferences do not replace server reading progress. The reader reuses the existing focus/gamepad and audio providers, reserves space for auto-hiding chrome, and restores the underlying detail focus on close. Page URL resolution is origin/path constrained. Main validates progress IPC and drains its generated writes before server shutdown. See DECISIONS.md for index semantics, pairing, resource limits and failure behavior.
+
 ## M5 catalog and library
 
 ```mermaid

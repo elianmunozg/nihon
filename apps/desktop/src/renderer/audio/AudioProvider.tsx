@@ -123,10 +123,10 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, [engine]);
 
   const play = useCallback(
-    (event: AudioEvent) => {
+    (event: AudioEvent, options?: { pageTurnSound?: boolean }) => {
       if (!interacted.current) return;
       void engine.unlock().catch(() => undefined);
-      engine.play(event);
+      engine.play(event, options);
     },
     [engine],
   );

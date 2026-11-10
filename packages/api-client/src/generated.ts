@@ -21,6 +21,12 @@ export type CreateCategoryInput = {
 
 export type DatabaseType = 'H2' | 'POSTGRESQL';
 
+export type FetchChapterPagesInput = {
+  chapterId: number;
+  clientMutationId?: string | null | undefined;
+  format?: string | null | undefined;
+};
+
 export type FetchMangaAndChaptersInput = {
   clientMutationId?: string | null | undefined;
   fetchChapters: boolean;
@@ -1405,6 +1411,95 @@ export type NihonDeleteCategoryMutationVariables = Exact<{
 
 export type NihonDeleteCategoryMutation = {
   deleteCategory: { category: { id: number } | null } | null;
+};
+
+export type NihonReaderContextQueryVariables = Exact<{
+  id: number;
+}>;
+
+export type NihonReaderContextQuery = {
+  chapter: {
+    id: number;
+    mangaId: number;
+    chapterNumber: number;
+    name: string;
+    uploadDate: string;
+    scanlator: string | null;
+    sourceOrder: number;
+    isRead: boolean;
+    isBookmarked: boolean;
+    isDownloaded: boolean;
+    lastPageRead: number;
+    pageCount: number;
+    manga: {
+      id: number;
+      title: string;
+      chapters: {
+        nodes: Array<{
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        }>;
+      };
+    };
+  };
+};
+
+export type NihonReaderPagesMutationVariables = Exact<{
+  input: FetchChapterPagesInput;
+}>;
+
+export type NihonReaderPagesMutation = {
+  fetchChapterPages: {
+    pages: Array<string>;
+    chapter: {
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+    };
+  } | null;
+};
+
+export type NihonReaderProgressMutationVariables = Exact<{
+  id: number;
+  patch: UpdateChapterPatchInput;
+}>;
+
+export type NihonReaderProgressMutation = {
+  updateChapter: {
+    chapter: {
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+    };
+  } | null;
 };
 
 export type NihonInstalledExtensionsQueryVariables = Exact<{ [key: string]: never }>;
@@ -5184,6 +5279,272 @@ export const NihonDeleteCategoryDocument = {
     },
   ],
 } as unknown as DocumentNode<NihonDeleteCategoryMutation, NihonDeleteCategoryMutationVariables>;
+export const NihonReaderContextDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonReaderContext' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'chapter' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'chapters' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  {
+                                    kind: 'FragmentSpread',
+                                    name: { kind: 'Name', value: 'NihonChapter' },
+                                  },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonReaderContextQuery, NihonReaderContextQueryVariables>;
+export const NihonReaderPagesDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonReaderPages' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'FetchChapterPagesInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'fetchChapterPages' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'pages' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonReaderPagesMutation, NihonReaderPagesMutationVariables>;
+export const NihonReaderProgressDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonReaderProgress' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'UpdateChapterPatchInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateChapter' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'id' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'patch' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonReaderProgressMutation, NihonReaderProgressMutationVariables>;
 export const NihonInstalledExtensionsDocument = {
   kind: 'Document',
   definitions: [

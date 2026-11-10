@@ -17,7 +17,12 @@ const bridge: NihonBridge = {
     load: (): Promise<LibrarySnapshot | null> => ipcRenderer.invoke(IPC_CHANNELS.libraryLoad),
     save: (snapshot): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.librarySave, snapshot),
   },
+  reader: {
+    progress: (value): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.readerProgress, value),
+    flush: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.readerFlush),
+  },
   window: {
+    setFullscreen: (value): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.fullscreen, value),
     minimize: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.minimize),
     toggleMaximize: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.toggleMaximize),
     close: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.close),

@@ -22,7 +22,7 @@ export default defineConfig(({ command }) => ({
                 "default-src 'none'",
                 `script-src 'self'${command === 'serve' ? " 'unsafe-inline'" : ''}`,
                 "style-src 'self' 'unsafe-inline'",
-                "img-src 'self' data: nihon-pack: nihon-cover: http://127.0.0.1:*",
+                "img-src 'self' data: blob: nihon-pack: nihon-cover: http://127.0.0.1:*",
                 "font-src 'self'",
                 "media-src 'self' nihon-pack:",
                 command === 'serve'

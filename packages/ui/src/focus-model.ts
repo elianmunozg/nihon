@@ -3,7 +3,15 @@ export type UiSoundEvent =
   'cursorMove' | 'confirm' | 'cancel' | 'menuOpen' | 'menuClose' | 'tabSwitch';
 export type Direction = 'up' | 'down' | 'left' | 'right';
 export type NavigationAction =
-  Direction | 'confirm' | 'back' | 'previousTab' | 'nextTab' | 'secondary' | 'filters';
+  | Direction
+  | 'confirm'
+  | 'back'
+  | 'previousTab'
+  | 'nextTab'
+  | 'secondary'
+  | 'filters'
+  | 'zoomIn'
+  | 'zoomOut';
 export interface FocusRect {
   left: number;
   top: number;
@@ -64,6 +72,8 @@ export function gamepadActions(pad: GamepadSnapshot): NavigationAction[] {
   if (pressed(3)) actions.push('filters');
   if (pressed(4)) actions.push('previousTab');
   if (pressed(5)) actions.push('nextTab');
+  if (pressed(6) || (pad.buttons[6]?.value ?? 0) > 0.5) actions.push('zoomOut');
+  if (pressed(7) || (pad.buttons[7]?.value ?? 0) > 0.5) actions.push('zoomIn');
   return actions;
 }
 
@@ -82,7 +92,7 @@ export class GamepadRepeater {
         continue;
       }
       if (
-        ['up', 'down', 'left', 'right'].includes(action) &&
+        ['up', 'down', 'left', 'right', 'zoomIn', 'zoomOut'].includes(action) &&
         now - held.since >= 340 &&
         now - held.last >= 145
       ) {

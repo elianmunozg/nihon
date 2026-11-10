@@ -17,6 +17,7 @@ import { CatalogEmpty, CatalogHelp, Cover, SkeletonGrid } from './common';
 import { dateLabel } from './format';
 import { useMembership } from './use-membership';
 import { useCatalogShortcuts } from './use-shortcuts';
+import { ReaderScreen } from '../reader/ReaderScreen';
 import styles from './catalog.module.css';
 
 const initialFilters: ChapterFilters = {
@@ -39,7 +40,6 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
   const [categoryDialog, setCategoryDialog] = useState(false);
   const [reader, setReader] = useState<Chapter | null>(null);
   const back = useRef<HTMLButtonElement>(null);
-  const readerBack = useRef<HTMLButtonElement>(null);
   const lifetime = useRef<AbortController | null>(null);
   const { registerBackHandler, back: navigateBack } = useFocusNavigation();
   const { play } = useAudioExperience();
@@ -97,9 +97,6 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
       }, 10),
     [registerBackHandler, reader, onBack, play],
   );
-  useEffect(() => {
-    if (reader) readerBack.current?.focus();
-  }, [reader]);
   const chapters = manga?.chapters.nodes ?? noChapters;
   const filtered = useMemo(() => filterChapters(chapters, filters), [chapters, filters]);
   const next = resumeChapter(chapters);
@@ -218,18 +215,14 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
         ) : null}
       </div>
       {reader ? (
-        <CatalogEmpty title={reader.name}>
-          <p>The reader opens in M6. No pages are loaded or marked read here.</p>
-          <button
-            ref={readerBack}
-            type="button"
-            data-no-confirm-sound
-            className={styles.button}
-            onClick={() => navigateBack()}
-          >
-            Back to manga
-          </button>
-        </CatalogEmpty>
+        <ReaderScreen
+          chapterId={reader.id}
+          onClose={() => {
+            setReader(null);
+            changed();
+            requestAnimationFrame(() => back.current?.focus());
+          }}
+        />
       ) : (
         <>
           {error ? (
@@ -446,7 +439,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
               <p>The manga may have been removed from this source. Use Retry to try again.</p>
             </CatalogEmpty>
           )}
-          <CatalogHelp action="Open chapter placeholder" />
+          <CatalogHelp action="Open chapter" />
         </>
       )}
       <Dialog

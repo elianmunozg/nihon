@@ -1,5 +1,7 @@
 # Theming and menu navigation
 
+M6's reader uses an original full-window portal with the same navy/cyan/gold surfaces and shared Dialog/Panel/CurvedGauge. Its chrome occupies reserved rows outside page content. The underlying app becomes inert and hidden from accessibility while reading. Reader actions are offered to the same focus controller before its default menu navigation; dialogs retain priority and controller/native-control behavior. No second gamepad loop is introduced. Simple mode/reduced motion remove chrome fades, and page changes have no positional animation.
+
 Nihon's M2 menu uses original CSS/SVG geometry, translucent blue command panels, pale glowing edges, a gold selection pointer, and short unfold/slide transitions. No game artwork, logos, UI textures, audio, or fonts are copied. The display and body fonts use the user's installed operating-system font stack; there are no remote font requests or bundled font files.
 
 ## Theme definitions

@@ -49,6 +49,10 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
   let listener: ((status: SuwayomiStatus) => void) | undefined;
   const unsubscribe = vi.fn();
   const bridge: NihonBridge = {
+    reader: {
+      progress: vi.fn().mockResolvedValue(undefined),
+      flush: vi.fn().mockResolvedValue(undefined),
+    },
     library: { load: vi.fn().mockResolvedValue(null), save: vi.fn() },
     repositories: { inspect: vi.fn() },
     app: {
@@ -57,6 +61,7 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
         .mockResolvedValue({ name: 'Nihon', version: 'test', platform: 'win32', milestone: 'M1' }),
     },
     window: {
+      setFullscreen: vi.fn().mockResolvedValue(undefined),
       minimize: vi.fn().mockResolvedValue(undefined),
       toggleMaximize: vi.fn().mockResolvedValue(undefined),
       close: vi.fn().mockResolvedValue(undefined),

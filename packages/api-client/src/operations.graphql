@@ -280,6 +280,38 @@ mutation NihonDeleteCategory($id: Int!) {
   }
 }
 
+query NihonReaderContext($id: Int!) {
+  chapter(id: $id) {
+    ...NihonChapter
+    manga {
+      id
+      title
+      chapters {
+        nodes {
+          ...NihonChapter
+        }
+      }
+    }
+  }
+}
+
+mutation NihonReaderPages($input: FetchChapterPagesInput!) {
+  fetchChapterPages(input: $input) {
+    chapter {
+      ...NihonChapter
+    }
+    pages
+  }
+}
+
+mutation NihonReaderProgress($id: Int!, $patch: UpdateChapterPatchInput!) {
+  updateChapter(input: { id: $id, patch: $patch }) {
+    chapter {
+      ...NihonChapter
+    }
+  }
+}
+
 query NihonInstalledExtensions {
   extensions(condition: { isInstalled: true }) {
     totalCount

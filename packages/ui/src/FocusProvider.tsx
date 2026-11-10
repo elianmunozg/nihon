@@ -162,6 +162,13 @@ export function FocusProvider({
     const perform = (action: NavigationAction) => {
       window.dispatchEvent(new CustomEvent('nihon:gamepad-interaction'));
       selectDevice('gamepad');
+      if (
+        scope() === document &&
+        !window.dispatchEvent(
+          new CustomEvent('nihon:reader-action', { detail: action, cancelable: true }),
+        )
+      )
+        return;
       if (action === 'back') back();
       else if (action === 'secondary' || action === 'filters') {
         if (scope() === document)
@@ -180,6 +187,7 @@ export function FocusProvider({
         else controls()[0]?.focus();
       } else if (action === 'previousTab' || action === 'nextTab')
         tabs(action === 'nextTab' ? 1 : -1);
+      else if (action === 'zoomIn' || action === 'zoomOut') return;
       else move(action, true);
     };
     const poll = (now: number) => {
@@ -193,6 +201,15 @@ export function FocusProvider({
     const keydown = (event: KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey) return;
       selectDevice('keyboard');
+      if (
+        scope() === document &&
+        !window.dispatchEvent(
+          new CustomEvent('nihon:reader-key', { detail: event, cancelable: true }),
+        )
+      ) {
+        event.preventDefault();
+        return;
+      }
       if (
         ['x', 'y'].includes(event.key.toLowerCase()) &&
         scope() === document &&

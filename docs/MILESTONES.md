@@ -10,7 +10,7 @@ The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.m
 | M3        | Audio engine, user packs, original procedural SFX, audio settings              | Complete in combined M2+M3 checkpoint    |
 | M4        | Repository management, extensions, sources and filters                         | Complete; verified on Windows 2026-11-10 |
 | M5        | Source browsing, manga detail, library and categories                          | Complete; verified on Windows 2026-11-10 |
-| M6        | Reader modes, pages, preload, progress sync and controls                       | Not started                              |
+| M6        | Reader modes, pages, preload, progress sync and controls                       | Reader core implemented; upscaling next  |
 | M7        | Updates, history, downloads and offline reading                                | Not started                              |
 | M8        | Backup/restore, settings, polish, performance and Simple mode                  | Not started                              |
 | M9        | Installer/portable packaging, E2E acceptance flows and final docs              | Not started                              |
@@ -108,3 +108,9 @@ The milestone commit is `feat(m5): browse, manga detail and library`. Personal p
 Reader entry points open a clearly labeled M6 placeholder; no reader or upscaling implementation is included. Download state is displayed, while download execution remains a later milestone. This server exposes NSFW warnings only at source level, so the default-on Browse filter hides mixed/adult sources. It exposes only a Latest capability flag; explicit unsupported responses disable Popular/Search. Source filter fragments support five nested group levels and label deeper groups as unavailable. Completed means publication completed/finished; Started means a server last-read chapter exists. These semantics and generated operations are recorded in DECISIONS.md.
 
 Only Windows x64 and simulated standard controllers have been exercised. Physical gamepad hardware, other operating systems and source-specific challenge handling remain unverified. M6 has not started.
+
+## M6 reader core checkpoint
+
+Reader core adds real page fetching, four styles, both directions, all fit modes, zoom/pan, reserved auto-hiding chrome, chapter selection/transitions, global/per-manga preferences, bounded decoding/preloading and main-owned progress synchronization. Its generated contract and exact pairing/index semantics are recorded in DECISIONS.md; controls and resource limits are in READER.md. M6 upscaling is the next checkpoint, and M7 remains unstarted.
+
+The core checkpoint passed `npm run check` with formatting, lint, typecheck, 163 unit tests and eight Electron scenarios, plus both real-server integration tests. The reader scenario covers all styles/directions/fits, generated mixed/tall pages, failure/retry, controller next/zoom, resize, category override persistence, chapter transition, empty/removed chapters and restart resume. It closes before the debounce deadline to assert main flushes the final page before Java stops. The real installed xkcd chapter was displayed in all four styles and both directions; its last page index 1/read flag survived a full app/server restart, and both recorded JVM PIDs exited. A real-source strip edge case involving a short final page sharing the viewport was fixed and unit tested. Runtime pages and screenshots remain private. Core commit: `feat(m6): reader core`.

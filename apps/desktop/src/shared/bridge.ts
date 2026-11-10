@@ -3,6 +3,7 @@ import type { LoadedPack, PackSummary } from './packs';
 import type { AnalysisCache, PackManifest } from '@nihon/audio';
 import type { RepositoryHealth } from './repositories';
 import type { LibrarySnapshot } from '@nihon/api-client';
+import type { ReaderProgress } from './reader-progress';
 
 export interface AppInfo {
   name: string;
@@ -20,7 +21,12 @@ export interface NihonBridge {
     load(): Promise<LibrarySnapshot | null>;
     save(snapshot: LibrarySnapshot): Promise<void>;
   };
+  reader: {
+    progress(value: ReaderProgress): Promise<void>;
+    flush(): Promise<void>;
+  };
   window: {
+    setFullscreen(value: boolean): Promise<void>;
     minimize(): Promise<void>;
     toggleMaximize(): Promise<void>;
     close(): Promise<void>;
@@ -45,6 +51,9 @@ export const IPC_CHANNELS = {
   repositoryInspect: 'nihon:repositories:inspect',
   libraryLoad: 'nihon:library:load',
   librarySave: 'nihon:library:save',
+  readerProgress: 'nihon:reader:progress',
+  readerFlush: 'nihon:reader:flush',
+  fullscreen: 'nihon:window:fullscreen',
   minimize: 'nihon:window:minimize',
   toggleMaximize: 'nihon:window:toggle-maximize',
   close: 'nihon:window:close',

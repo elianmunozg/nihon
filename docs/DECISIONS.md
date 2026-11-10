@@ -1,5 +1,19 @@
 # Implementation decisions
 
+## 2026-11-10 — M6 reader contract and behavior
+
+Before reader changes, lint, typecheck and all 151 M5 unit tests passed. The running pinned v2.4.2366 server was introspected again, and the new reader documents were validated by live codegen; the schema snapshot did not change.
+
+`chapter(id)` returns the chapter and its manga's ordered chapter metadata. `fetchChapterPages(input: { chapterId })` returns `pages: [String!]` and an updated chapter including `pageCount` and `lastPageRead`. The tagged [ChapterMutation](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/graphql/mutations/ChapterMutation.kt) constructs zero-based page proxy URLs at `/api/v1/manga/{mangaId}/chapter/{chapterIndex}/page/{pageIndex}`. Chapter index in that path is not the database chapter ID. Nihon uses the returned URLs, resolves them only against the managed origin, and rejects unexpected page paths. The installed xkcd source returned two such URLs for chapter 1. No source URL is fetched directly by the renderer.
+
+`updateChapter(input: { id, patch: { lastPageRead, isRead } })` saves progress and read state. The server clamps progress to 0..pageCount and updates lastReadAt; Nihon uses zero-based indices 0..pageCount−1 and sends isRead=true when the final loaded page is reached (at its bottom in Long Strip). Merely prefetching does not mark a chapter read. There are no nextChapter/previousChapter fields in the schema. Adjacent chapters follow M5's generated metadata ordering: chapter number ascending, reverse source order for ties, then ID.
+
+Ordinary double mode pairs logical indices 0–1, 2–3. First-alone mode displays index 0 alone, then 1–2, 3–4. A landscape page (width > height) flushes any pending portrait and appears alone; pairing then continues. RTL mirrors each pair's physical placement and left/right navigation, while logical progression and vertical strip order stay ascending. This is the precise MangaPlus-style adaptation, not a claim of reproducing another reader's UI. Unknown dimensions are measured as pages decode, preserving the selected logical page.
+
+The reader portal isolates the app's underlying controls with inert and aria-hidden, retaining the same document focus controller and gamepad poller. Simple bars remain visible; Sticky bars auto-hide in reserved header/footer rows, so neither covers page content. Preferences persist globally or as a copied per-manga override. Reader music follows M3's existing reader context/mute/attenuation settings; optional pageTurn uses the pack mapping or cursorMove at 15%, without rewriting the global audio setting.
+
+Main owns a 600 ms progress queue with a narrow validated preload method and generated mutation. The last page in each chapter batch wins, while completion is retained. Reader exit flushes it, and native app quit drains it before stopping Java. A failed write is reported with Retry; network/server failure or an abrupt OS process-tree kill cannot guarantee persistence. Page fetches have 30-second deadlines and a 32 MiB encoded limit. The decoded LRU is 96 MiB, with individual bitmaps reduced above 8 megapixels. ImageBitmap is preferred for asynchronous decoding; fallback image decoding is bounded. At most two loads run, obsolete work cancels on jumps, and overflow preloads do not cause a refetch loop. Canvases paint only visible slices of tall/zoomed pages with a four-megapixel tile limit. Next-chapter prefetch never blocks reading.
+
 ## 2026-11-10 — M5 verified API contract
 
 M5 adds source browsing, manga detail and the category-based library to the M4 foundation. Reader entry points remain placeholders for M6. Before M5 changes, lint, strict typechecking and all 133 unit tests passed.

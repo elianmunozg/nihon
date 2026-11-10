@@ -14,7 +14,7 @@ export interface ExperienceContextValue {
   setScreen(screen: string): void;
   reload(): Promise<void>;
   saveManifest(manifest: PackManifest): Promise<void>;
-  play(event: AudioEvent): void;
+  play(event: AudioEvent, options?: { pageTurnSound?: boolean }): void;
 }
 
 export const ExperienceContext = createContext<ExperienceContextValue | null>(null);

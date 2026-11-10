@@ -245,7 +245,7 @@ export class AudioEngine {
     }
   }
 
-  play(event: AudioEvent): boolean {
+  play(event: AudioEvent, options?: { pageTurnSound?: boolean }): boolean {
     if (
       !this.#unlocked ||
       this.#destroyed ||
@@ -261,7 +261,7 @@ export class AudioEngine {
     let level = 1;
     let fallbackEvent = event;
     if (event === 'pageTurn' && !path) {
-      if (!this.#preferences.pageTurnSound) return false;
+      if (!(options?.pageTurnSound ?? this.#preferences.pageTurnSound)) return false;
       path = this.#manifest.sfx.cursorMove;
       fallbackEvent = 'cursorMove';
       level = 0.15;

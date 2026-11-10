@@ -9,6 +9,8 @@ import { SuwayomiManager } from './suwayomi/SuwayomiManager';
 import { PackService } from './media/PackService';
 import { inspectRepository } from './repositories/inspect';
 import { LibraryCache } from './library/LibraryCache';
+import { createNihonApi, ReaderApi } from '@nihon/api-client';
+import { ProgressQueue } from '../shared/reader-progress';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -41,10 +43,22 @@ let packs: PackService | null = null;
 let library: LibraryCache | null = null;
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
+const readingProgress = new ProgressQueue(async (value) => {
+  const api = await createNihonApi(
+    { getStatus: async () => manager?.getStatus() ?? { state: 'stopped' } },
+    { requestTimeoutMs: 5_000 },
+  );
+  return new ReaderApi(api).progress(value.chapterId, {
+    lastPageRead: value.lastPageRead,
+    ...(value.isRead ? { isRead: true } : {}),
+  });
+});
 
 function shutdownAndQuit(): void {
   if (shutdown) return;
-  shutdown = (manager?.stop() ?? Promise.resolve())
+  shutdown = readingProgress
+    .flush()
+    .then(() => manager?.stop())
     .catch((error: unknown) => {
       console.error('Suwayomi shutdown failed:', error);
     })
@@ -74,7 +88,7 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M5',
+      milestone: 'M6',
     };
   });
   ipcMain.handle(IPC_CHANNELS.repositoryInspect, (event, url: unknown) => {
@@ -84,6 +98,19 @@ function installBridge(rendererUrl: string): void {
   ipcMain.handle(IPC_CHANNELS.libraryLoad, (event) => {
     trustedWindow(event, rendererUrl);
     return library?.load() ?? null;
+  });
+  ipcMain.handle(IPC_CHANNELS.readerProgress, (event, value: unknown) => {
+    trustedWindow(event, rendererUrl);
+    return readingProgress.queue(value);
+  });
+  ipcMain.handle(IPC_CHANNELS.readerFlush, (event) => {
+    trustedWindow(event, rendererUrl);
+    return readingProgress.flush();
+  });
+  ipcMain.handle(IPC_CHANNELS.fullscreen, (event, value: unknown) => {
+    const window = trustedWindow(event, rendererUrl);
+    if (typeof value !== 'boolean') throw new Error('Invalid fullscreen state.');
+    window.setFullScreen(value);
   });
   ipcMain.handle(IPC_CHANNELS.librarySave, (event, value: unknown) => {
     trustedWindow(event, rendererUrl);
@@ -181,6 +208,12 @@ async function createMainWindow(): Promise<void> {
   });
   window.webContents.session.setPermissionCheckHandler(() => false);
   window.once('ready-to-show', () => window.show());
+  window.on('close', (event) => {
+    if (!quitAllowed && manager) {
+      event.preventDefault();
+      shutdownAndQuit();
+    }
+  });
   window.on('query-session-end', () => shutdownAndQuit());
   window.on('closed', () => {
     mainWindow = null;
