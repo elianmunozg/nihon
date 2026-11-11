@@ -1,5 +1,9 @@
 # Milestone status
 
+## M8 backup checkpoint
+
+Backup/restore adds generated live-verified operations, native dialogs, bounded summaries, missing-source/tracker warnings, confirmation, safety exports, progress polling and automatic-backup options. An isolated real-server round trip verified category, library and progress after restart, plus the supplied empty bootstrap backup without changing its hash. Settings/onboarding and measured polish remain in progress. M9 has not started.
+
 The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.md). This file tracks delivery scope; it does not turn planned capabilities into implemented features.
 
 | Milestone | Scope                                                                          | Status                                   |

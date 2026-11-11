@@ -6,6 +6,15 @@ export type Incremental<T> =
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type AuthMode = 'BASIC_AUTH' | 'NONE' | 'SIMPLE_LOGIN' | 'UI_LOGIN';
 
+export type BackupRestoreState =
+  | 'FAILURE'
+  | 'IDLE'
+  | 'RESTORING_CATEGORIES'
+  | 'RESTORING_MANGA'
+  | 'RESTORING_META'
+  | 'RESTORING_SETTINGS'
+  | 'SUCCESS';
+
 export type BooleanFilterInput = {
   distinctFrom?: boolean | null | undefined;
   distinctFromAll?: Array<boolean> | null | undefined;
@@ -191,6 +200,16 @@ export type MangaStatus =
 export type MetaInput = {
   key: string;
   value: string;
+};
+
+export type PartialBackupFlagsInput = {
+  includeCategories?: boolean | null | undefined;
+  includeChapters?: boolean | null | undefined;
+  includeClientData?: boolean | null | undefined;
+  includeHistory?: boolean | null | undefined;
+  includeManga?: boolean | null | undefined;
+  includeServerSettings?: boolean | null | undefined;
+  includeTracking?: boolean | null | undefined;
 };
 
 export type PartialSettingsTypeInput = {
@@ -430,6 +449,43 @@ export type NihonServerInfoQuery = {
     buildTime: string;
     github: string;
   };
+};
+
+export type NihonCreateBackupMutationVariables = Exact<{
+  flags: PartialBackupFlagsInput;
+}>;
+
+export type NihonCreateBackupMutation = { createBackup: { url: string } };
+
+export type NihonValidateBackupQueryVariables = Exact<{
+  backup: unknown;
+}>;
+
+export type NihonValidateBackupQuery = {
+  validateBackup: {
+    missingSources: Array<{ id: string; name: string }>;
+    missingTrackers: Array<{ name: string }>;
+  };
+};
+
+export type NihonRestoreBackupMutationVariables = Exact<{
+  backup: unknown;
+  flags: PartialBackupFlagsInput;
+}>;
+
+export type NihonRestoreBackupMutation = {
+  restoreBackup: {
+    id: string;
+    status: { state: BackupRestoreState; mangaProgress: number; totalManga: number } | null;
+  };
+};
+
+export type NihonRestoreStatusQueryVariables = Exact<{
+  id: string;
+}>;
+
+export type NihonRestoreStatusQuery = {
+  restoreStatus: { state: BackupRestoreState; mangaProgress: number; totalManga: number } | null;
 };
 
 export type NihonActivityChapterFragment = {
@@ -2500,6 +2556,18 @@ export type NihonServerSettingsFragment = {
   backupInterval: number;
   backupTime: string;
   backupTTL: number;
+  autoBackupIncludeManga: boolean;
+  autoBackupIncludeCategories: boolean;
+  autoBackupIncludeChapters: boolean;
+  autoBackupIncludeHistory: boolean;
+  autoBackupIncludeTracking: boolean;
+  autoBackupIncludeClientData: boolean;
+  autoBackupIncludeServerSettings: boolean;
+  excludeCompleted: boolean;
+  excludeNotStarted: boolean;
+  excludeUnreadChapters: boolean;
+  excludeEntryWithUnreadChapters: boolean;
+  updateMangas: boolean;
   debugLogsEnabled: boolean;
 };
 
@@ -2526,6 +2594,18 @@ export type NihonSettingsQuery = {
     backupInterval: number;
     backupTime: string;
     backupTTL: number;
+    autoBackupIncludeManga: boolean;
+    autoBackupIncludeCategories: boolean;
+    autoBackupIncludeChapters: boolean;
+    autoBackupIncludeHistory: boolean;
+    autoBackupIncludeTracking: boolean;
+    autoBackupIncludeClientData: boolean;
+    autoBackupIncludeServerSettings: boolean;
+    excludeCompleted: boolean;
+    excludeNotStarted: boolean;
+    excludeUnreadChapters: boolean;
+    excludeEntryWithUnreadChapters: boolean;
+    updateMangas: boolean;
     debugLogsEnabled: boolean;
   };
 };
@@ -2556,6 +2636,18 @@ export type NihonSetSettingsMutation = {
       backupInterval: number;
       backupTime: string;
       backupTTL: number;
+      autoBackupIncludeManga: boolean;
+      autoBackupIncludeCategories: boolean;
+      autoBackupIncludeChapters: boolean;
+      autoBackupIncludeHistory: boolean;
+      autoBackupIncludeTracking: boolean;
+      autoBackupIncludeClientData: boolean;
+      autoBackupIncludeServerSettings: boolean;
+      excludeCompleted: boolean;
+      excludeNotStarted: boolean;
+      excludeUnreadChapters: boolean;
+      excludeEntryWithUnreadChapters: boolean;
+      updateMangas: boolean;
       debugLogsEnabled: boolean;
     };
   };
@@ -4550,6 +4642,18 @@ export const NihonServerSettingsFragmentDoc = {
           { kind: 'Field', name: { kind: 'Name', value: 'backupInterval' } },
           { kind: 'Field', name: { kind: 'Name', value: 'backupTime' } },
           { kind: 'Field', name: { kind: 'Name', value: 'backupTTL' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeManga' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeCategories' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeHistory' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeTracking' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeClientData' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeServerSettings' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeCompleted' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeNotStarted' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeUnreadChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeEntryWithUnreadChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updateMangas' } },
           { kind: 'Field', name: { kind: 'Name', value: 'debugLogsEnabled' } },
         ],
       },
@@ -4607,6 +4711,244 @@ export const NihonServerInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<NihonServerInfoQuery, NihonServerInfoQueryVariables>;
+export const NihonCreateBackupDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonCreateBackup' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'flags' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'PartialBackupFlagsInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'createBackup' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'flags' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'flags' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'url' } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonCreateBackupMutation, NihonCreateBackupMutationVariables>;
+export const NihonValidateBackupDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonValidateBackup' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'backup' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Upload' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'validateBackup' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'backup' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'backup' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'missingSources' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'missingTrackers' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'name' } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonValidateBackupQuery, NihonValidateBackupQueryVariables>;
+export const NihonRestoreBackupDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonRestoreBackup' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'backup' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Upload' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'flags' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'PartialBackupFlagsInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'restoreBackup' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'backup' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'backup' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'flags' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'flags' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'status' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'mangaProgress' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'totalManga' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonRestoreBackupMutation, NihonRestoreBackupMutationVariables>;
+export const NihonRestoreStatusDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonRestoreStatus' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'String' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'restoreStatus' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'id' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'mangaProgress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalManga' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonRestoreStatusQuery, NihonRestoreStatusQueryVariables>;
 export const NihonActivityChaptersDocument = {
   kind: 'Document',
   definitions: [
@@ -9505,6 +9847,18 @@ export const NihonSettingsDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'backupInterval' } },
           { kind: 'Field', name: { kind: 'Name', value: 'backupTime' } },
           { kind: 'Field', name: { kind: 'Name', value: 'backupTTL' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeManga' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeCategories' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeHistory' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeTracking' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeClientData' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeServerSettings' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeCompleted' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeNotStarted' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeUnreadChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeEntryWithUnreadChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updateMangas' } },
           { kind: 'Field', name: { kind: 'Name', value: 'debugLogsEnabled' } },
         ],
       },
@@ -9598,6 +9952,18 @@ export const NihonSetSettingsDocument = {
           { kind: 'Field', name: { kind: 'Name', value: 'backupInterval' } },
           { kind: 'Field', name: { kind: 'Name', value: 'backupTime' } },
           { kind: 'Field', name: { kind: 'Name', value: 'backupTTL' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeManga' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeCategories' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeHistory' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeTracking' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeClientData' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'autoBackupIncludeServerSettings' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeCompleted' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeNotStarted' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeUnreadChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'excludeEntryWithUnreadChapters' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'updateMangas' } },
           { kind: 'Field', name: { kind: 'Name', value: 'debugLogsEnabled' } },
         ],
       },

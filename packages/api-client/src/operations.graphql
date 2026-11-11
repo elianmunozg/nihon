@@ -8,6 +8,43 @@ query NihonServerInfo {
   }
 }
 
+mutation NihonCreateBackup($flags: PartialBackupFlagsInput!) {
+  createBackup(input: { flags: $flags }) {
+    url
+  }
+}
+
+query NihonValidateBackup($backup: Upload!) {
+  validateBackup(input: { backup: $backup }) {
+    missingSources {
+      id
+      name
+    }
+    missingTrackers {
+      name
+    }
+  }
+}
+
+mutation NihonRestoreBackup($backup: Upload!, $flags: PartialBackupFlagsInput!) {
+  restoreBackup(input: { backup: $backup, flags: $flags }) {
+    id
+    status {
+      state
+      mangaProgress
+      totalManga
+    }
+  }
+}
+
+query NihonRestoreStatus($id: String!) {
+  restoreStatus(id: $id) {
+    state
+    mangaProgress
+    totalManga
+  }
+}
+
 fragment NihonActivityChapter on ChapterType {
   ...NihonChapter
   fetchedAt
@@ -635,6 +672,18 @@ fragment NihonServerSettings on SettingsType {
   backupInterval
   backupTime
   backupTTL
+  autoBackupIncludeManga
+  autoBackupIncludeCategories
+  autoBackupIncludeChapters
+  autoBackupIncludeHistory
+  autoBackupIncludeTracking
+  autoBackupIncludeClientData
+  autoBackupIncludeServerSettings
+  excludeCompleted
+  excludeNotStarted
+  excludeUnreadChapters
+  excludeEntryWithUnreadChapters
+  updateMangas
   debugLogsEnabled
 }
 

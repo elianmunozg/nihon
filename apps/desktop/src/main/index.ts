@@ -12,6 +12,7 @@ import { LibraryCache } from './library/LibraryCache';
 import { ActivityApi, createNihonApi, ReaderApi } from '@nihon/api-client';
 import { DownloadStorage } from './downloads/DownloadStorage';
 import { ProgressQueue } from '../shared/reader-progress';
+import { BackupService } from './backups/BackupService';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -43,6 +44,7 @@ let manager: SuwayomiManager | null = null;
 let packs: PackService | null = null;
 let library: LibraryCache | null = null;
 let downloads: DownloadStorage | null = null;
+let backups: BackupService | null = null;
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
 const readingProgress = new ProgressQueue(async (value) => {
@@ -62,8 +64,9 @@ const readingProgress = new ProgressQueue(async (value) => {
 
 function shutdownAndQuit(): void {
   if (shutdown) return;
-  shutdown = readingProgress
-    .flush()
+  shutdown = Promise.resolve()
+    .then(() => backups?.flush())
+    .then(() => readingProgress.flush())
     .then(() => manager?.stop())
     .catch((error: unknown) => {
       console.error('Suwayomi shutdown failed:', error);
@@ -88,6 +91,27 @@ function trustedWindow(event: IpcMainInvokeEvent, rendererUrl: string): BrowserW
 }
 
 function installBridge(rendererUrl: string): void {
+  ipcMain.handle(IPC_CHANNELS.backupExport, (event, options: unknown) => {
+    trustedWindow(event, rendererUrl);
+    return backups!.export(options);
+  });
+  ipcMain.handle(IPC_CHANNELS.backupValidate, (event) => {
+    trustedWindow(event, rendererUrl);
+    return backups!.pickAndValidate();
+  });
+  ipcMain.handle(IPC_CHANNELS.backupRestore, async (event, token: unknown, options: unknown) => {
+    trustedWindow(event, rendererUrl);
+    await readingProgress.flush();
+    return backups!.restore(token, options);
+  });
+  ipcMain.handle(IPC_CHANNELS.backupStatus, (event) => {
+    trustedWindow(event, rendererUrl);
+    return backups!.getStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.backupCancel, (event) => {
+    trustedWindow(event, rendererUrl);
+    backups!.cancel();
+  });
   const downloadApi = () =>
     createNihonApi({ getStatus: async () => manager?.getStatus() ?? { state: 'stopped' } });
   ipcMain.handle(IPC_CHANNELS.downloadPolicy, (event) => {
@@ -271,6 +295,24 @@ if (!hasLock) {
       try {
         packs = new PackService(app.getPath('userData'));
         downloads = new DownloadStorage(app.getPath('userData'));
+        backups = new BackupService(app.getPath('userData'), () => manager?.getStatus().endpoint, {
+          chooseImport: async () => {
+            const result = await dialog.showOpenDialog(mainWindow!, {
+              title: 'Choose a Tachiyomi / Mihon backup',
+              properties: ['openFile'],
+              filters: [{ name: 'Manga backups', extensions: ['tachibk', 'gz'] }],
+            });
+            return result.canceled ? null : (result.filePaths[0] ?? null);
+          },
+          chooseExport: async () => {
+            const result = await dialog.showSaveDialog(mainWindow!, {
+              title: 'Save manga backup',
+              defaultPath: `nihon-${new Date().toISOString().slice(0, 10)}.tachibk`,
+              filters: [{ name: 'Manga backup', extensions: ['tachibk'] }],
+            });
+            return result.canceled ? null : (result.filePath ?? null);
+          },
+        });
         protocol.handle('nihon-pack', (request) => packs!.mediaResponse(request));
         manager = new SuwayomiManager({
           userDataDir: app.getPath('userData'),

@@ -14,6 +14,7 @@ import { LibraryScreen, BrowseScreen, CatalogSettings } from './catalog';
 import { ActivityRuntime, unseenUpdates, useActivity } from './activity/store';
 import { UpdatesScreen, HistoryScreen, DownloadsScreen } from './activity/ActivityScreens';
 import { DownloadSettings } from './activity/DownloadSettings';
+import { BackupSettings } from './settings/BackupSettings';
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',
@@ -256,6 +257,7 @@ export function DesktopRoot() {
               <ExtensionTrustSettings />
               <AudioSettings />
               <DownloadSettings />
+              <BackupSettings />
             </>
           }
           extensionsContent={<ExtensionsScreen />}

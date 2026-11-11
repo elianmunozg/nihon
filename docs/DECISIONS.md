@@ -1,5 +1,17 @@
 # Implementation decisions
 
+## 2026-11-10 — M8 verified backup contract
+
+Live codegen was rerun against v2.4.2366. `createBackup(input.flags)` returns `/api/graphql/files/backup/<filename>`. `validateBackup(input.backup: Upload!)` returns only missing sources (id/name) and trackers (name), not counts. `restoreBackup(input.backup, flags)` returns id/status; `restoreStatus(id)` polls state/mangaProgress/totalManga. States are IDLE, RESTORING_SETTINGS/CATEGORIES/META/MANGA, SUCCESS and FAILURE. There is no cancel mutation, backup subscription or per-title result list. The implementation includes settings/categories/meta steps in totalManga, so the UI labels them restore steps. Per-title exceptions are logged and can coexist with SUCCESS.
+
+The first real upload caught the pinned multipart parser's lack of nested-variable support. Generated documents now declare `$backup: Upload!` at the top level and map part 0 to `variables.backup`. Native validation/restore, safety export, restart persistence and recorded process cleanup then passed in an isolated round trip. No nested-variable assumption remains.
+
+Compatible .tachibk/.proto.gz files use gzip protobuf. A bounded metadata-only reader uses verified ProtoNumbers: Backup manga 1/category 2/source 101/settings 9001; Manga chapters 16/history 104; Category name 1. Unknown fields are skipped. Suwayomi remains the compatibility validator. `backupInterval`/`backupTTL` are days; `backupTime` is HH:MM. Writable `autoBackupIncludeManga/Categories/Chapters/History/Tracking/ClientData/ServerSettings` use generated setSettings. Defaults: one day, midnight, 14-day retention. Use the native scheduler, active while the server runs.
+
+Confirmation and a full safety export precede restore; five private safety files are retained. Active cancellation and per-title totals are explicitly unavailable. The user's supplied 300-byte bootstrap backup contains zero manga/chapters and one category. Its isolated restore passed with original SHA-256 unchanged; the user confirmed no other backup is available. Generated nonempty metadata independently verified library/category/progress after restart; no personal-library restore is claimed.
+
+Tagged primary sources: [operations](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/graphql/mutations/BackupMutation.kt), [multipart parser](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/graphql/server/JavalinGraphQLRequestParser.kt), [restore](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/manga/impl/backup/proto/ProtoBackupImport.kt), [models](https://github.com/Suwayomi/Suwayomi-Server/tree/v2.4.2366/server/src/main/kotlin/suwayomi/tachidesk/manga/impl/backup/proto/models), [settings](https://github.com/Suwayomi/Suwayomi-Server/blob/v2.4.2366/server/server-config/src/main/kotlin/suwayomi/tachidesk/server/ServerConfig.kt).
+
 ## 2026-11-10 — M7 verified server contract
 
 The M6 baseline passed lint, strict typechecking and all 166 unit tests. The pinned v2.4.2366 schema was inspected before adding operations; live codegen validates the new documents and regenerates types. Field names and inputs come from that schema.

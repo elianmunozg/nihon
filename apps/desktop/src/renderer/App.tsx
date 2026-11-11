@@ -466,6 +466,15 @@ export function App({
   );
 
   useEffect(() => {
+    const listener = (event: Event) => {
+      const target = (event as CustomEvent<unknown>).detail;
+      if (destinations.some((item) => item.id === target)) navigate(target as Destination);
+    };
+    window.addEventListener('nihon:navigate', listener);
+    return () => window.removeEventListener('nihon:navigate', listener);
+  }, [navigate]);
+
+  useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.simpleMode = String(simpleMode);
     try {

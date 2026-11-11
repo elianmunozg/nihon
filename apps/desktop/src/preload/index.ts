@@ -8,6 +8,13 @@ import type { LibrarySnapshot } from '@nihon/api-client';
 
 // Expose named capabilities; never expose ipcRenderer, Node, or arbitrary channels.
 const bridge: NihonBridge = {
+  backups: {
+    export: (options) => ipcRenderer.invoke(IPC_CHANNELS.backupExport, options),
+    pickAndValidate: () => ipcRenderer.invoke(IPC_CHANNELS.backupValidate),
+    restore: (token, options) => ipcRenderer.invoke(IPC_CHANNELS.backupRestore, token, options),
+    getStatus: () => ipcRenderer.invoke(IPC_CHANNELS.backupStatus),
+    cancel: () => ipcRenderer.invoke(IPC_CHANNELS.backupCancel),
+  },
   downloads: {
     getPolicy: () => ipcRenderer.invoke(IPC_CHANNELS.downloadPolicy),
     setPolicy: (policy) => ipcRenderer.invoke(IPC_CHANNELS.downloadSetPolicy, policy),

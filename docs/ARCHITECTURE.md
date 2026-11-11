@@ -1,5 +1,24 @@
 # Architecture
 
+## M8 backup boundary
+
+```mermaid
+flowchart LR
+  Settings[Backup review] --> Bridge[Typed preload]
+  Bridge --> Native[Native file dialogs]
+  Native --> Service[Main BackupService]
+  Service --> Summary[Bounded gzip/protobuf metadata]
+  Service --> API[Generated BackupApi multipart documents]
+  API --> Server[Managed pinned Suwayomi]
+  Service --> Safety[Five private safety exports]
+  Server --> Status[Native restore-step polling]
+  Status --> Settings
+  Quit[App quit] --> Wait[Wait for restore and progress flush]
+  Wait --> Stop[Graceful sidecar stop]
+```
+
+Renderer receives an expiring selection token and summary, never arbitrary filesystem capabilities or backup bytes. Main validates native-selected files, preserves originals, blocks restore until safety export succeeds and confines server download URLs to the local backup route. Backend limitations and formats are documented in BACKUPS.md.
+
 ## M7 activity and offline data
 
 ```mermaid

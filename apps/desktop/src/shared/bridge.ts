@@ -5,6 +5,7 @@ import type { RepositoryHealth } from './repositories';
 import type { LibrarySnapshot } from '@nihon/api-client';
 import type { ReaderProgress } from './reader-progress';
 import type { DownloadPolicy, DownloadStorageInfo } from './downloads';
+import type { BackupOptions, BackupTask, ValidatedBackup } from './backups';
 
 export interface AppInfo {
   name: string;
@@ -14,6 +15,13 @@ export interface AppInfo {
 }
 
 export interface NihonBridge {
+  backups: {
+    export(options: BackupOptions): Promise<{ filename: string } | null>;
+    pickAndValidate(): Promise<ValidatedBackup | null>;
+    restore(token: string, options: BackupOptions): Promise<BackupTask>;
+    getStatus(): Promise<BackupTask>;
+    cancel(): Promise<void>;
+  };
   downloads: {
     getPolicy(): Promise<DownloadPolicy>;
     setPolicy(policy: DownloadPolicy): Promise<DownloadPolicy>;
@@ -54,6 +62,11 @@ export interface NihonBridge {
 }
 
 export const IPC_CHANNELS = {
+  backupExport: 'nihon:backups:export',
+  backupValidate: 'nihon:backups:validate',
+  backupRestore: 'nihon:backups:restore',
+  backupStatus: 'nihon:backups:status',
+  backupCancel: 'nihon:backups:cancel',
   downloadPolicy: 'nihon:downloads:policy',
   downloadSetPolicy: 'nihon:downloads:set-policy',
   downloadStorage: 'nihon:downloads:storage',

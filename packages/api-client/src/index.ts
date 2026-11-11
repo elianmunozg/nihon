@@ -9,3 +9,4 @@ export * from './generated';
 export type * as SuwayomiSchema from './schema-types';
 export * from './activity-client';
 export * from './activity-logic';
+export * from './backup-client';
