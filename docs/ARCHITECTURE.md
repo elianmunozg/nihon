@@ -1,5 +1,26 @@
 # Architecture
 
+## M8 settings, recovery and rendering
+
+```mermaid
+flowchart LR
+  Setup[Skippable onboarding / Settings] --> Bridge[Validated typed preload]
+  Bridge --> Preferences[Versioned atomic app settings]
+  Bridge --> Native[Named native dialogs / diagnostics / cache actions]
+  Preferences --> Lifecycle[Window bounds / close confirmation / server overrides]
+  UI[Lazy screen modules] --> Focus[One scoped keyboard and gamepad controller]
+  UI --> Messages[English catalog / lazy Spanish catalog]
+  UI --> Queue[Serialized dialog and toast queues]
+  Boundary[Global error boundary] --> Recovery[Themed retry / diagnostics / restart]
+  Recovery --> Bridge
+  Frames[Visible focused frame samples] --> Profile[Dismissable automatic Simple mode]
+  Visibility[Blur / hidden] --> Pause[Stop background and controller animation frames]
+```
+
+Existing audio, catalog, reader and appearance stores keep ownership of their preferences. Main owns privileged application settings and native actions; it receives bounded renderer errors for redacted diagnostics. Controls configuration feeds one focus controller. Recovery remounts that controller after the normal interface has unmounted. Dialogs/toasts are portaled above the reader, queued and released on teardown. High-priority exit confirmation can preempt an ordinary dialog.
+
+Screens and the component gallery load on demand. Shared modules still preload at startup; PERF.md reports their size separately from the entry module. Reader decoded/page/worker caches and cover caches retain their existing bounds. No arbitrary renderer filesystem, IPC or process capability is added.
+
 ## M8 backup boundary
 
 ```mermaid

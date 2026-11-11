@@ -1,5 +1,5 @@
 import { t, useMessages } from '@nihon/ui';
-import { useEffect, useState } from 'react';
+import { lazy, useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createNihonApi } from '@nihon/api-client';
 import type { ServerSummary } from '@nihon/api-client';
@@ -9,12 +9,30 @@ import { App } from './App';
 import { useAppearance } from './store';
 import styles from './DesktopRoot.module.css';
 import { useAudioExperience } from './audio/experience-context';
-import { ExtensionsScreen, SourcesScreen } from './extensions';
-import { LibraryScreen, BrowseScreen } from './catalog';
 import { ActivityRuntime, unseenUpdates, useActivity } from './activity/store';
-import { UpdatesScreen, HistoryScreen, DownloadsScreen } from './activity/ActivityScreens';
 import { loadAppSettings, useAppSettings } from './settings/preferences';
 import { Onboarding } from './settings/Onboarding';
+const ExtensionsScreen = lazy(() =>
+  import('./extensions/ExtensionsScreen').then((module) => ({ default: module.ExtensionsScreen })),
+);
+const SourcesScreen = lazy(() =>
+  import('./extensions/SourcesScreen').then((module) => ({ default: module.SourcesScreen })),
+);
+const LibraryScreen = lazy(() =>
+  import('./catalog/LibraryScreen').then((module) => ({ default: module.LibraryScreen })),
+);
+const BrowseScreen = lazy(() =>
+  import('./catalog/BrowseScreen').then((module) => ({ default: module.BrowseScreen })),
+);
+const UpdatesScreen = lazy(() =>
+  import('./activity/ActivityScreens').then((module) => ({ default: module.UpdatesScreen })),
+);
+const HistoryScreen = lazy(() =>
+  import('./activity/ActivityScreens').then((module) => ({ default: module.HistoryScreen })),
+);
+const DownloadsScreen = lazy(() =>
+  import('./activity/ActivityScreens').then((module) => ({ default: module.DownloadsScreen })),
+);
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',

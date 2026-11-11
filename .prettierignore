@@ -5,6 +5,8 @@ release
 coverage
 test-results
 playwright-report
+.codex
+graphify-out
 package-lock.json
 docs/BRIEF.md
 apps/desktop/src/main/notices/THIRD_PARTY_LICENSES.txt

@@ -1,5 +1,19 @@
 # Implementation decisions
 
+## 2026-11-11 — M8 measured polish and recovery
+
+Measure production builds with isolated profiles, the same pinned pre-provisioned JRE, generated page artwork and real elapsed time. Compare M7's committed build with the M8 candidate, and keep JSON artifacts outside Git. First-contentful-paint comes from the browser paint entry; interactive means the main menu is visible; native server readiness uses the connection marker time rather than counting a later UI observation as server startup. Fresh-profile cold runs exclude the archive download, and single-machine samples do not establish a statistically significant startup improvement. PERF.md records exact runs, timing scope and limitations.
+
+Lazy-load screens, the gallery and the Spanish catalog. Keep the shared UI/API module preloads explicit in size reporting; a smaller entry file alone is not an equivalent reduction in all startup bytes. Pause the starfield, controller polling and frame-health sampler when hidden/unfocused. Reuse the existing bounded cover/decoded-page/tile caches instead of creating another cache. Two four-second windows with at least 60% of samples over 32 ms trigger an optional Simple-mode notice with undo; hidden/unfocused frames do not count.
+
+Use a global themed error boundary with bounded redacted renderer diagnostics, interface reload and app restart. Keep one focus controller active even during recovery. Serialize dialog and toast display independently, retain modal closing time, start a toast's timer only when it is visible and portal both above the reader. High-priority close confirmation can preempt normal dialogs. Unit tests cover queue ordering/preemption/teardown and sustained-frame detection; Electron tests inject an invalid source value to exercise the actual recovery path.
+
+Native backup exports use exclusive same-folder temporary files, fsync and rename; quit/restart waits for export/validation as well as restore. Validated input bytes expire after 15 minutes through a timer. Safety retention preserves a selected older input inside the safety folder in addition to the five newest files. A regression test verifies that retention does not delete that original. Settings independently loads categories when it is the startup screen, and the membership picker discards deleted category defaults.
+
+Generated Graphify reports and local Codex caches are tooling artifacts, excluded from formatting/lint inputs. Temporary build experiments were preserved outside the application source; the normal Playwright global build/runtime setup remains enabled. These local tools are not M8 runtime dependencies.
+
+Final verification passed 196 unit tests, 13 Electron E2E tests, three real-server integration tests and live codegen. The uninterrupted 30-minute screen cycle ended with zero page/console errors, 10.52 MiB renderer heap, 664.54 MiB summed Electron working sets and successful warm shutdown of all owned Java/guardian PIDs. The near-end Java/guardian sample is reported separately in PERF.md; summed resident sets are not private physical memory. Cold/warm timings did not demonstrate a startup-speed improvement, and a populated personal-backup restore remains unverified because the supplied backup was empty. M9 has not started.
+
 ## 2026-11-10 — M8 settings and onboarding
 
 Keep privileged application preferences in a small versioned, validated, atomically written main-process file. Retain the existing renderer preference stores instead of introducing competing audio/reader/catalog databases. Typed preload methods grant only named settings, native picker, cache, diagnostic and window capabilities. Configured port/data-directory overrides remain loopback/dedicated-profile constraints on Suwayomi; a stopped copy into an empty destination preserves the old profile. A copy failure keeps the previous active location. No extension repositories are installed by onboarding unless the user enters one.

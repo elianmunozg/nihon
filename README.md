@@ -2,11 +2,11 @@
 
 A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
 
-## Current milestone: M7
+## Current milestone: M8
 
 M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The menu opens automatically once the service is ready; server diagnostics remain available from its footer.
 
-M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management and extension/source controls. M5 adds source browsing/search/filters, manga details, chapter flags, and a category-based library with private cover/snapshot caches. M6 adds the real reader and optional real-time shader enhancement. M7 adds library updates, reading history, download controls and offline chapters; see [ACTIVITY.md](docs/ACTIVITY.md). Backup import and installers remain later milestones. Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected.
+M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management and extension/source controls. M5 adds source browsing/search/filters, manga details, chapter flags, and a category-based library with private cover/snapshot caches. M6 adds the reader and optional shader enhancement; M7 adds updates, history, downloads and offline chapters. M8 adds reviewed backup/restore, complete Settings, rebindable controls, English/Spanish interface catalogs, first-run setup, error recovery and measured performance improvements. See [BACKUPS.md](docs/BACKUPS.md), [SETTINGS.md](docs/SETTINGS.md) and [PERF.md](docs/PERF.md). Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected. Installers remain M9.
 
 ## Run locally
 
@@ -47,7 +47,7 @@ Open **Browse** to manage the sources supplied by installed extensions. Sources 
 
 Choose an enabled source, use **Popular / Latest / Search**, and open **Source filters** for its generated controls. Latest appears only when supported. Searches debounce and old requests cancel on navigation; additional pages load near the end of the grid or through **Load more titles**. The Settings → **Library & Browse** adult-content filter defaults on. Because this server exposes warnings at source level, it hides both adult and mixed sources rather than guessing individual titles' ratings.
 
-Open a cover for metadata, description, genres and chapters. **Add to library** opens a category picker that can also create a category. Chapter search/order/filters and selection support mark read/unread, mark previous as read and bookmark actions. The progress gauge and library unread badges use server state. **Start reading / Resume** and chapter buttons open the real M6 reader, with four styles, both directions, fit/zoom/pan controls, progress synchronization and global/per-manga preferences. Reader preferences offer **Off / Fast / Quality** shader upscaling and sharpness, with WebGPU, WebGL and smoothing fallbacks. See [READER.md](docs/READER.md) for controls, pairing and resource limits. Optional external AI/Vulkan upscaling is not implemented; M7 has not started.
+Open a cover for metadata, description, genres and chapters. **Add to library** opens a category picker that can also create a category. Chapter search/order/filters and selection support mark read/unread, mark previous as read and bookmark actions. The progress gauge and library unread badges use server state. **Start reading / Resume** and chapter buttons open the reader, with four styles, both directions, fit/zoom/pan controls, progress synchronization and global/per-manga preferences. Reader preferences offer **Off / Fast / Quality** shader upscaling and sharpness, with WebGPU, WebGL and smoothing fallbacks. See [READER.md](docs/READER.md) for controls, pairing and resource limits. Optional external AI/Vulkan upscaling is not implemented.
 
 For a mixed source such as Weeb Central, uncheck **Settings → Library & Browse → Hide NSFW sources and content in Browse** to expose it. New profiles retain the default-on content filter. The real M6 check used the already-installed source to read One Piece chapter 1 (57 pages), verified both shader modes through WebGPU in all styles/directions, and resumed on page 5 after restart. Personal preferences were restored afterward; no repository, extension or sample manga content was bundled.
 
@@ -75,21 +75,22 @@ See [MILESTONES.md](docs/MILESTONES.md) for verification counts and limits. M5's
 
 Individual commands:
 
-| Command                    | Purpose                                                               |
-| -------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`              | Start the development app                                             |
-| `npm start`                | Launch the previously built app                                       |
-| `npm run build`            | Build main, preload, guardian, and renderer; verify the Java adapter  |
-| `npm run build:bootstrap`  | Rebuild the original Java lifecycle adapter after changing its source |
-| `npm run codegen`          | Introspect the running pinned server and regenerate schema/types      |
-| `npm run typecheck`        | Check strict TypeScript across the workspace                          |
-| `npm run lint`             | Run ESLint                                                            |
-| `npm run format`           | Format source and documentation                                       |
-| `npm run format:check`     | Check Prettier formatting                                             |
-| `npm test`                 | Run Vitest once                                                       |
-| `npm run test:e2e`         | Launch the built app for Playwright smoke tests                       |
-| `npm run test:integration` | Exercise the real sidecar, cache, operations, and process cleanup     |
-| `npm run check`            | Run the aggregate verification sequence                               |
+| Command                                           | Purpose                                                               |
+| ------------------------------------------------- | --------------------------------------------------------------------- |
+| `npm run dev`                                     | Start the development app                                             |
+| `npm start`                                       | Launch the previously built app                                       |
+| `npm run build`                                   | Build main, preload, guardian, and renderer; verify the Java adapter  |
+| `npm run build:bootstrap`                         | Rebuild the original Java lifecycle adapter after changing its source |
+| `npm run codegen`                                 | Introspect the running pinned server and regenerate schema/types      |
+| `npm run typecheck`                               | Check strict TypeScript across the workspace                          |
+| `npm run lint`                                    | Run ESLint                                                            |
+| `npm run format`                                  | Format source and documentation                                       |
+| `npm run format:check`                            | Check Prettier formatting                                             |
+| `npm test`                                        | Run Vitest once                                                       |
+| `npm run test:e2e`                                | Launch the built app for Playwright smoke tests                       |
+| `npm run test:integration`                        | Exercise the real sidecar, cache, operations, and process cleanup     |
+| `npm run perf -- <absolute-output.json> after 30` | Run the isolated 30-minute performance scenario                       |
+| `npm run check`                                   | Run the aggregate verification sequence                               |
 
 `build` produces application build output, not a Windows installer. Installer and portable builds are the M9 deliverables; a `dist` command will be added with that milestone.
 
@@ -120,8 +121,12 @@ Open Settings → Audio, choose the pack, and use Sound Mapper for previews, ass
 
 The Component gallery opens `#/demo`, the file-based desktop equivalent of `/demo`. D-pad/arrows move focus, A/Enter selects, B/Esc backs out, and bumpers/PageUp/PageDown switch tabs. See [AUDIO_PACKS.md](docs/AUDIO_PACKS.md), [THEMING.md](docs/THEMING.md), and [PACK_IMPORT_NOTES.md](docs/PACK_IMPORT_NOTES.md).
 
-## Remaining work
+## Backup, settings and remaining work
 
-M4 is next: extension and source management. KCEF is disabled in M1; source challenge/WebView behavior and extension compatibility have not been exercised. Packaging remains M9, including installers and a final bundled-resource layout.
+Settings → Backup exports selected server data and validates a native-picked `.tachibk` / `.proto.gz` before review and confirmation. Restore first saves a private safety backup. The pinned server cannot cancel an active restore or report per-title restored/skipped/failed totals; the interface explains these limits. The supplied real backup was empty, so a personal-library/progress restore could not be verified; generated nonempty metadata passed an isolated restart round trip. Automatic backups use the server scheduler while Nihon runs.
+
+Settings also offers startup/exit behavior, global reader defaults, library/download policies, Audio/Sound Mapper, scoped controls, theme/motion/scale, language, server port/data-folder controls, cache clearing, diagnostic ZIPs and dependency notices. Setup is skippable and rerunnable from About. Route loading is split, background animation/controller polling pauses while unfocused, and sustained slow frames can enable Simple mode with an undo notice.
+
+Packaging remains M9, including installers and a final bundled-resource layout. It has not started. KCEF stays disabled; source challenge/WebView behavior is unverified. Windows x64 is the tested platform; physical gamepad and other-platform checks remain outstanding.
 
 The visual design uses original CSS/SVG assets and system fonts. No game artwork, game fonts, soundtrack, or sound effects are included. See [CREDITS.md](docs/CREDITS.md).

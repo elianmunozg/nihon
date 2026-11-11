@@ -290,6 +290,12 @@
   color: #ffdbd9;
   background: linear-gradient(125deg, #4b2638, #162336);
 }
+.toastAction button {
+  width: auto;
+  height: auto;
+  padding: 8px 12px;
+  font-size: 12px;
+}
 .loadingScreen {
   text-align: center;
   padding: 30px 18px;

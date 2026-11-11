@@ -76,6 +76,7 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
       clearCaches: vi.fn(),
       exportDiagnostics: vi.fn(),
       copyDiagnostics: vi.fn(),
+      reportError: vi.fn(),
       getLicenses: vi.fn(),
       openDocs: vi.fn(),
       restart: vi.fn(),

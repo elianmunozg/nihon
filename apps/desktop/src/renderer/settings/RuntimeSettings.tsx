@@ -9,7 +9,7 @@ export function RuntimeSettings({ children }: { children: ReactNode }) {
   useMessages();
   const { value } = useAppSettings(),
     [closing, setClosing] = useState(false);
-  useEffect(() => window.nihon.app.onCloseRequested(() => setClosing(true)), []);
+  useEffect(() => window.nihon?.app.onCloseRequested(() => setClosing(true)), []);
   useEffect(() => {
     document.documentElement.dataset.accent = value.accent;
     document.documentElement.dataset.reducedMotion = String(value.reducedMotion);
@@ -23,6 +23,7 @@ export function RuntimeSettings({ children }: { children: ReactNode }) {
     <MotionConfig reducedMotion={value.reducedMotion ? 'always' : 'user'}>
       {children}
       <Dialog
+        priority={1000}
         open={closing}
         title={t('Close Nihon?')}
         onClose={() => {

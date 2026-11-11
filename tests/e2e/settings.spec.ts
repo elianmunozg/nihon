@@ -1,9 +1,12 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { _electron as electron, expect, test } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
+import { onboardedProfile } from '../support/profile';
+import { sourceFixture } from '../support/catalog-fixtures';
+import { createNihonApi, MangaApi } from '@nihon/api-client';
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 async function launch(profile: string) {
   const env = Object.fromEntries(
@@ -167,6 +170,83 @@ test('onboarding, controls, native settings and language persist after restart',
       })
       .catch(() => {});
     await app?.close();
+    await cleanup(profile);
+  }
+});
+
+test('a malformed source response reaches themed recovery and diagnostics, then reloads safely', async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'nihon-settings-e2e-'));
+  await onboardedProfile(profile);
+  const app = await launch(profile);
+  try {
+    const page = await app.firstWindow();
+    let broken = true;
+    await page.route('http://127.0.0.1:*/api/graphql', async (route) => {
+      const body = route.request().postDataJSON() as { query: string };
+      if (broken && body.query.includes('NihonSourcesDetailed')) {
+        await route.fulfill({
+          json: {
+            data: {
+              sources: {
+                nodes: [{ ...sourceFixture(), displayName: { fixture: 'invalid UI value' } }],
+              },
+            },
+          },
+        });
+        return;
+      }
+      await route.fallback();
+    });
+    await expect(page.getByRole('navigation', { name: 'Main menu' })).toBeVisible({
+      timeout: 130000,
+    });
+    await page
+      .getByRole('navigation', { name: 'Main menu' })
+      .getByRole('button', { name: 'Browse', exact: true })
+      .click();
+    await expect(
+      page.getByRole('heading', { name: 'Something went wrong', exact: true }),
+    ).toBeVisible();
+    await page.screenshot({ path: test.info().outputPath('recovery.png') });
+    await page.getByRole('button', { name: 'Copy diagnostics', exact: true }).click();
+    await expect(page.getByRole('status')).toContainText('Diagnostics copied');
+    expect(await app.evaluate(({ clipboard }) => clipboard.readText())).toContain('rendererErrors');
+    broken = false;
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    await expect(page.getByRole('navigation', { name: 'Main menu' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Library.');
+  } finally {
+    await app.close();
+    await cleanup(profile);
+  }
+});
+
+test('a fresh Settings startup reads categories without opening Library first', async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'nihon-settings-e2e-'));
+  await writeFile(
+    join(profile, 'app-settings.json'),
+    JSON.stringify({ version: 1, onboardingComplete: true, startupScreen: 'settings' }),
+  );
+  const app = await launch(profile);
+  try {
+    const page = await app.firstWindow();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings.', {
+      timeout: 130000,
+    });
+    const api = await createNihonApi({
+      getStatus: () => page.evaluate(() => window.nihon.suwayomi.getStatus()),
+    });
+    const category = await new MangaApi(api).createCategory('Original default category');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings.');
+    await section(page, 'Library');
+    await page.getByLabel('Default category', { exact: true }).selectOption(String(category.id));
+    await page.getByLabel('Unread badge style', { exact: true }).selectOption('dot');
+    await expect
+      .poll(async () => JSON.parse(await readFile(join(profile, 'app-settings.json'), 'utf8')))
+      .toMatchObject({ defaultCategory: category.id, unreadBadge: 'dot' });
+  } finally {
+    await app.close();
     await cleanup(profile);
   }
 });

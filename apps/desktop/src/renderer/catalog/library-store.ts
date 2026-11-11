@@ -7,6 +7,12 @@ let snapshot: LibrarySnapshot | null = null;
 let hydrated: Promise<void> | undefined;
 let revision = 0;
 const listeners = new Set<() => void>();
+export function clearLibrarySnapshot(): void {
+  snapshot = null;
+  hydrated = undefined;
+  revision += 1;
+  for (const listener of listeners) listener();
+}
 function publish(value: LibrarySnapshot) {
   snapshot = value;
   revision += 1;

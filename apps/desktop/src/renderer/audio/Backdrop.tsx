@@ -76,9 +76,12 @@ function Starfield({ lowCpu }: { lowCpu: boolean }) {
       element.height = Math.round(innerHeight * scale);
     };
     resize();
+    const active = () => !document.hidden && document.hasFocus();
     const draw = (now: number) => {
+      timer = 0;
+      if (!active()) return;
       timer = requestAnimationFrame(draw);
-      if (document.hidden || now - previous < (lowCpu ? 85 : 32)) return;
+      if (now - previous < (lowCpu ? 85 : 32)) return;
       previous = now;
       time += lowCpu ? 0.00012 : 0.00004;
       context.clearRect(0, 0, element.width, element.height);
@@ -92,11 +95,24 @@ function Starfield({ lowCpu }: { lowCpu: boolean }) {
         context.fill();
       }
     };
-    timer = requestAnimationFrame(draw);
+    const schedule = () => {
+      if (active() && !timer) timer = requestAnimationFrame(draw);
+      else if (!active() && timer) {
+        cancelAnimationFrame(timer);
+        timer = 0;
+      }
+    };
+    schedule();
     window.addEventListener('resize', resize);
+    window.addEventListener('focus', schedule);
+    window.addEventListener('blur', schedule);
+    document.addEventListener('visibilitychange', schedule);
     return () => {
       cancelAnimationFrame(timer);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('focus', schedule);
+      window.removeEventListener('blur', schedule);
+      document.removeEventListener('visibilitychange', schedule);
     };
   }, [lowCpu]);
   return (

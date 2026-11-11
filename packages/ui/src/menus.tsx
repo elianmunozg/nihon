@@ -1,11 +1,13 @@
 import { t, useMessages } from './i18n';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Icon, Panel } from './components';
 import type { IconName } from './components';
 import { useFocusNavigation } from './focus-context';
 import styles from './ui.module.css';
+import { useDisplaySlot } from './display-queue';
 
 export function CommandList<T extends string>({
   items,
@@ -162,24 +164,31 @@ export function Dialog({
   children,
   onClose,
   footer,
+  priority = 0,
 }: {
   open: boolean;
   title: string;
   children: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
+  priority?: number;
 }) {
   useMessages();
   const id = useId();
+  const activeOpen = useDisplaySlot('dialog', open, priority);
   const container = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   const { emit, registerBackHandler } = useFocusNavigation();
   const reduced = useReducedMotion();
+  useLayoutEffect(() => {
+    if (!activeOpen && open && container.current) container.current.style.visibility = 'hidden';
+    else if (activeOpen && container.current) container.current.style.visibility = '';
+  }, [activeOpen, open]);
   useEffect(() => {
     close.current = onClose;
   }, [onClose]);
   useEffect(() => {
-    if (!open) return;
+    if (!activeOpen) return;
     const dialogElement = container.current;
     dialogElement?.removeAttribute('inert');
     const previous = document.activeElement;
@@ -196,10 +205,10 @@ export function Dialog({
       emit('menuClose');
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
-  }, [open, emit, registerBackHandler]);
-  return (
+  }, [activeOpen, emit, registerBackHandler]);
+  return createPortal(
     <AnimatePresence>
-      {open ? (
+      {activeOpen ? (
         <motion.div
           className={styles.dialogBackdrop}
           initial={{ opacity: 0 }}
@@ -243,7 +252,8 @@ export function Dialog({
           </motion.div>
         </motion.div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -251,15 +261,36 @@ export function Toast({
   message,
   onDismiss,
   tone = 'success',
+  action,
 }: {
   message: string;
   onDismiss?: () => void;
   tone?: 'success' | 'error';
+  action?: ReactNode;
 }) {
   useMessages();
+  const activeOpen = useDisplaySlot('toast', true);
+  const dismiss = useRef(onDismiss);
+  useEffect(() => {
+    dismiss.current = onDismiss;
+  }, [onDismiss]);
+  useEffect(() => {
+    if (!activeOpen) return;
+    const timer = setTimeout(() => dismiss.current?.(), 7000);
+    return () => clearTimeout(timer);
+  }, [activeOpen, message]);
   const reduced = useReducedMotion();
-  return (
+  if (!activeOpen) return null;
+  return createPortal(
     <motion.div
+      data-toast
+      style={{
+        position: 'fixed',
+        bottom: 24,
+        right: 24,
+        zIndex: 900,
+        maxWidth: 'min(600px, calc(100vw - 32px))',
+      }}
       className={`${styles.toast} ${tone === 'error' ? styles.toastError : ''}`}
       role="status"
       aria-live="polite"
@@ -270,12 +301,14 @@ export function Toast({
     >
       <Icon name={tone === 'error' ? 'moon' : 'check'} size={20} />
       <span>{t(message)}</span>
+      {action ? <div className={styles.toastAction}>{action}</div> : null}
       {onDismiss ? (
         <button type="button" onClick={onDismiss} aria-label={t('Dismiss notification')}>
           ×
         </button>
       ) : null}
-    </motion.div>
+    </motion.div>,
+    document.body,
   );
 }
 

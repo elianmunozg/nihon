@@ -192,13 +192,26 @@ export function FocusProvider({
       else move(action, true);
     };
     const poll = (now: number) => {
-      if (document.hasFocus()) {
+      animationFrame = 0;
+      if (document.hasFocus() && !document.hidden) {
         const pad = navigator.getGamepads?.().find((item) => item?.connected);
         const config = getControls();
         const actions = pad ? gamepadActions(pad, config) : [];
         for (const action of repeater.update(actions, now, config.sensitivity)) perform(action);
-      } else repeater.update([], now);
+      } else {
+        repeater.update([], now);
+        return;
+      }
       animationFrame = requestAnimationFrame(poll);
+    };
+    const schedule = () => {
+      if (document.hasFocus() && !document.hidden && !animationFrame)
+        animationFrame = requestAnimationFrame(poll);
+      else if ((!document.hasFocus() || document.hidden) && animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        repeater.update([], performance.now());
+      }
     };
     const keydown = (event: KeyboardEvent) => {
       if (event.target instanceof Element && event.target.closest('[data-binding-capture]')) return;
@@ -344,13 +357,19 @@ export function FocusProvider({
     document.addEventListener('focusin', focus);
     document.addEventListener('pointermove', pointer);
     document.addEventListener('click', click, true);
-    animationFrame = requestAnimationFrame(poll);
+    schedule();
+    window.addEventListener('focus', schedule);
+    window.addEventListener('blur', schedule);
+    document.addEventListener('visibilitychange', schedule);
     return () => {
       document.removeEventListener('keydown', keydown, true);
       document.removeEventListener('focusin', focus);
       document.removeEventListener('pointermove', pointer);
       document.removeEventListener('click', click, true);
       cancelAnimationFrame(animationFrame);
+      window.removeEventListener('focus', schedule);
+      window.removeEventListener('blur', schedule);
+      document.removeEventListener('visibilitychange', schedule);
     };
   }, [emit, back]);
 

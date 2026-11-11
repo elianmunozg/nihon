@@ -37,6 +37,7 @@ export interface NihonBridge {
     clearCaches(): Promise<void>;
     exportDiagnostics(): Promise<boolean>;
     copyDiagnostics(): Promise<void>;
+    reportError(message: string): Promise<void>;
     getLicenses(): Promise<string>;
     openDocs(): Promise<void>;
     restart(): Promise<void>;
@@ -93,6 +94,7 @@ export const IPC_CHANNELS = {
   appClearCaches: 'nihon:app:clear-caches',
   appExportDiagnostics: 'nihon:app:export-diagnostics',
   appCopyDiagnostics: 'nihon:app:copy-diagnostics',
+  appReportError: 'nihon:app:report-error',
   appLicenses: 'nihon:app:licenses',
   appDocs: 'nihon:app:docs',
   appRestart: 'nihon:app:restart',

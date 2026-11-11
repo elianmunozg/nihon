@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { gzipSync } from 'node:zlib';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { backupFlags, parseBackupOptions } from '../../shared/backups';
@@ -55,7 +55,7 @@ describe('backup metadata and choices', () => {
     });
     expect(fixture).toEqual(original);
   });
-  it('rejects corrupt, truncated, unknown and decompression-bomb files', () => {
+  it('rejects corrupt, truncated and unrecognized files', () => {
     for (const bytes of [
       Buffer.from('wrong'),
       gzipSync(Buffer.from([10, 127, 1])),
@@ -69,11 +69,15 @@ describe('backup metadata and choices', () => {
     expect(() => parseBackupOptions({ ...backupFlags, includeHistory: 'yes' })).toThrow(/boolean/);
     expect(() => parseBackupOptions({ ...backupFlags, anything: true })).toThrow(/boolean/);
   });
-  it('requires validation, saves a safety backup before upload, and preserves the original', async () => {
+  it('requires validation, saves a safety backup, and preserves a selected original during retention', async () => {
     const profile = await mkdtemp(join(tmpdir(), 'nihon-backup-'));
     profiles.push(profile);
-    const original = join(profile, 'original.tachibk');
+    const safetyRoot = join(profile, 'safety-backups');
+    await mkdir(safetyRoot);
+    const original = join(safetyRoot, 'nihon-safety-2020-original.tachibk');
     await writeFile(original, fixture);
+    for (let index = 0; index < 6; index++)
+      await writeFile(join(safetyRoot, `nihon-safety-2021-${index}.tachibk`), fixture);
     const calls: string[] = [];
     const request = vi.fn<typeof fetch>(async (_input, init) => {
       const body = init?.body;
@@ -126,6 +130,7 @@ describe('backup metadata and choices', () => {
       report: { missingSources: ['Missing fixture source'] },
     });
     expect(await readFile(original)).toEqual(fixture);
+    expect(await readdir(safetyRoot)).toHaveLength(6); // Five recent safety files plus the protected input.
     expect(() => service.restore(validated.token, backupFlags)).toThrow(/validate/);
   });
   it('never dispatches a restore if the safety export fails', async () => {

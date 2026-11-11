@@ -2,19 +2,23 @@ import { t, useMessages } from '@nihon/ui';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ActivityApi } from '@nihon/api-client';
-import type { NihonServerSettingsFragment, PartialSettingsTypeInput } from '@nihon/api-client';
+import type {
+  LibraryCategory,
+  NihonServerSettingsFragment,
+  PartialSettingsTypeInput,
+} from '@nihon/api-client';
 import { DEFAULT_AUDIO_PREFERENCES } from '@nihon/audio';
 import { DEFAULT_CONTROLS, Dialog, Panel, TabBar, Toast, saveControls } from '@nihon/ui';
 import { DEFAULT_APP_SETTINGS, STARTUP_SCREENS } from '../../shared/app-settings';
 import type { AppSettingsPatch } from '../../shared/app-settings';
 import { CatalogSettings } from '../catalog/CatalogSettings';
 import { useCatalogPreferences, defaultCategoryPreferences } from '../catalog/preferences';
-import { useLibrarySnapshot } from '../catalog/library-store';
+import { clearLibrarySnapshot, useLibrarySnapshot } from '../catalog/library-store';
 import { DownloadSettings } from '../activity/DownloadSettings';
 import { saveAutoDownloadPolicy } from '../activity/store';
 import { AudioSettings } from '../audio/AudioSettings';
 import { DEFAULT_WALLPAPER, useExperience } from '../audio/preferences';
-import { ExtensionTrustSettings } from '../extensions';
+import { ExtensionTrustSettings } from '../extensions/ExtensionTrustSettings';
 import { screenApi, messageOf } from '../extensions/api';
 import { useNotice } from '../extensions/use-notice';
 import { DEFAULT_READER, useReaderSettings } from '../reader/preferences';
@@ -68,6 +72,7 @@ export function SettingsScreen({
   const catalog = useCatalogPreferences();
   const library = useLibrarySnapshot();
   const [settings, setSettings] = useState<NihonServerSettingsFragment | null>(null),
+    [serverCategories, setServerCategories] = useState<LibraryCategory[]>([]),
     [error, setError] = useState<string | null>(null),
     [busy, setBusy] = useState(false),
     [readerOpen, setReaderOpen] = useState(false),
@@ -78,9 +83,12 @@ export function SettingsScreen({
   useEffect(() => {
     let active = true;
     void screenApi()
-      .then((api) => api.getSettings())
-      .then((next) => {
-        if (active) setSettings(next);
+      .then((api) => Promise.all([api.getSettings(), api.listCategories()]))
+      .then(([next, categories]) => {
+        if (active) {
+          setSettings(next);
+          setServerCategories(categories.nodes);
+        }
       })
       .catch((cause) => {
         if (active) setError(messageOf(cause));
@@ -184,7 +192,7 @@ export function SettingsScreen({
               }
             >
               <option value="">{t('Ask when adding')}</option>
-              {library?.categories
+              {(library?.categories ?? serverCategories)
                 .filter((category) => !category.isDefaultCategory)
                 .map((category) => (
                   <option key={category.id} value={category.id}>
@@ -414,6 +422,14 @@ export function SettingsScreen({
           />
           {t('Always reduce motion')}
         </label>
+        <label>
+          <input
+            type="checkbox"
+            checked={appearance.autoSimple}
+            onChange={(event) => appearance.setAutoSimple(event.target.checked)}
+          />
+          {t('Automatically enable Simple mode after sustained slow frames')}
+        </label>
         <p>
           {t(
             'System reduced-motion preferences remain respected. Wallpaper assignment and fit are available under Audio → Wallpaper and Sound Mapper.',
@@ -445,6 +461,7 @@ export function SettingsScreen({
           type="button"
           onClick={() => {
             appearance.setSimpleMode(false);
+            appearance.setAutoSimple(true);
             appearance.setScale(100);
             onThemeChange('starlight');
             experience.setWallpaper(DEFAULT_WALLPAPER);
@@ -548,8 +565,8 @@ export function SettingsScreen({
             onClick={() =>
               void run(async () => {
                 await window.nihon.app.clearCaches();
+                clearLibrarySnapshot();
                 localStorage.removeItem('nihon-activity-cache-v1');
-                window.dispatchEvent(new Event('nihon:clear-reader-cache'));
               }, 'Caches cleared')
             }
           >

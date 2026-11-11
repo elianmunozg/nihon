@@ -912,5 +912,16 @@
   "{{value1}} / {{value2}} / {{value3}}": "{{value1}} / {{value2}} / {{value3}}",
   "No installed extensions": "No hay extensiones instaladas",
   "No matching extensions": "No hay extensiones coincidentes",
-  "Size unavailable": "Tamaño no disponible"
+  "Size unavailable": "Tamaño no disponible",
+  "Application recovery": "Recuperación de la aplicación",
+  "Automatically enable Simple mode after sustained slow frames": "Activar el modo simple automáticamente si el rendimiento se mantiene bajo",
+  "Copy diagnostics": "Copiar diagnóstico",
+  "Diagnostics copied": "Diagnóstico copiado",
+  "Restart Nihon": "Reiniciar Nihon",
+  "Screen unavailable": "Pantalla no disponible",
+  "Simple mode was enabled after sustained slow frames. You can change it in Theme.": "Se ha activado el modo simple por un rendimiento bajo sostenido. Puedes cambiarlo en Tema.",
+  "Something went wrong": "Algo salió mal",
+  "Try again": "Intentar de nuevo",
+  "Undo automatic Simple mode": "Deshacer modo simple automático",
+  "Your local library remains on this device. Try opening the interface again, or copy diagnostics for troubleshooting.": "Tu biblioteca local permanece en este dispositivo. Abre de nuevo la interfaz o copia el diagnóstico para buscar una solución."
 }

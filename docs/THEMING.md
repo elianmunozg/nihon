@@ -1,5 +1,11 @@
 # Theming and menu navigation
 
+M8 adds the eleven-section Settings view, skippable onboarding and an original themed recovery screen. Keyboard shortcuts and standard gamepad buttons can be rebound in Settings → Controls; scoped conflicts are rejected and help prompts use the active bindings. English/Spanish presentation catalogs switch live, with English fallback. User metadata stays unchanged. See [SETTINGS.md](SETTINGS.md).
+
+Dialogs and toasts each serialize through a shared display queue and portal above the reader. A toast's lifetime starts when it becomes visible; dialogs retain closing-animation time before the next opens. Critical exit confirmation can preempt an ordinary modal. The recovery screen offers diagnostics, interface reload and app restart, and keeps keyboard/gamepad operation available.
+
+Settings → Theme combines system and forced reduced motion, scale 80–150%, palette accents and Simple mode. Two sustained slow-frame windows can automatically enable Simple mode with a dismiss/undo notice; users can disable this behavior. The original canvas background, controller poller and performance sampler stop requesting frames while hidden/unfocused. [PERF.md](PERF.md) records measurements and their limits.
+
 M7's activity screens reuse Panel, TabBar, CurvedGauge, Dialog, Toast and the shared keyboard/gamepad controller. Date headers, chapter rows and queues use windowed lists; covers are lazy-loaded through the private cover cache. The Updates command can display a persisted unseen-chapter count. Activity help follows the focused control and last input device, while reduced motion and Simple mode retain the same theme behavior. Downloads and History open the existing reader portal with focus restored on return.
 
 M6's reader uses an original full-window portal with the same navy/cyan/gold surfaces and shared Dialog/Panel/CurvedGauge. Its chrome occupies reserved rows outside page content. The underlying app becomes inert and hidden from accessibility while reading. Reader actions are offered to the same focus controller before its default menu navigation; dialogs retain priority and controller/native-control behavior. No second gamepad loop is introduced. Simple mode/reduced motion remove chrome fades, and page changes have no positional animation.
@@ -32,6 +38,7 @@ Application panels remain translucent so a private pack wallpaper or the default
 | `Dialog`        | Unfolding modal with scoped focus, back handling, and focus restoration                           |
 | `Toast`         | Accessible status feedback with optional dismissal                                                |
 | `LoadingScreen` | Original loading ornament, progress animation, and rotating tips                                  |
+| `ScreenState`   | Original themed loading, empty or error state with optional retry action                          |
 
 The existing icon, status-pill, and linear-gauge exports remain available. Reading examples in the component gallery are explicitly labeled demonstration values; they are not user library records.
 

@@ -15,6 +15,8 @@ export default [
       '**/coverage/**',
       'test-results/**',
       'playwright-report/**',
+      '.codex/**',
+      'graphify-out/**',
     ],
   },
   js.configs.recommended,

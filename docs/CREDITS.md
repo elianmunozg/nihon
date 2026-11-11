@@ -1,5 +1,7 @@
 # Credits and asset provenance
 
+M8 About reads a generated inventory of the 27 resolved production dependency packages and their packaged notices. `node scripts/licenses.mjs` regenerates `apps/desktop/src/main/notices/`; normal builds copy it into the main-process output. This includes i18next/react-i18next and the fflate diagnostic-ZIP implementation. The inventory also links the separate pinned Suwayomi/JRE notices below. Development tools, personal packs and user-installed extensions are outside this application-dependency inventory; M9 still owns distribution review.
+
 ## Original application assets
 
 | Asset                                                               | Provenance                                    | Distribution                                |

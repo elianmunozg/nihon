@@ -507,6 +507,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   const keyboard = useEffectEvent((event: Event) => {
     if (!(event instanceof CustomEvent)) return;
     const key = event.detail as KeyboardEvent;
+    if (key.target instanceof Element && key.target.closest('[data-toast]')) return;
     if (
       key.target instanceof HTMLInputElement ||
       key.target instanceof HTMLSelectElement ||
@@ -556,6 +557,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   const controller = useEffectEvent((event: Event) => {
     if (!(event instanceof CustomEvent)) return;
     const action = String(event.detail);
+    if (document.activeElement?.closest('[data-toast]')) return;
     if (action === 'back') return;
     if (
       barVisible &&

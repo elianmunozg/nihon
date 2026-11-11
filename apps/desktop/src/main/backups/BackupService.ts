@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { lstat, mkdir, open, readFile, readdir, unlink, writeFile } from 'node:fs/promises';
-import { basename, join } from 'node:path';
+import { lstat, mkdir, open, readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
+import { basename, dirname, join, resolve } from 'node:path';
 import { BackupApi } from '@nihon/api-client';
 import type { BackupTask, ValidatedBackup } from '../../shared/backups';
 import { backupFlags, parseBackupOptions } from '../../shared/backups';
@@ -12,7 +12,16 @@ interface NativeFiles {
 }
 export class BackupService {
   private task: BackupTask = { state: 'idle', message: '' };
-  private selected: { value: ValidatedBackup; bytes: Buffer; expires: number } | null = null;
+  private selected: {
+    value: ValidatedBackup;
+    bytes: Buffer;
+    expires: number;
+    originalPath: string;
+  } | null = null;
+  private selectionTimer: ReturnType<typeof setTimeout> | undefined;
+  private selecting = false;
+  private ioDone: Promise<void> | null = null;
+  private finishIO: (() => void) | null = null;
   private pending: Promise<void> | null = null;
   private abort: AbortController | null = null;
   constructor(
@@ -30,8 +39,28 @@ export class BackupService {
     return new BackupApi(endpoint, this.request);
   }
   private available() {
-    if (this.pending || ['creating', 'validating', 'safety', 'restoring'].includes(this.task.state))
+    if (
+      this.pending ||
+      this.selecting ||
+      this.ioDone ||
+      ['creating', 'validating', 'safety', 'restoring'].includes(this.task.state)
+    )
       throw new Error('Another backup task is running.');
+  }
+  private clearSelection() {
+    clearTimeout(this.selectionTimer);
+    this.selectionTimer = undefined;
+    this.selected = null;
+  }
+  private beginIO() {
+    this.ioDone = new Promise<void>((done) => {
+      this.finishIO = done;
+    });
+  }
+  private endIO() {
+    this.finishIO?.();
+    this.finishIO = null;
+    this.ioDone = null;
   }
   private fail(cause: unknown) {
     this.task = {
@@ -43,8 +72,15 @@ export class BackupService {
   async export(input: unknown): Promise<{ filename: string } | null> {
     this.available();
     const options = parseBackupOptions(input);
-    const target = await this.files.chooseExport();
+    this.selecting = true;
+    let target: string | null;
+    try {
+      target = await this.files.chooseExport();
+    } finally {
+      this.selecting = false;
+    }
     if (!target) return null;
+    this.beginIO();
     this.task = { state: 'creating', message: 'Creating backup…' };
     this.abort = new AbortController();
     try {
@@ -57,15 +93,19 @@ export class BackupService {
       });
       if (info && (!info.isFile() || info.isSymbolicLink() || info.nlink !== 1))
         throw new Error('The backup destination must be a regular unlinked file.');
-      const handle = await open(target, info ? 'r+' : 'wx', 0o600);
+      const temporary = join(dirname(target), `.nihon-export-${randomUUID()}.tmp`);
       try {
-        const actual = await handle.stat();
-        if (!actual.isFile() || actual.nlink !== 1) throw new Error('Unsafe backup destination.');
-        await handle.truncate(0);
-        await handle.writeFile(bytes);
-        await handle.sync();
+        const handle = await open(temporary, 'wx', 0o600);
+        try {
+          await handle.writeFile(bytes);
+          await handle.sync();
+        } finally {
+          await handle.close();
+        }
+        this.abort.signal.throwIfAborted();
+        await rename(temporary, target);
       } finally {
-        await handle.close();
+        await unlink(temporary).catch(() => {});
       }
       this.task = { state: 'success', message: 'Backup saved.' };
       return { filename: basename(target) };
@@ -74,15 +114,23 @@ export class BackupService {
       throw cause;
     } finally {
       this.abort = null;
+      this.endIO();
     }
   }
   async pickAndValidate(): Promise<ValidatedBackup | null> {
     this.available();
-    const path = await this.files.chooseImport();
+    this.selecting = true;
+    let path: string | null;
+    try {
+      path = await this.files.chooseImport();
+    } finally {
+      this.selecting = false;
+    }
     if (!path) return null;
+    this.beginIO();
     this.task = { state: 'validating', message: 'Validating backup…' };
     this.abort = new AbortController();
-    this.selected = null;
+    this.clearSelection();
     try {
       if (!/\.(tachibk|proto\.gz)$/i.test(path))
         throw new Error('Choose a .tachibk or .proto.gz backup.');
@@ -100,7 +148,14 @@ export class BackupService {
         summary,
         validation,
       };
-      this.selected = { value, bytes, expires: Date.now() + 15 * 60_000 };
+      this.selected = {
+        value,
+        bytes,
+        expires: Date.now() + 15 * 60_000,
+        originalPath: resolve(path),
+      };
+      this.selectionTimer = setTimeout(() => this.clearSelection(), 15 * 60_000);
+      this.selectionTimer.unref();
       this.task = { state: 'idle', message: 'Backup validated. Review it before restoring.' };
       return value;
     } catch (cause) {
@@ -108,6 +163,7 @@ export class BackupService {
       throw cause;
     } finally {
       this.abort = null;
+      this.endIO();
     }
   }
   cancel(): void {
@@ -116,7 +172,7 @@ export class BackupService {
         'Suwayomi cannot cancel a restore once it starts. Keep the app open until it finishes.',
       );
     this.abort?.abort();
-    this.selected = null;
+    this.clearSelection();
     if (!this.abort) this.task = { state: 'idle', message: 'Backup selection cancelled.' };
   }
   restore(token: unknown, input: unknown): BackupTask {
@@ -130,7 +186,7 @@ export class BackupService {
     )
       throw new Error('Select and validate the backup again.');
     const selected = this.selected;
-    this.selected = null;
+    this.clearSelection();
     this.task = { state: 'safety', message: 'Saving a safety backup before restoring…' };
     this.pending = this.performRestore(selected, options)
       .catch((cause) => this.fail(cause))
@@ -202,10 +258,14 @@ export class BackupService {
     for (const file of retained.slice(5)) {
       const path = join(root, file),
         info = await lstat(path);
+      const key = (path: string) =>
+        process.platform === 'win32' ? resolve(path).toLowerCase() : resolve(path);
+      if (key(path) === key(selected.originalPath)) continue;
       if (info.isFile() && !info.isSymbolicLink() && info.nlink === 1) await unlink(path);
     }
   }
   async flush(): Promise<void> {
+    await this.ioDone;
     await this.pending;
   }
 }

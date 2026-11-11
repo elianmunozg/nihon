@@ -69,6 +69,7 @@ const preferences = new AppSettingsStore(app.getPath('userData'));
 let restarting: Promise<void> | null = null;
 let closeRequested = false;
 let closeConfirmed = false;
+const rendererErrors: string[] = [];
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
 const readingProgress = new ProgressQueue(async (value) => {
@@ -160,6 +161,7 @@ function diagnostics(): string {
       service: manager?.getStatus(),
       backup: backups?.getStatus(),
       logs: manager?.getLogs(),
+      rendererErrors,
     },
     (_key, value: unknown) =>
       typeof value === 'string' ? redactDiagnostics(value, app.getPath('userData')) : value,
@@ -181,6 +183,13 @@ function trustedWindow(event: IpcMainInvokeEvent, rendererUrl: string): BrowserW
 }
 
 function installBridge(rendererUrl: string): void {
+  ipcMain.handle(IPC_CHANNELS.appReportError, (event, value: unknown) => {
+    trustedWindow(event, rendererUrl);
+    if (typeof value !== 'string' || value.length > 8192)
+      throw new Error('Invalid diagnostic message.');
+    rendererErrors.push(redactDiagnostics(value, app.getPath('userData')));
+    if (rendererErrors.length > 20) rendererErrors.shift();
+  });
   ipcMain.handle(IPC_CHANNELS.appSettings, (event) => {
     trustedWindow(event, rendererUrl);
     return preferences.get();

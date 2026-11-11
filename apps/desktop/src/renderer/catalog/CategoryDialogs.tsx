@@ -31,7 +31,12 @@ export function CategoryPicker({
     void catalogApi()
       .then((api) => api.base.listCategories(controller.signal))
       .then((value) => {
-        if (!controller.signal.aborted) setCategories(value.nodes);
+        if (!controller.signal.aborted) {
+          setCategories(value.nodes);
+          setChecked((current) =>
+            current.filter((id) => value.nodes.some((category) => category.id === id)),
+          );
+        }
       })
       .catch((cause) => {
         if (!controller.signal.aborted) {
@@ -65,7 +70,7 @@ export function CategoryPicker({
     setBusy(true);
     setError(null);
     try {
-      await onSave(checked);
+      await onSave(checked.filter((id) => categories.some((category) => category.id === id)));
       onClose();
     } catch (cause) {
       setError(mangaError(cause));

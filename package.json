@@ -21,6 +21,7 @@
     "codegen": "node scripts/codegen.mjs",
     "pack:import": "node scripts/pack-import.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "perf": "node scripts/perf.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier . --write",

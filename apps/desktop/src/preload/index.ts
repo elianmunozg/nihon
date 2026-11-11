@@ -29,6 +29,7 @@ const bridge: NihonBridge = {
     clearCaches: () => ipcRenderer.invoke(IPC_CHANNELS.appClearCaches),
     exportDiagnostics: () => ipcRenderer.invoke(IPC_CHANNELS.appExportDiagnostics),
     copyDiagnostics: () => ipcRenderer.invoke(IPC_CHANNELS.appCopyDiagnostics),
+    reportError: (message) => ipcRenderer.invoke(IPC_CHANNELS.appReportError, message),
     getLicenses: () => ipcRenderer.invoke(IPC_CHANNELS.appLicenses),
     openDocs: () => ipcRenderer.invoke(IPC_CHANNELS.appDocs),
     restart: () => ipcRenderer.invoke(IPC_CHANNELS.appRestart),

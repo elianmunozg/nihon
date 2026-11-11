@@ -1,12 +1,16 @@
 # Milestone status
 
-## M8 settings checkpoint
+## M8 implementation and verification
 
-Complete Settings sections, scoped controls, English/Spanish catalogs, onboarding, native data/port/cache/diagnostic actions, generated license notices and window preferences are implemented. The new Electron flow verifies setup, conflict detection, keyboard/gamepad mapping persistence, global reader settings, live language switching, restart into History, theme persistence, F11, rerunnable setup and cancellable exit confirmation. Performance measurement and final polish are still in progress; M9 remains unstarted.
+M8 implements reviewed backup/restore, eleven Settings sections, scoped controls, English/Spanish catalogs, skippable/rerunnable onboarding, native data/port/cache/diagnostic actions, generated dependency notices, remembered window behavior, themed recovery, serialized dialogs/toasts and optional automatic Simple mode. Screens and the Spanish catalog load on demand; background frame loops pause while hidden/unfocused. See BACKUPS.md, SETTINGS.md and PERF.md.
 
-## M8 backup checkpoint
+- `npm run check` passed formatting, lint, strict typechecking, **196 unit tests** and **13 Electron E2E tests**. The new flows cover native export, missing-source validation, confirmation/safety restore, scoped shortcut conflicts, mapping and global reader defaults, live language switching, restart persistence, F11, rerunnable setup, cancellable exit, fresh Settings startup and error recovery/diagnostics.
+- `npm run test:integration` passed all **3 real-server tests**: provision/cache/restart, forced guardian cleanup and isolated backup round trip. Generated nonempty metadata verified library/category/progress after restart. The supplied 300-byte empty bootstrap backup also restored without changing its SHA-256; no populated personal backup was available.
+- `npm run codegen` passed again against the pinned live server; the existing schema snapshot remained unchanged.
+- Backup confirmation, recovery, translated Settings and 150% minimum-window layout were visually reviewed. Gamepad tests use simulation; physical-controller and non-Windows checks remain outstanding.
+- Both the separate 10-minute exploratory run and final uninterrupted 30-minute screen cycle recorded zero unhandled page errors and zero console errors. At 30 minutes 9.7 seconds, renderer heap was **10.52 MiB** and Electron working sets summed to **664.54 MiB**. The 20 reader reopen cycles retained **0.21 MiB** of additional JS heap. Cold/warm menus took **9.322 / 8.100 seconds**; the long strip measured **144.15 FPS** at a 7 ms p95 frame interval. All four owned cold/warm Java/guardian PIDs exited. PERF.md records before/after values, the supplemental backend sample and measurement limits.
 
-Backup/restore adds generated live-verified operations, native dialogs, bounded summaries, missing-source/tracker warnings, confirmation, safety exports, progress polling and automatic-backup options. An isolated real-server round trip verified category, library and progress after restart, plus the supplied empty bootstrap backup without changing its hash. Settings/onboarding and measured polish remain in progress. M9 has not started.
+The pinned server has no active restore cancellation or per-title restored/skipped/failed totals; the interface explains these limits. Automatic backups run through its native scheduler while the app/service runs. Network-type/charging restrictions are unavailable. Diagnostics, original personal backups and media remain private runtime material. M9 has not started.
 
 The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.md). This file tracks delivery scope; it does not turn planned capabilities into implemented features.
 
@@ -20,7 +24,7 @@ The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.m
 | M5        | Source browsing, manga detail, library and categories                          | Complete; verified on Windows 2026-11-10 |
 | M6        | Reader modes, pages, preload, progress sync and controls                       | Complete; verified on Windows 2026-11-10 |
 | M7        | Updates, history, downloads and offline reading                                | Complete; verified on Windows 2026-11-10 |
-| M8        | Backup/restore, settings, polish, performance and Simple mode                  | Not started                              |
+| M8        | Backup/restore, settings, polish, performance and Simple mode                  | Complete; verified on Windows 2026-11-11 |
 | M9        | Installer/portable packaging, E2E acceptance flows and final docs              | Not started                              |
 
 ## M0 boundaries

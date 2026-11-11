@@ -34,7 +34,7 @@ export async function saveAppSettings(patch: AppSettingsPatch): Promise<void> {
     const value = await window.nihon.app.setSettings(patch);
     if (revision === saveRevision) {
       await setLanguage(value.language);
-      useAppSettings.setState({ value, error: null });
+      if (revision === saveRevision) useAppSettings.setState({ value, error: null });
     }
   } catch (error) {
     if (revision === saveRevision) {
