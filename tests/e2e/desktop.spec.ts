@@ -163,7 +163,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
       page.getByRole('navigation', { name: 'Main menu' }).getByRole('button'),
     ).toHaveCount(7);
     const info = await page.evaluate(() => window.nihon.app.getInfo());
-    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M8' });
+    expect(info).toMatchObject({ name: 'Nihon', version: '1.0.0', milestone: 'M9' });
     expect(info.platform).toBe(process.platform);
 
     const rendererGlobals = await page.evaluate(() => ({
@@ -233,7 +233,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
       .getByRole('tablist', { name: 'Settings sections' })
       .getByRole('tab', { name: 'About', exact: true })
       .click();
-    await expect(page.getByText('v0.1.0-dev.0', { exact: true })).toBeVisible();
+    await expect(page.getByText('v1.0.0', { exact: true })).toBeVisible();
 
     // A renderer cannot open an external browser window through Electron.
     await page.evaluate(() => {

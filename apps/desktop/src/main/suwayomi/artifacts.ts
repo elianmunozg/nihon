@@ -15,7 +15,13 @@ import {
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { extract as extractZip } from '@electron-internal/extract-zip';
 import { x as extractTar } from 'tar';
-import { getAssetUrl, getSuwayomiAsset, SUWAYOMI_JAR_SHA256, SUWAYOMI_VERSION } from './config';
+import {
+  getAssetUrl,
+  getSuwayomiAsset,
+  SUWAYOMI_JAR_SHA256,
+  SUWAYOMI_BUNDLED_JAR_SHA256,
+  SUWAYOMI_VERSION,
+} from './config';
 import type { SuwayomiAsset } from './config';
 import type { Distribution, ProvisionContext } from './types';
 
@@ -92,7 +98,11 @@ async function validateDistribution(
 ): Promise<Distribution | null> {
   const found = await findDistribution(directory, context.platform);
   if (!found) return null;
-  if ((await sha256File(found.jarPath)) !== SUWAYOMI_JAR_SHA256) {
+  const jarHash = await sha256File(found.jarPath);
+  if (
+    jarHash !== SUWAYOMI_JAR_SHA256 &&
+    (requireManifest || jarHash !== SUWAYOMI_BUNDLED_JAR_SHA256)
+  ) {
     context.onLine(
       `Ignoring damaged Suwayomi JAR at ${directory}; it will be restored from the verified archive.`,
     );

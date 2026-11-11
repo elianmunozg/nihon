@@ -26,5 +26,5 @@
       "@nihon/audio": ["./packages/audio/src/index.ts"]
     }
   },
-  "include": ["apps", "packages", "tests", "*.config.ts"]
+  "include": ["apps", "packages", "tests", "scripts/**/*.ts", "*.config.ts"]
 }

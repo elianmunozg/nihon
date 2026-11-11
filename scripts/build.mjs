@@ -1,4 +1,4 @@
-import { build as buildElectron } from 'esbuild';
+﻿import { build as buildElectron } from 'esbuild';
 import { build as buildRenderer } from 'vite';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -23,7 +23,7 @@ export async function buildDesktop() {
     format: 'cjs',
     target: 'node22',
     external: ['electron', '@electron-internal/extract-zip'],
-    sourcemap: true,
+    sourcemap: process.env.NIHON_PRODUCTION_RELEASE !== '1',
     logLevel: 'info',
   });
   const bootstrapRoot = resolve(root, 'apps/desktop/src/main/suwayomi/bootstrap');

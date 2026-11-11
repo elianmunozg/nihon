@@ -17,6 +17,8 @@ export default [
       'playwright-report/**',
       '.codex/**',
       'graphify-out/**',
+      '.vitest/**',
+      'work/**',
     ],
   },
   js.configs.recommended,
@@ -41,4 +43,8 @@ export default [
     },
   },
   prettier,
+  {
+    files: ['electron-builder.config.cjs', 'scripts/generate-icons.cjs'],
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 ];

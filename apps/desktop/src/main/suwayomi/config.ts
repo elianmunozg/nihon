@@ -2,6 +2,9 @@
 export const SUWAYOMI_VERSION = 'v2.4.2366';
 export const SUWAYOMI_JAR_SHA256 =
   'af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd';
+// Bundled releases omit only res/raw/fallbackring.ogg; all other compressed entries are preserved.
+export const SUWAYOMI_BUNDLED_JAR_SHA256 =
+  '1523d5daf440dc5941cb9587b9ada070689fd63db81f55c41a96df71c3baecac';
 
 export interface SuwayomiAsset {
   name: string;

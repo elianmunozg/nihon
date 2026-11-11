@@ -27,6 +27,7 @@ import { DownloadStorage } from './downloads/DownloadStorage';
 import { ProgressQueue } from '../shared/reader-progress';
 import { BackupService } from './backups/BackupService';
 import { AppSettingsStore } from './settings/AppSettingsStore';
+import { guardianLocation, packagedTestProfile, removeOwnProfile } from './release-paths';
 import {
   atomicSettingsFile,
   copyDataToEmptyDirectory,
@@ -52,13 +53,34 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 app.setName('Nihon');
+app.setAppUserModelId('app.nihon.desktop');
+const packagedProfile = app.isPackaged ? packagedTestProfile(process.argv, process.env) : undefined;
+const removingProfile =
+  app.isPackaged &&
+  process.argv.includes('--nihon-remove-user-data') &&
+  process.argv.includes('--nihon-confirm-remove-user-data');
+if (
+  removingProfile &&
+  !packagedProfile &&
+  (process.env.NIHON_PACKAGED_TEST ||
+    process.env.NIHON_USER_DATA_DIR ||
+    process.argv.includes('--nihon-packaged-test'))
+) {
+  console.error('Refusing data removal with an incomplete packaged-test context.');
+  app.exit(1);
+}
+if (packagedProfile) {
+  if (process.env.APPDATA) app.setPath('appData', resolve(process.env.APPDATA));
+  app.setPath('userData', packagedProfile);
+}
 
 // Test launches use an isolated profile; the normal desktop profile is never touched.
 if (!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_USER_DATA_DIR) {
   app.setPath('userData', resolve(process.env.NIHON_USER_DATA_DIR));
 }
 
-const hasLock = process.env.NIHON_E2E === '1' || app.requestSingleInstanceLock();
+const hasLock =
+  (!app.isPackaged && process.env.NIHON_E2E === '1') || app.requestSingleInstanceLock();
 let mainWindow: BrowserWindow | null = null;
 let manager: SuwayomiManager | null = null;
 let packs: PackService | null = null;
@@ -127,7 +149,7 @@ function createManager(): SuwayomiManager {
       !app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_RESOURCES_DIR
         ? resolve(process.env.NIHON_TEST_RESOURCES_DIR)
         : process.resourcesPath,
-    guardianPath: resolve(__dirname, 'guardian.cjs'),
+    guardianPath: guardianLocation(app.isPackaged, process.resourcesPath, __dirname),
     ...(!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_ARCHIVE
       ? { archivePath: resolve(process.env.NIHON_TEST_ARCHIVE) }
       : {}),
@@ -234,7 +256,9 @@ function installBridge(rendererUrl: string): void {
   });
   ipcMain.handle(IPC_CHANNELS.appDocs, async (event) => {
     trustedWindow(event, rendererUrl);
-    const error = await shell.openPath(resolve(app.getAppPath(), 'docs'));
+    const error = await shell.openPath(
+      app.isPackaged ? join(process.resourcesPath, 'docs') : resolve(app.getAppPath(), 'docs'),
+    );
     if (error) throw new Error(error);
   });
   ipcMain.handle(IPC_CHANNELS.appRestart, (event) => {
@@ -328,7 +352,7 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M8',
+      milestone: 'M9',
     };
   });
   ipcMain.handle(IPC_CHANNELS.repositoryInspect, (event, url: unknown) => {
@@ -432,6 +456,9 @@ async function createMainWindow(): Promise<void> {
       );
   const window = new BrowserWindow({
     title: 'Nihon',
+    icon: app.isPackaged
+      ? join(process.resourcesPath, 'app-icon.png')
+      : resolve(app.getAppPath(), 'build/icon.png'),
     width: saved.width,
     height: saved.height,
     ...(visible ? { x: saved.x!, y: saved.y! } : {}),
@@ -496,7 +523,8 @@ async function createMainWindow(): Promise<void> {
 }
 
 if (!hasLock) {
-  app.quit();
+  if (removingProfile) app.exit(1);
+  else app.quit();
 } else {
   app.on('second-instance', () => {
     if (mainWindow?.isMinimized()) mainWindow.restore();
@@ -505,6 +533,16 @@ if (!hasLock) {
   app
     .whenReady()
     .then(async () => {
+      if (removingProfile) {
+        try {
+          await removeOwnProfile(app.getPath('userData'), app.getPath('appData'), packagedProfile);
+          app.exit(0);
+        } catch (error) {
+          console.error('User data was retained:', error);
+          app.exit(1);
+        }
+        return;
+      }
       nativeTheme.themeSource = 'dark';
       Menu.setApplicationMenu(null);
       try {

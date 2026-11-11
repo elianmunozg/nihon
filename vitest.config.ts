@@ -13,7 +13,11 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['apps/**/*.test.{ts,tsx}', 'packages/**/*.test.{ts,tsx}'],
+    include: [
+      'apps/**/*.test.{ts,tsx}',
+      'packages/**/*.test.{ts,tsx}',
+      'tests/packaging/**/*.test.ts',
+    ],
     clearMocks: true,
     restoreMocks: true,
   },
