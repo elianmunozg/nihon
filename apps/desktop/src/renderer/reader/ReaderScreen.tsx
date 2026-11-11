@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import {
   useCallback,
   useEffect,
@@ -12,7 +13,14 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { chapterOrder, mangaError, ReaderApi } from '@nihon/api-client';
 import type { ReaderContext } from '@nihon/api-client';
-import { CurvedGauge, Dialog, Panel, useFocusNavigation } from '@nihon/ui';
+import {
+  controlPrompt,
+  useControls,
+  CurvedGauge,
+  Dialog,
+  Panel,
+  useFocusNavigation,
+} from '@nihon/ui';
 import { screenApi } from '../extensions/api';
 import { useAudioExperience } from '../audio/experience-context';
 import { reloadLibrary } from '../catalog/library-store';
@@ -36,6 +44,7 @@ import styles from './reader.module.css';
 const pageKey = (chapter: number, index: number) => `${chapter}:${index}`;
 type Pages = Awaited<ReturnType<ReaderApi['pages']>>;
 export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClose(): void }) {
+  useMessages();
   const [activeChapter, setActiveChapter] = useState(chapterId);
   const [book, setBook] = useState<ReaderContext | null>(null);
   const [pages, setPages] = useState<string[]>([]);
@@ -100,6 +109,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   const { play, setScreen, screen } = useAudioExperience();
   const previousMusic = useRef(screen);
   const { registerBackHandler, device } = useFocusNavigation();
+  const controls = useControls();
   const store = useReaderSettings();
   const mangaId = book?.mangaId ?? 0;
   const prefs = store.manga[mangaId] ?? store.global;
@@ -678,18 +688,23 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
         className={styles.placeholder}
         style={size}
         role="status"
-        aria-label={`Page ${index + 1} ${message ? 'failed' : 'loading'}`}
+        aria-label={t('Page {{value1}} {{value2}}', {
+          value1: index + 1,
+          value2: message ? 'failed' : 'loading',
+        })}
       >
-        <span>Page {index + 1}</span>
+        <span>
+          {t('Page')} {index + 1}
+        </span>
         {message ? (
           <>
             <p>{message}</p>
             <button type="button" onClick={() => scheduler?.retry(pageKey(activeChapter, index))}>
-              Retry page {index + 1}
+              {t('Retry page')} {index + 1}
             </button>
           </>
         ) : (
-          <span>Loading page…</span>
+          <span>{t('Loading page…')}</span>
         )}
       </div>
     );
@@ -716,16 +731,16 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
         </div>
         <div className={styles.actions}>
           <button type="button" onClick={() => setChaptersOpen(true)}>
-            Chapters
+            {t('Chapters')}
           </button>
           <button type="button" onClick={() => setPreferencesOpen(true)}>
-            Reader preferences
+            {t('Reader preferences')}
           </button>
           <button type="button" onClick={() => void toggleFullscreen()}>
-            {fullscreen ? 'Leave fullscreen' : 'Fullscreen'}
+            {fullscreen ? t('Leave fullscreen') : t('Fullscreen')}
           </button>
           <button type="button" disabled={closing} onClick={() => void exit()}>
-            Back to manga
+            {t('Back to manga')}
           </button>
         </div>
       </header>
@@ -733,7 +748,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
         ref={pane}
         tabIndex={0}
         role="region"
-        aria-label="Reading pages"
+        aria-label={t('Reading pages')}
         className={styles.viewport}
         onScroll={(event) => {
           const node = event.currentTarget;
@@ -774,11 +789,11 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       >
         {loading ? (
           <p className={styles.loading} role="status">
-            Opening chapter…
+            {t('Opening chapter…')}
           </p>
         ) : error ? (
           <div className={styles.loading}>
-            <h2>Chapter unavailable</h2>
+            <h2>{t('Chapter unavailable')}</h2>
             <p role="alert">{error}</p>
             <button
               type="button"
@@ -787,12 +802,12 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
                 setRetry((value) => value + 1);
               }}
             >
-              Retry chapter
+              {t('Retry chapter')}
             </button>
           </div>
         ) : !pages.length ? (
           <div className={styles.loading}>
-            <h2>No pages in this chapter</h2>
+            <h2>{t('No pages in this chapter')}</h2>
             <button
               type="button"
               onClick={() => {
@@ -800,7 +815,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
                 setRetry((value) => value + 1);
               }}
             >
-              Retry chapter
+              {t('Retry chapter')}
             </button>
           </div>
         ) : prefs.style === 'strip' ? (
@@ -837,9 +852,9 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
         )}
       </div>
       {transition ? (
-        <div className={styles.transition} role="region" aria-label="Chapter transition">
+        <div className={styles.transition} role="region" aria-label={t('Chapter transition')}>
           <Panel>
-            <h2>{transition === 'end' ? 'Chapter complete' : 'Start of chapter'}</h2>
+            <h2>{transition === 'end' ? t('Chapter complete') : t('Start of chapter')}</h2>
             <p>
               {transition === 'end'
                 ? (next?.name ?? 'You reached the final chapter.')
@@ -851,7 +866,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
                 disabled={transition === 'end' ? !next : !previous}
                 onClick={() => chapterStep(transition === 'end' ? 1 : -1)}
               >
-                {transition === 'end' ? 'Next chapter' : 'Previous chapter'}
+                {transition === 'end' ? t('Next chapter') : t('Previous chapter')}
               </button>
               <button
                 type="button"
@@ -860,17 +875,17 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
                   focusPage();
                 }}
               >
-                Keep reading
+                {t('Keep reading')}
               </button>
               <button type="button" onClick={() => void exit()}>
-                Back to manga
+                {t('Back to manga')}
               </button>
             </div>
             {prefs.autoAdvance && (transition === 'end' ? next : previous) ? (
               <p>
-                Advancing in 2.5 seconds…{' '}
+                {t('Advancing in 2.5 seconds…')}{' '}
                 <button type="button" onClick={() => store.update(mangaId, { autoAdvance: false })}>
-                  Cancel auto-advance
+                  {t('Cancel auto-advance')}
                 </button>
               </p>
             ) : null}
@@ -884,10 +899,10 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       >
         <div className={styles.sliderRow}>
           <button type="button" onClick={() => turn(-1)} disabled={!pages.length}>
-            Previous page
+            {t('Previous page')}
           </button>
           <input
-            aria-label="Reader page"
+            aria-label={t('Reader page')}
             type="range"
             min={1}
             max={Math.max(1, pages.length)}
@@ -895,29 +910,31 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
             onChange={(event) => jump(Number(event.target.value) - 1)}
           />
           <output data-testid="reader-page">
-            {pages.length ? `${page + 1} / ${pages.length}` : '0 / 0'}
+            {pages.length
+              ? t('{{value1}} / {{value2}}', { value1: page + 1, value2: pages.length })
+              : '0 / 0'}
           </output>
           <button type="button" onClick={() => turn(1)} disabled={!pages.length}>
-            Next page
+            {t('Next page')}
           </button>
           <div className={styles.gauge}>
             <CurvedGauge
-              label="Chapter progress"
+              label={t('Chapter progress')}
               value={pages.length ? ((page + 1) / pages.length) * 100 : 0}
             />
           </div>
         </div>
         <div className={styles.actions}>
           <button type="button" onClick={() => changeZoom(zoom - 0.25)}>
-            Zoom out
+            {t('Zoom out')}
           </button>
           <span>{Math.round(zoom * 100)}%</span>
           <button type="button" onClick={() => changeZoom(zoom + 0.25)}>
-            Zoom in
+            {t('Zoom in')}
           </button>
           {prefs.style === 'strip' ? (
             <button type="button" onClick={() => jump(0)}>
-              Back to top
+              {t('Back to top')}
             </button>
           ) : null}
           <span className={`${styles.status} ${saveError ? styles.error : ''}`} role="status">
@@ -925,7 +942,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
           </span>
           {saveError ? (
             <button type="button" onClick={() => save(page, complete.current.has(activeChapter))}>
-              Retry progress
+              {t('Retry progress')}
             </button>
           ) : null}
           {upscaleNotice ? (
@@ -940,29 +957,70 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
                   setUpscaleVersion((value) => value + 1);
                 }}
               >
-                Retry upscaling
+                {t('Retry upscaling')}
               </button>
             </>
           ) : null}
         </div>
         <div className={styles.help}>
           <span>
-            <kbd>{device === 'gamepad' ? 'D-pad / stick' : '← → / Space'}</kbd> Page / scroll
+            <kbd>
+              {device === 'gamepad'
+                ? t('D-pad / stick')
+                : t('{{value1}} / {{value2}} / {{value3}}', {
+                    value1: controlPrompt('readerLeft', false, controls),
+                    value2: controlPrompt('readerRight', false, controls),
+                    value3: controls.keyboard.readerAdvance,
+                  })}
+            </kbd>{' '}
+            {t('Page / scroll')}
           </span>
           <span>
-            <kbd>{device === 'gamepad' ? 'A' : 'PgUp / PgDn'}</kbd> Turn page
+            <kbd>
+              {device === 'gamepad'
+                ? controlPrompt('confirm', true, controls)
+                : t('{{value1}} / {{value2}}', {
+                    value1: controls.keyboard.readerPreviousPage,
+                    value2: controls.keyboard.readerNextPage,
+                  })}
+            </kbd>{' '}
+            {t('Turn page')}
           </span>
           <span>
-            <kbd>{device === 'gamepad' ? 'B' : 'Esc'}</kbd> Back / close
+            <kbd>{controlPrompt('back', device === 'gamepad', controls)}</kbd> {t('Back / close')}
           </span>
           <span>
-            <kbd>{device === 'gamepad' ? 'LB / RB' : '[ ]'}</kbd> Chapters
+            <kbd>
+              {device === 'gamepad'
+                ? t('{{value1}} / {{value2}}', {
+                    value1: controlPrompt('previousTab', true, controls),
+                    value2: controlPrompt('nextTab', true, controls),
+                  })
+                : t('{{value1}} / {{value2}}', {
+                    value1: controls.keyboard.readerPreviousChapter,
+                    value2: controls.keyboard.readerNextChapter,
+                  })}
+            </kbd>{' '}
+            {t('Chapters')}
           </span>
           <span>
-            <kbd>{device === 'gamepad' ? 'LT / RT' : '+ −'}</kbd> Zoom
+            <kbd>
+              {device === 'gamepad'
+                ? t('{{value1}} / {{value2}}', {
+                    value1: controlPrompt('zoomOut', true, controls),
+                    value2: controlPrompt('zoomIn', true, controls),
+                  })
+                : t('{{value1}} / {{value2}}', {
+                    value1: controls.keyboard.readerZoomIn,
+                    value2: controls.keyboard.readerZoomOut,
+                  })}
+            </kbd>{' '}
+            {t('Zoom')}
           </span>
           <span>
-            <kbd>M</kbd> Menu · <kbd>F</kbd> Fullscreen · <kbd>G</kbd> Gap
+            <kbd>{controls.keyboard.readerMenu}</kbd> {t('Menu ·')}{' '}
+            <kbd>{controls.keyboard.readerFullscreen}</kbd> {t('Fullscreen ·')}{' '}
+            <kbd>{controls.keyboard.readerGap}</kbd> {t('Gap')}
           </span>
         </div>
       </footer>
@@ -979,7 +1037,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       ) : null}
       <Dialog
         open={chaptersOpen}
-        title="Reader chapters"
+        title={t('Reader chapters')}
         onClose={() => {
           setChaptersOpen(false);
           focusPage();
@@ -987,7 +1045,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       >
         <input
           className={styles.chapterSearch}
-          aria-label="Find reader chapter"
+          aria-label={t('Find reader chapter')}
           value={chapterSearch}
           onChange={(event) => setChapterSearch(event.target.value)}
         />
@@ -1006,7 +1064,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
                 onClick={() => changeChapter(chapter.id)}
               >
                 {chapter.chapterNumber} · {chapter.name}
-                {chapter.isRead ? ' · Read' : ''}
+                {chapter.isRead ? t(' · Read') : ''}
               </button>
             ))}
         </div>

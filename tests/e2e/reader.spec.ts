@@ -8,8 +8,10 @@ import type { ElectronApplication, Page } from '@playwright/test';
 import type { UpdateChapterPatchInput } from '@nihon/api-client';
 import { createCatalogState, mockCatalogApi } from '../support/catalog-api';
 import { pressGamepad } from '../support/gamepad';
+import { onboardedProfile } from '../support/profile';
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 async function launch(profile: string) {
+  await onboardedProfile(profile);
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string',

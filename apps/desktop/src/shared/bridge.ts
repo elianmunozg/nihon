@@ -6,6 +6,7 @@ import type { LibrarySnapshot } from '@nihon/api-client';
 import type { ReaderProgress } from './reader-progress';
 import type { DownloadPolicy, DownloadStorageInfo } from './downloads';
 import type { BackupOptions, BackupTask, ValidatedBackup } from './backups';
+import type { AppSettings, AppSettingsPatch } from './app-settings';
 
 export interface AppInfo {
   name: string;
@@ -28,7 +29,21 @@ export interface NihonBridge {
     storage(): Promise<DownloadStorageInfo>;
     chooseLocation(): Promise<string | null>;
   };
-  app: { getInfo(): Promise<AppInfo> };
+  app: {
+    getInfo(): Promise<AppInfo>;
+    getSettings(): Promise<AppSettings>;
+    setSettings(patch: AppSettingsPatch): Promise<AppSettings>;
+    chooseDataDirectory(): Promise<AppSettings | null>;
+    clearCaches(): Promise<void>;
+    exportDiagnostics(): Promise<boolean>;
+    copyDiagnostics(): Promise<void>;
+    getLicenses(): Promise<string>;
+    openDocs(): Promise<void>;
+    restart(): Promise<void>;
+    onCloseRequested(listener: () => void): () => void;
+    confirmClose(confirmed: boolean): Promise<void>;
+    toggleFullscreen(): Promise<void>;
+  };
   repositories: {
     inspect(url: string): Promise<RepositoryHealth>;
   };
@@ -72,6 +87,18 @@ export const IPC_CHANNELS = {
   downloadStorage: 'nihon:downloads:storage',
   downloadChoose: 'nihon:downloads:choose',
   appInfo: 'nihon:app-info',
+  appSettings: 'nihon:app:settings',
+  appSetSettings: 'nihon:app:set-settings',
+  appDataDirectory: 'nihon:app:data-directory',
+  appClearCaches: 'nihon:app:clear-caches',
+  appExportDiagnostics: 'nihon:app:export-diagnostics',
+  appCopyDiagnostics: 'nihon:app:copy-diagnostics',
+  appLicenses: 'nihon:app:licenses',
+  appDocs: 'nihon:app:docs',
+  appRestart: 'nihon:app:restart',
+  appCloseRequested: 'nihon:app:close-requested',
+  appConfirmClose: 'nihon:app:confirm-close',
+  appFullscreen: 'nihon:app:fullscreen',
   repositoryInspect: 'nihon:repositories:inspect',
   libraryLoad: 'nihon:library:load',
   librarySave: 'nihon:library:save',

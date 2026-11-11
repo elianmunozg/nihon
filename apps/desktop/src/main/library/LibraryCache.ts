@@ -58,6 +58,17 @@ export class LibraryCache {
     if (!info.isDirectory() || info.isSymbolicLink())
       throw new Error('Library cache must be a regular directory.');
   }
+  async clear(): Promise<void> {
+    await this.writes;
+    await this.maintenance;
+    await this.prepare();
+    this.memory.clear();
+    for (const name of await readdir(this.root)) {
+      const path = join(this.root, name),
+        info = await lstat(path);
+      if (info.isFile() && !info.isSymbolicLink() && info.nlink === 1) await unlink(path);
+    }
+  }
   private async read(name: string, limit: number): Promise<Buffer> {
     const path = join(this.root, name);
     const info = await lstat(path);

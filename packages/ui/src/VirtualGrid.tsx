@@ -1,3 +1,4 @@
+import { t, useMessages } from './i18n';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import styles from './ui.module.css';
@@ -18,6 +19,7 @@ export function VirtualGrid<T>({
   label: string;
   onEndReached?: (() => void) | undefined;
 }) {
+  useMessages();
   const viewport = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(800);
   const [top, setTop] = useState(0);
@@ -56,15 +58,17 @@ export function VirtualGrid<T>({
       {rows * rowHeight > height ? (
         <div className={styles.gridPaging}>
           <button type="button" onClick={() => page(-1)} disabled={position === 0}>
-            Previous covers
+            {t('Previous covers')}
           </button>
-          <span>{items.length} titles</span>
+          <span>
+            {items.length} {t('titles')}
+          </span>
           <button
             type="button"
             onClick={() => page(1)}
             disabled={position + height >= rows * rowHeight}
           >
-            Next covers
+            {t('Next covers')}
           </button>
         </div>
       ) : null}

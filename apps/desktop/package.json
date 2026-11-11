@@ -9,6 +9,7 @@
     "@nihon/audio": "0.1.0-dev.0",
     "@nihon/ui": "0.1.0-dev.0",
     "anime4k-webgpu": "1.0.0",
+    "fflate": "0.8.3",
     "framer-motion": "14.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

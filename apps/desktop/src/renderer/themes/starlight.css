@@ -52,7 +52,11 @@ select {
 }
 button:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+a:focus-visible,
+summary:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 5px;
 }
@@ -62,6 +66,23 @@ button {
 ::selection {
   background: #5ba4c5;
   color: #fff;
+}
+:root[data-accent='blue'] {
+  --cyan: #9abaff;
+}
+:root[data-accent='gold'] {
+  --cyan: #f3d383;
+}
+:root[data-accent='violet'] {
+  --cyan: #d0b5ff;
+}
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
   *,

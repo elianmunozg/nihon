@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useState } from 'react';
 import type {
   NihonCategoriesQuery,
@@ -18,6 +19,7 @@ import { bytesLabel } from './format';
 import styles from './activity.module.css';
 
 export function DownloadSettings({ showFeedback = true }: { showFeedback?: boolean }) {
+  useMessages();
   const { busy, queue, error: actionError, notice } = useActivity();
   const [settings, setSettings] = useState<NihonServerSettingsFragment | null>(null);
   const [categories, setCategories] = useState<NihonCategoriesQuery['categories']['nodes']>([]);
@@ -50,12 +52,12 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
     void Promise.resolve().then(load);
   }, [load]);
   async function save(patch: PartialSettingsTypeInput) {
-    await activityAction('Download settings saved', async () => {
+    await activityAction(t('Download settings saved'), async () => {
       setSettings(await (await screenApi()).setSettings(patch));
     });
   }
   async function saveAuto(next: typeof auto) {
-    const ok = await activityAction('Automatic download policy saved', async (api) => {
+    const ok = await activityAction(t('Automatic download policy saved'), async (api) => {
       for (const category of categories)
         await api.category(category.id, next.categories.includes(category.id));
       setSettings(
@@ -69,20 +71,21 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
     if (ok) setError(null);
   }
   return (
-    <Panel className={`${styles.settings} ${styles.screen}`} label="Download settings">
-      <h2>Stories to go</h2>
+    <Panel className={`${styles.settings} ${styles.screen}`} label={t('Download settings')}>
+      <h2>{t('Stories to go')}</h2>
       <p>
-        Downloads are stored by your dedicated Suwayomi service. Existing files are not moved when
-        you choose another location.
+        {t(
+          'Downloads are stored by your dedicated Suwayomi service. Existing files are not moved when you choose another location.',
+        )}
       </p>
       {error || (showFeedback && actionError) ? (
         <div role="alert" className={styles.error}>
           {error ?? actionError}
           <button
             type="button"
-            onClick={() => void activityAction('Download settings reloaded', async () => load())}
+            onClick={() => void activityAction(t('Download settings reloaded'), async () => load())}
           >
-            Retry settings
+            {t('Retry settings')}
           </button>
         </div>
       ) : null}
@@ -90,12 +93,12 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
         <Toast message={notice} tone="success" onDismiss={clearActivityNotice} />
       ) : null}
       {loading ? (
-        <p role="status">Reading download settings…</p>
+        <p role="status">{t('Reading download settings…')}</p>
       ) : settings ? (
         <>
           <div className={styles.setting}>
             <div>
-              <strong>Download location</strong>
+              <strong>{t('Download location')}</strong>
               <p>
                 {storage?.path || settings.downloadsPath || 'Dedicated server downloads folder'}
               </p>
@@ -104,31 +107,36 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
               type="button"
               disabled={!!busy || queue.status.queue.length > 0}
               onClick={() =>
-                void activityAction('Download location saved', async () => {
+                void activityAction(t('Download location saved'), async () => {
                   const chosen = await window.nihon.downloads.chooseLocation();
                   if (chosen) await load();
                 })
               }
             >
-              Choose location…
+              {t('Choose location…')}
             </button>
           </div>
           <div className={styles.setting}>
             <p>
               {storage
-                ? `${bytesLabel(storage.bytes)} used${storage.partial ? ' (partial scan)' : ''}${storage.freeBytes === null ? '' : ` · ${bytesLabel(storage.freeBytes)} free`}`
-                : 'Disk usage unavailable'}
+                ? t('{{value1}} used{{value2}}{{value3}}', {
+                    value1: bytesLabel(storage.bytes),
+                    value2: storage.partial ? ' (partial scan)' : '',
+                    value3:
+                      storage.freeBytes === null ? '' : ` · ${bytesLabel(storage.freeBytes)} free`,
+                  })
+                : t('Disk usage unavailable')}
             </p>
             <button
               type="button"
               disabled={!!busy}
               onClick={() =>
-                void activityAction('Disk usage refreshed', async () =>
+                void activityAction(t('Disk usage refreshed'), async () =>
                   setStorage(await window.nihon.downloads.storage()),
                 )
               }
             >
-              Refresh disk usage
+              {t('Refresh disk usage')}
             </button>
           </div>
           <label>
@@ -138,10 +146,10 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
               disabled={!!busy}
               onChange={(e) => void save({ downloadAsCbz: e.target.checked })}
             />{' '}
-            Save new downloads as CBZ
+            {t('Save new downloads as CBZ')}
           </label>
           <div className={styles.setting}>
-            <label htmlFor="download-parallel">Concurrent sources</label>
+            <label htmlFor="download-parallel">{t('Concurrent sources')}</label>
             <select
               id="download-parallel"
               value={settings.maxSourcesInParallel}
@@ -156,8 +164,9 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
             </select>
           </div>
           <p>
-            The server downloads one chapter per active source. This setting also limits concurrent
-            library-update sources.
+            {t(
+              'The server downloads one chapter per active source. This setting also limits concurrent library-update sources.',
+            )}
           </p>
           <label>
             <input
@@ -166,16 +175,17 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
               disabled={!!busy}
               onChange={(e) => {
                 const next = { deleteAfterRead: e.target.checked };
-                void activityAction('Delete-after-read preference saved', async () =>
+                void activityAction(t('Delete-after-read preference saved'), async () =>
                   setPolicy(await window.nihon.downloads.setPolicy(next)),
                 );
               }}
             />{' '}
-            Delete downloaded chapter files after finishing the chapter
+            {t('Delete downloaded chapter files after finishing the chapter')}
           </label>
           <p>
-            Deletion happens only when the reader saves completion. Existing read downloads are kept
-            until you delete or finish them again.
+            {t(
+              'Deletion happens only when the reader saves completion. Existing read downloads are kept until you delete or finish them again.',
+            )}
           </p>
           <label>
             <input
@@ -184,7 +194,7 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
               disabled={!!busy}
               onChange={(e) => void saveAuto({ ...auto, enabled: e.target.checked })}
             />{' '}
-            Automatically download new chapters in chosen categories
+            {t('Automatically download new chapters in chosen categories')}
           </label>
           <div className={styles.categories}>
             {categories.map((category) => (
@@ -207,7 +217,7 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
             ))}
           </div>
           {!auto.categories.length ? (
-            <p>Choose at least one category to enable automatic downloads for its manga.</p>
+            <p>{t('Choose at least one category to enable automatic downloads for its manga.')}</p>
           ) : null}
           <label>
             <input
@@ -216,15 +226,17 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
               disabled={!!busy}
               onChange={(e) => void saveAuto({ ...auto, onlyOnUpdate: e.target.checked })}
             />{' '}
-            Only download automatically during a Nihon library update
+            {t('Only download automatically during a Nihon library update')}
           </label>
           <p>
-            With this off, the server can also download newly discovered chapters when an individual
-            manga is refreshed. With it on, Nihon checks the completed library update; keep the app
-            running to finish that policy.
+            {t(
+              'With this off, the server can also download newly discovered chapters when an individual manga is refreshed. With it on, Nihon checks the completed library update; keep the app running to finish that policy.',
+            )}
           </p>
           <div className={styles.setting}>
-            <label htmlFor="auto-download-limit">Server auto-download limit (0 = unlimited)</label>
+            <label htmlFor="auto-download-limit">
+              {t('Server auto-download limit (0 = unlimited)')}
+            </label>
             <select
               id="auto-download-limit"
               value={settings.autoDownloadNewChaptersLimit}
@@ -239,9 +251,9 @@ export function DownloadSettings({ showFeedback = true }: { showFeedback?: boole
             </select>
           </div>
           <p>
-            Offline chapters continue to open through the local service without internet. A failed
-            download is retained in the queue for retry; source messages are available in service
-            diagnostics.
+            {t(
+              'Offline chapters continue to open through the local service without internet. A failed download is retained in the queue for retry; source messages are available in service diagnostics.',
+            )}
           </p>
         </>
       ) : null}

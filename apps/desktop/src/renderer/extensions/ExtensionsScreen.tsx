@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { extensionStatus, filterExtensions, validateRepositoryUrl } from '@nihon/api-client';
 import type {
@@ -25,6 +26,7 @@ const tabs = [
 ] as const;
 
 export function ExtensionsScreen() {
+  useMessages();
   const [api, setApi] = useState<NihonApi | null>(null);
   const [catalog, setCatalog] = useState<ExtensionEntry[]>([]);
   const [repositories, setRepositories] = useState<RepositoryEntry[]>([]);
@@ -135,13 +137,20 @@ export function ExtensionsScreen() {
       if (action !== 'uninstall') preferences.recordUpdate(entry.pkgName);
       if (!quiet)
         notify(
-          `${entry.name} ${action === 'install' ? 'installed' : action === 'update' ? 'updated' : 'uninstalled'}.`,
+          t('{{value1}} {{value2}}.', {
+            value1: entry.name,
+            value2:
+              action === 'install' ? 'installed' : action === 'update' ? 'updated' : 'uninstalled',
+          }),
           'success',
           action === 'install' ? 'addToLibrary' : 'success',
         );
       return true;
     } catch (cause) {
-      notify(`${entry.name}: ${messageOf(cause)}`, 'error');
+      notify(
+        t('{{value1}}: {{value2}}', { value1: entry.name, value2: messageOf(cause) }),
+        'error',
+      );
       if (quiet)
         setError((previous) =>
           [previous, `${entry.name}: ${messageOf(cause)}`].filter(Boolean).join('\n'),
@@ -179,7 +188,10 @@ export function ExtensionsScreen() {
     }
     setBulkProgress(null);
     notify(
-      `${completed} of ${candidates.length} extensions updated.`,
+      t('{{value1}} of {{value2}} extensions updated.', {
+        value1: completed,
+        value2: candidates.length,
+      }),
       completed === candidates.length ? 'success' : 'error',
     );
   }
@@ -202,7 +214,7 @@ export function ExtensionsScreen() {
       setRepositoryUrl('');
       setTab('available');
       await refresh(api, stores);
-      notify(`Repository added: ${added.name || added.indexUrl}.`);
+      notify(t('Repository added: {{value1}}.', { value1: added.name || added.indexUrl }));
     } catch (cause) {
       setRepositoryError(messageOf(cause));
       notify(messageOf(cause), 'error');
@@ -220,7 +232,9 @@ export function ExtensionsScreen() {
       const stores = (await api.listExtensionRepositories()).nodes;
       setRepositories(stores);
       await refresh(api, stores);
-      notify(`Repository removed: ${repository.name || repository.indexUrl}.`);
+      notify(
+        t('Repository removed: {{value1}}.', { value1: repository.name || repository.indexUrl }),
+      );
     } catch (cause) {
       setRepositoryError(messageOf(cause));
       notify(messageOf(cause), 'error');
@@ -236,7 +250,7 @@ export function ExtensionsScreen() {
         ? 'update'
         : 'uninstall'
       : 'install';
-    const label = action[0]?.toUpperCase() + action.slice(1);
+    const label = t(action[0]?.toUpperCase() + action.slice(1));
     const pending = busy[entry.pkgName];
     const blocked = action !== 'uninstall' && (entry.isObsolete || failedFor(entry));
     return (
@@ -255,17 +269,18 @@ export function ExtensionsScreen() {
               <span
                 className={`${styles.badge} ${status === 'update available' ? styles.gold : status === 'obsolete' ? styles.warning : ''}`}
               >
-                {status}
+                {t(status)}
               </span>
               {entry.contentWarning !== 'SAFE' ? (
                 <span className={`${styles.badge} ${styles.warning}`}>
-                  NSFW{entry.contentWarning === 'MIXED' ? ' · mixed' : ''}
+                  {t('NSFW')}
+                  {entry.contentWarning === 'MIXED' ? t(' · mixed') : ''}
                 </span>
               ) : null}
             </div>
             {failedFor(entry) ? (
               <p className={styles.subtle}>
-                Repository unavailable. Refresh before installing or updating.
+                {t('Repository unavailable. Refresh before installing or updating.')}
               </p>
             ) : null}
           </div>
@@ -273,25 +288,33 @@ export function ExtensionsScreen() {
             <button
               type="button"
               className={`${styles.button} ${action === 'uninstall' ? '' : styles.primary}`}
-              aria-label={`${label} ${entry.name}`}
+              aria-label={t('{{value1}} {{value2}}', { value1: label, value2: entry.name })}
               disabled={Boolean(pending) || blocked || Boolean(bulkProgress) || refreshing}
               onFocus={() => setFocusedAction(`${label} ${entry.name}`)}
               onClick={() => requestAction(entry, action)}
             >
               {pending
-                ? `${pending === 'install' ? 'Installing' : pending === 'update' ? 'Updating' : 'Uninstalling'}…`
+                ? t('{{value1}}…', {
+                    value1: t(
+                      pending === 'install'
+                        ? 'Installing'
+                        : pending === 'update'
+                          ? 'Updating'
+                          : 'Uninstalling',
+                    ),
+                  })
                 : label}
             </button>
             {action === 'update' ? (
               <button
                 type="button"
                 className={styles.button}
-                aria-label={`Uninstall ${entry.name}`}
+                aria-label={t('Uninstall {{value1}}', { value1: entry.name })}
                 disabled={Boolean(pending) || Boolean(bulkProgress) || refreshing}
                 onFocus={() => setFocusedAction(`Uninstall ${entry.name}`)}
                 onClick={() => requestAction(entry, 'uninstall')}
               >
-                Uninstall
+                {t('Uninstall')}
               </button>
             ) : null}
           </div>
@@ -303,7 +326,7 @@ export function ExtensionsScreen() {
   return (
     <div
       className={styles.screen}
-      aria-label="Extensions screen"
+      aria-label={t('Extensions screen')}
       onFocusCapture={(event) => {
         const control = event.target.closest('button,input,select');
         const label =
@@ -315,7 +338,7 @@ export function ExtensionsScreen() {
       }}
     >
       <div className={styles.toolbar}>
-        <TabBar tabs={tabs} value={tab} onChange={setTab} label="Extension tabs" />
+        <TabBar tabs={tabs} value={tab} onChange={setTab} label={t('Extension tabs')} />
         <div className={styles.actions}>
           <button
             type="button"
@@ -323,7 +346,7 @@ export function ExtensionsScreen() {
             onClick={() => setDialog('repositories')}
             onFocus={() => setFocusedAction('Manage repositories')}
           >
-            Manage repositories
+            {t('Manage repositories')}
           </button>
           <button
             type="button"
@@ -339,7 +362,7 @@ export function ExtensionsScreen() {
             onClick={() => void refresh()}
             onFocus={() => setFocusedAction('Refresh extension repositories')}
           >
-            {refreshing ? 'Refreshing…' : 'Refresh'}
+            {refreshing ? t('Refreshing…') : t('Refresh')}
           </button>
         </div>
       </div>
@@ -347,13 +370,14 @@ export function ExtensionsScreen() {
         <input
           className={styles.search}
           type="search"
-          aria-label="Extensions search"
-          placeholder="Search extensions…"
+          aria-label={t('Extensions search')}
+          placeholder={t('Search extensions…')}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
         <button type="button" className={styles.button} onClick={() => setDialog('languages')}>
-          Languages{languages.length ? ` (${languages.length})` : ''}
+          {t('Languages')}
+          {languages.length ? t(' ({{value1}})', { value1: languages.length }) : ''}
         </button>
         <label className={styles.checkbox}>
           <input
@@ -361,23 +385,24 @@ export function ExtensionsScreen() {
             checked={showNsfw}
             onChange={(event) => setShowNsfw(event.target.checked)}
           />
-          Show NSFW
+          {t('Show NSFW')}
         </label>
         <select
           className={styles.select}
-          aria-label="Sort extensions"
+          aria-label={t('Sort extensions')}
           value={sort}
           onChange={(event) => setSort(event.target.value as ExtensionSort)}
         >
-          <option value="name">Name</option>
-          <option value="language">Language</option>
-          <option value="recent">Recently updated</option>
+          <option value="name">{t('Name')}</option>
+          <option value="language">{t('Language')}</option>
+          <option value="recent">{t('Recently updated')}</option>
         </select>
       </div>
       {sort === 'recent' ? (
         <p className={styles.subtle}>
-          Recent order uses successful installs and updates on this device. The server provides no
-          release dates.
+          {t(
+            'Recent order uses successful installs and updates on this device. The server provides no release dates.',
+          )}
         </p>
       ) : null}
       {error ? (
@@ -392,25 +417,29 @@ export function ExtensionsScreen() {
               void load(true);
             }}
           >
-            Retry
+            {t('Retry')}
           </button>
         </div>
       ) : null}
       {failedRepositories.length ? (
         <div className={styles.error} role="status">
-          <strong>Some repositories are unavailable.</strong>
+          <strong>{t('Some repositories are unavailable.')}</strong>
           {failedRepositories.map((repository) => (
             <div key={repository.indexUrl}>
               {repository.name || repository.indexUrl}:{' '}
               {health[repository.indexUrl]?.message ?? 'Repository request failed.'}
             </div>
           ))}
-          <span>Last known entries remain visible. Other repositories can still be used.</span>
+          <span>
+            {t('Last known entries remain visible. Other repositories can still be used.')}
+          </span>
         </div>
       ) : null}
       {tab === 'updates' && updates.length ? (
         <div className={styles.toolbar}>
-          <p className={styles.note}>{updates.length} updates ready</p>
+          <p className={styles.note}>
+            {updates.length} {t('updates ready')}
+          </p>
           <button
             type="button"
             className={`${styles.button} ${styles.primary}`}
@@ -424,31 +453,31 @@ export function ExtensionsScreen() {
       {loading ? (
         <Panel className={styles.empty}>
           <Icon name="extensions" size={35} />
-          <p role="status">Loading extensions…</p>
+          <p role="status">{t('Loading extensions…')}</p>
         </Panel>
       ) : !repositories.length &&
         (tab === 'available' || !catalog.some((entry) => entry.isInstalled)) ? (
         <Panel className={styles.empty}>
           <Icon name="extensions" size={38} />
-          <h2>Your sources start here</h2>
-          <p className={styles.note}>Add a repository URL to see extensions</p>
+          <h2>{t('Your sources start here')}</h2>
+          <p className={styles.note}>{t('Add a repository URL to see extensions')}</p>
           <button
             type="button"
             className={`${styles.button} ${styles.primary}`}
             onClick={() => setDialog('repositories')}
           >
-            Add a repository
+            {t('Add a repository')}
           </button>
         </Panel>
       ) : filtered.length ? (
         <>
           <p className={styles.subtle} role="status">
-            {filtered.length} {filtered.length === 1 ? 'extension' : 'extensions'}
-            {refreshing ? ' · Refreshing repository lists…' : ''}
+            {filtered.length} {filtered.length === 1 ? t('extension') : t('extensions')}
+            {refreshing ? t(' · Refreshing repository lists…') : ''}
           </p>
           <WindowedList
             items={filtered}
-            label="Extensions"
+            label={t('Extensions')}
             itemKey={(entry) => entry.pkgName}
             render={extensionCard}
           />
@@ -457,19 +486,19 @@ export function ExtensionsScreen() {
         <Panel className={styles.empty}>
           <h2>
             {tab === 'updates'
-              ? 'You’re up to date'
+              ? t('You’re up to date')
               : tab === 'installed'
-                ? 'No installed extensions'
-                : 'No matching extensions'}
+                ? t('No installed extensions')
+                : t('No matching extensions')}
           </h2>
           <p className={styles.note}>
             {tab === 'installed'
-              ? 'Open Available to install an extension from a repository you trust.'
-              : 'Try another language, search, or NSFW filter.'}
+              ? t('Open Available to install an extension from a repository you trust.')
+              : t('Try another language, search, or NSFW filter.')}
           </p>
           {tab === 'installed' ? (
             <button type="button" className={styles.button} onClick={() => setTab('available')}>
-              View available extensions
+              {t('View available extensions')}
             </button>
           ) : null}
         </Panel>
@@ -484,19 +513,19 @@ export function ExtensionsScreen() {
       />
       <Dialog
         open={dialog === 'repositories'}
-        title="Extension repositories"
+        title={t('Extension repositories')}
         onClose={() => setDialog(null)}
         footer={
           <button type="button" className={styles.button} onClick={() => setDialog(null)}>
-            Done
+            {t('Done')}
           </button>
         }
       >
         <p className={styles.note}>
-          Add a repository index from a provider you trust. Nihon ships with no repositories.
+          {t('Add a repository index from a provider you trust. Nihon ships with no repositories.')}
         </p>
         {!repositories.length ? (
-          <p className={styles.status}>Add a repository URL to see extensions</p>
+          <p className={styles.status}>{t('Add a repository URL to see extensions')}</p>
         ) : (
           <div className={styles.repoList}>
             {repositories.map((repository) => (
@@ -519,10 +548,12 @@ export function ExtensionsScreen() {
                     Boolean(Object.keys(busy).length) ||
                     Boolean(bulkProgress)
                   }
-                  aria-label={`Remove repository ${repository.name || repository.indexUrl}`}
+                  aria-label={t('Remove repository {{value1}}', {
+                    value1: repository.name || repository.indexUrl,
+                  })}
                   onClick={() => void removeRepository(repository)}
                 >
-                  {repositoryBusy === repository.indexUrl ? 'Removing…' : 'Remove'}
+                  {repositoryBusy === repository.indexUrl ? t('Removing…') : t('Remove')}
                 </button>
               </div>
             ))}
@@ -534,7 +565,7 @@ export function ExtensionsScreen() {
           onSubmit={(event) => void addRepository(event)}
         >
           <label>
-            Repository URL
+            {t('Repository URL')}
             <input
               type="url"
               className={styles.search}
@@ -555,7 +586,7 @@ export function ExtensionsScreen() {
               Boolean(bulkProgress)
             }
           >
-            {repositoryBusy === 'add' ? 'Validating…' : 'Add repository'}
+            {repositoryBusy === 'add' ? t('Validating…') : t('Add repository')}
           </button>
         </form>
         {repositoryError ? (
@@ -564,13 +595,14 @@ export function ExtensionsScreen() {
           </p>
         ) : null}
         <p className={styles.subtle}>
-          JSON and protobuf indexes are checked for reachability and structure before they are
-          added.
+          {t(
+            'JSON and protobuf indexes are checked for reachability and structure before they are added.',
+          )}
         </p>
       </Dialog>
       <Dialog
         open={Boolean(pendingInstall)}
-        title="Trust this extension?"
+        title={t('Trust this extension?')}
         onClose={() => setPendingInstall(null)}
         footer={
           <>
@@ -583,7 +615,7 @@ export function ExtensionsScreen() {
                 setPendingInstall(null);
               }}
             >
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
@@ -595,14 +627,16 @@ export function ExtensionsScreen() {
                 if (entry) void runAction(entry, 'install');
               }}
             >
-              Install extension
+              {t('Install extension')}
             </button>
           </>
         }
       >
         <p className={styles.note}>
-          <strong>{pendingInstall?.name}</strong> is third-party code run by the local reading
-          service. Only install extensions from repositories you trust.
+          <strong>{pendingInstall?.name}</strong>{' '}
+          {t(
+            'is third-party code run by the local reading service. Only install extensions from repositories you trust.',
+          )}
         </p>
         <label className={styles.checkbox}>
           <input
@@ -610,7 +644,7 @@ export function ExtensionsScreen() {
             checked={rememberTrust}
             onChange={(event) => setRememberTrust(event.target.checked)}
           />
-          Don’t show this again
+          {t('Don’t show this again')}
         </label>
       </Dialog>
       <Notice notice={notice} dismiss={dismiss} />

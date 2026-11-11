@@ -1,6 +1,8 @@
+import { t, useMessages } from './i18n';
 import type { CSSProperties, ReactNode } from 'react';
 import styles from './ui.module.css';
 import { useFocusNavigation } from './focus-context';
+import { controlPrompt, useControls } from './controls';
 
 export type IconName =
   | 'library'
@@ -96,6 +98,7 @@ export function Icon({
   size?: number;
   className?: string;
 }) {
+  useMessages();
   return (
     <svg
       width={size}
@@ -123,6 +126,7 @@ export function Panel({
   className?: string | undefined;
   label?: string | undefined;
 }) {
+  useMessages();
   return (
     <section className={`${styles.panel} ${className}`} aria-label={label}>
       {children}
@@ -137,6 +141,7 @@ export function StatusPill({
   children: ReactNode;
   tone?: 'quiet' | 'gold';
 }) {
+  useMessages();
   return (
     <span className={`${styles.status} ${tone === 'gold' ? styles.gold : ''}`}>
       <span className={styles.statusDot} />
@@ -146,12 +151,14 @@ export function StatusPill({
 }
 
 export function HelpBar() {
+  useMessages();
   const { device } = useFocusNavigation();
+  const controls = useControls();
   const gamepad = device === 'gamepad';
   return (
     <div
       className={styles.helpBar}
-      aria-label={gamepad ? 'Gamepad controls' : 'Keyboard controls'}
+      aria-label={gamepad ? t('Gamepad controls') : t('Keyboard controls')}
       data-input-device={device}
     >
       <span>
@@ -159,27 +166,33 @@ export function HelpBar() {
           <kbd>✚</kbd>
         ) : (
           <>
-            <kbd>↑</kbd>
-            <kbd>↓</kbd>
+            <kbd>{controlPrompt('up', false, controls)}</kbd>
+            <kbd>{controlPrompt('down', false, controls)}</kbd>
           </>
         )}{' '}
-        Navigate
+        {t('Navigate')}
       </span>
       <span>
-        <kbd className={gamepad ? styles.gamepadA : ''}>{gamepad ? 'A' : '↵'}</kbd> Select
+        <kbd className={gamepad ? styles.gamepadA : ''}>
+          {controlPrompt('confirm', gamepad, controls)}
+        </kbd>{' '}
+        {t('Select')}
       </span>
       <span>
-        <kbd className={gamepad ? styles.gamepadB : ''}>{gamepad ? 'B' : 'esc'}</kbd> Back
+        <kbd className={gamepad ? styles.gamepadB : ''}>
+          {controlPrompt('back', gamepad, controls)}
+        </kbd>{' '}
+        {t('Back')}
       </span>
       <span className={styles.tabHint}>
         {gamepad ? (
           <>
-            <kbd>LB</kbd>
-            <kbd>RB</kbd> Tabs
+            <kbd>{controlPrompt('previousTab', true, controls)}</kbd>
+            <kbd>{controlPrompt('nextTab', true, controls)}</kbd> {t('Tabs')}
           </>
         ) : (
           <>
-            <kbd>tab</kbd> Move focus
+            <kbd>{t('tab')}</kbd> {t('Move focus')}
           </>
         )}
       </span>
@@ -188,6 +201,7 @@ export function HelpBar() {
 }
 
 export function ProgressGauge({ value, label }: { value: number; label: string }) {
+  useMessages();
   const bounded = Math.max(0, Math.min(100, value));
   return (
     <div className={styles.gaugeWrap}>

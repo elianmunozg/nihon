@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { NihonBridge } from '../shared/bridge';
 import type { SuwayomiStatus } from '../shared/suwayomi';
+import { DEFAULT_APP_SETTINGS } from '../shared/app-settings';
 import { DesktopRoot } from './DesktopRoot';
 
 const apiMock = vi.hoisted(() => ({ create: vi.fn(), summary: vi.fn() }));
@@ -69,6 +70,18 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
     library: { load: vi.fn().mockResolvedValue(null), save: vi.fn() },
     repositories: { inspect: vi.fn() },
     app: {
+      getSettings: vi.fn().mockResolvedValue({ ...DEFAULT_APP_SETTINGS, onboardingComplete: true }),
+      setSettings: vi.fn(),
+      chooseDataDirectory: vi.fn(),
+      clearCaches: vi.fn(),
+      exportDiagnostics: vi.fn(),
+      copyDiagnostics: vi.fn(),
+      getLicenses: vi.fn(),
+      openDocs: vi.fn(),
+      restart: vi.fn(),
+      onCloseRequested: () => () => {},
+      confirmClose: vi.fn(),
+      toggleFullscreen: vi.fn(),
       getInfo: vi
         .fn()
         .mockResolvedValue({ name: 'Nihon', version: 'test', platform: 'win32', milestone: 'M1' }),

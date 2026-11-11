@@ -57,11 +57,29 @@ export interface GamepadSnapshot {
   axes: readonly number[];
 }
 
-export function gamepadActions(pad: GamepadSnapshot): NavigationAction[] {
+export function gamepadActions(
+  pad: GamepadSnapshot,
+  config?: { gamepad: Record<NavigationAction, number>; deadzone: number },
+): NavigationAction[] {
   const pressed = (index: number) => pad.buttons[index]?.pressed ?? false;
   const x = pad.axes[0] ?? 0;
   const y = pad.axes[1] ?? 0;
   const actions: NavigationAction[] = [];
+  if (config) {
+    for (const [action, index] of Object.entries(config.gamepad) as Array<
+      [NavigationAction, number]
+    >)
+      if (
+        pressed(index) ||
+        ((action === 'zoomIn' || action === 'zoomOut') && (pad.buttons[index]?.value ?? 0) > 0.5)
+      )
+        actions.push(action);
+    if (x < -config.deadzone && !actions.includes('left')) actions.push('left');
+    if (x > config.deadzone && !actions.includes('right')) actions.push('right');
+    if (y < -config.deadzone && !actions.includes('up')) actions.push('up');
+    if (y > config.deadzone && !actions.includes('down')) actions.push('down');
+    return actions;
+  }
   if (pressed(12) || y < -0.65) actions.push('up');
   if (pressed(13) || y > 0.65) actions.push('down');
   if (pressed(14) || x < -0.65) actions.push('left');
@@ -80,7 +98,7 @@ export function gamepadActions(pad: GamepadSnapshot): NavigationAction[] {
 /** Edge-trigger buttons; directional holds repeat slowly after a deliberate first pause. */
 export class GamepadRepeater {
   #held = new Map<NavigationAction, { since: number; last: number }>();
-  update(actions: readonly NavigationAction[], now: number): NavigationAction[] {
+  update(actions: readonly NavigationAction[], now: number, sensitivity = 1): NavigationAction[] {
     const active = new Set(actions);
     for (const action of this.#held.keys()) if (!active.has(action)) this.#held.delete(action);
     const emitted: NavigationAction[] = [];
@@ -94,7 +112,7 @@ export class GamepadRepeater {
       if (
         ['up', 'down', 'left', 'right', 'zoomIn', 'zoomOut'].includes(action) &&
         now - held.since >= 340 &&
-        now - held.last >= 145
+        now - held.last >= 145 / sensitivity
       ) {
         held.last = now;
         emitted.push(action);

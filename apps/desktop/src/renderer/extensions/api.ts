@@ -1,4 +1,5 @@
 import { createNihonApi } from '@nihon/api-client';
+import { messages } from '@nihon/ui';
 import type { NihonApi } from '@nihon/api-client';
 
 let client: { endpoint: string; promise: Promise<NihonApi> } | undefined;
@@ -27,7 +28,8 @@ export function languageName(language: string): string {
   if (language === 'none' || !language) return 'Other';
   try {
     return (
-      new Intl.DisplayNames(['en'], { type: 'language' }).of(language) ?? language.toUpperCase()
+      new Intl.DisplayNames([messages.language || 'en'], { type: 'language' }).of(language) ??
+      language.toUpperCase()
     );
   } catch {
     return language.toUpperCase();

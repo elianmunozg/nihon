@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createNihonApi } from '@nihon/api-client';
@@ -7,14 +8,13 @@ import type { SuwayomiStatus } from '../shared/suwayomi';
 import { App } from './App';
 import { useAppearance } from './store';
 import styles from './DesktopRoot.module.css';
-import { AudioSettings } from './audio/AudioSettings';
 import { useAudioExperience } from './audio/experience-context';
-import { ExtensionsScreen, SourcesScreen, ExtensionTrustSettings } from './extensions';
-import { LibraryScreen, BrowseScreen, CatalogSettings } from './catalog';
+import { ExtensionsScreen, SourcesScreen } from './extensions';
+import { LibraryScreen, BrowseScreen } from './catalog';
 import { ActivityRuntime, unseenUpdates, useActivity } from './activity/store';
 import { UpdatesScreen, HistoryScreen, DownloadsScreen } from './activity/ActivityScreens';
-import { DownloadSettings } from './activity/DownloadSettings';
-import { BackupSettings } from './settings/BackupSettings';
+import { loadAppSettings, useAppSettings } from './settings/preferences';
+import { Onboarding } from './settings/Onboarding';
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',
@@ -34,6 +34,7 @@ function formatBytes(bytes: number): string {
 }
 
 function ConnectionMark({ active }: { active: boolean }) {
+  useMessages();
   return (
     <div
       className={`${styles.connectionMark} ${active ? styles.markActive : ''}`}
@@ -48,68 +49,71 @@ function ConnectionMark({ active }: { active: boolean }) {
 }
 
 function Diagnostics({ logs, error }: { logs: readonly string[]; error: string | null }) {
+  useMessages();
   return (
     <section
       className={styles.diagnostics}
-      aria-label="Service diagnostics"
+      aria-label={t('Service diagnostics')}
       id="service-diagnostics"
     >
       <div className={styles.diagnosticsHeading}>
-        <h2>Service diagnostics</h2>
-        <span>RECENT LOCAL LOGS</span>
+        <h2>{t('Service diagnostics')}</h2>
+        <span>{t('RECENT LOCAL LOGS')}</span>
       </div>
-      <p>These messages come from the desktop manager and its Suwayomi process.</p>
+      <p>{t('These messages come from the desktop manager and its Suwayomi process.')}</p>
       {error ? <p role="alert">{error}</p> : null}
-      <pre tabIndex={0} aria-label="Recent server logs">
+      <pre tabIndex={0} aria-label={t('Recent server logs')}>
         {logs.length
           ? logs.join('\n')
-          : 'No log entries yet. Logs refresh while this panel is open.'}
+          : t('No log entries yet. Logs refresh while this panel is open.')}
       </pre>
     </section>
   );
 }
 
 function ServerFacts({ summary }: { summary: ServerSummary }) {
+  useMessages();
   return (
     <>
       <div className={styles.serverIdentity}>
         <Icon name="check" size={18} />
         <div>
-          <span>Server version</span>
+          <span>{t('Server version')}</span>
           <strong data-testid="server-version">
             {summary.name} {summary.version}
           </strong>
         </div>
-        <StatusPill tone="gold">GraphQL verified</StatusPill>
+        <StatusPill tone="gold">{t('GraphQL verified')}</StatusPill>
       </div>
       <dl className={styles.facts}>
         <div>
-          <dt>Installed extensions</dt>
+          <dt>{t('Installed extensions')}</dt>
           <dd data-testid="installed-extensions-count">{summary.installedExtensions}</dd>
         </div>
         <div>
-          <dt>Available sources</dt>
+          <dt>{t('Available sources')}</dt>
           <dd data-testid="sources-count">{summary.sources}</dd>
         </div>
         <div>
-          <dt>Library categories</dt>
+          <dt>{t('Library categories')}</dt>
           <dd>{summary.categories}</dd>
         </div>
         <div>
-          <dt>Extension repositories</dt>
+          <dt>{t('Extension repositories')}</dt>
           <dd>{summary.extensionStores.length}</dd>
         </div>
       </dl>
       {summary.extensionStores.length === 0 ? (
         <p className={styles.repositoryNote}>
           <Icon name="extensions" size={17} />
-          No extension repositories are configured. Add one from Extensions to see available
-          sources.
+          {t(
+            'No extension repositories are configured. Add one from Extensions to see available sources.',
+          )}
         </p>
       ) : (
         <p className={styles.repositoryNote}>
           <Icon name="extensions" size={17} />
-          Repository settings were read from your dedicated Nihon server profile.
+          {t('Repository settings were read from your dedicated Nihon server profile.')}
         </p>
       )}
     </>
@@ -117,6 +121,11 @@ function ServerFacts({ summary }: { summary: ServerSummary }) {
 }
 
 export function DesktopRoot() {
+  useMessages();
+  const appSettings = useAppSettings();
+  useEffect(() => {
+    void loadAppSettings();
+  }, []);
   const activity = useActivity();
   const [status, setStatus] = useState<SuwayomiStatus | null>(null);
   const [bridgeError, setBridgeError] = useState<string | null>(null);
@@ -241,25 +250,17 @@ export function DesktopRoot() {
     }
   }
 
-  if (menuOpen && ready && summary) {
+  if (menuOpen && ready && summary && appSettings.loaded) {
     return (
       <>
         <ActivityRuntime />
+        {!appSettings.value.onboardingComplete ? <Onboarding /> : null}
         <App
           onDiagnostics={() => {
             setRefreshIndex((value) => value + 1);
             setMenuOpen(false);
           }}
           serverVersion={summary.version}
-          settingsContent={
-            <>
-              <CatalogSettings />
-              <ExtensionTrustSettings />
-              <AudioSettings />
-              <DownloadSettings />
-              <BackupSettings />
-            </>
-          }
           extensionsContent={<ExtensionsScreen />}
           browseContent={
             <SourcesScreen
@@ -281,25 +282,29 @@ export function DesktopRoot() {
     <main
       className={`${styles.boot} ${simpleMode ? styles.simple : ''}`}
       style={{ zoom: scale / 100, background: 'transparent' } as CSSProperties}
-      aria-label="Local service connection"
+      aria-label={t('Local service connection')}
     >
       <div className={styles.brand}>
         <Icon name="star" size={20} />
-        <span>NIHON</span>
+        <span>{t('NIHON')}</span>
       </div>
       <Panel
         className={styles.connectionCard}
-        label={ready ? 'Server connection' : 'Service startup'}
+        label={ready ? t('Server connection') : t('Service startup')}
       >
         <div className={styles.eyebrow}>
-          {ready ? 'A CONNECTION MADE' : 'YOUR NEXT CHAPTER AWAITS'}
+          {ready ? t('A CONNECTION MADE') : t('YOUR NEXT CHAPTER AWAITS')}
         </div>
         <ConnectionMark active={ready} />
-        <h1>{ready ? 'Your reading service is ready.' : 'Preparing your reading space'}</h1>
+        <h1>{ready ? t('Your reading service is ready.') : t('Preparing your reading space')}</h1>
         <p className={styles.introduction}>
           {ready
-            ? 'Suwayomi is running privately on this device. These figures come from its live GraphQL API.'
-            : 'Nihon is preparing its own local manga service. Your collection stays in a dedicated profile on this device.'}
+            ? t(
+                'Suwayomi is running privately on this device. These figures come from its live GraphQL API.',
+              )
+            : t(
+                'Nihon is preparing its own local manga service. Your collection stays in a dedicated profile on this device.',
+              )}
         </p>
 
         {ready && summary ? (
@@ -313,7 +318,7 @@ export function DesktopRoot() {
             <div className={styles.stateHeading}>
               <span className={styles.stateDot} />
               <strong>
-                {status ? stateLabels[status.state] : 'Connecting to the desktop service'}
+                {status ? t(stateLabels[status.state]) : t('Connecting to the desktop service')}
               </strong>
               {status ? (
                 <span className={styles.stateCode} data-testid="sidecar-state">
@@ -329,12 +334,12 @@ export function DesktopRoot() {
                 'Waiting for the desktop manager…'}
             </p>
             {status?.state === 'ready' && !apiError ? (
-              <p>Verifying the typed GraphQL connection…</p>
+              <p>{t('Verifying the typed GraphQL connection…')}</p>
             ) : null}
             {status?.progress && status.state === 'downloading' ? (
               <div className={styles.download}>
                 <progress
-                  aria-label="Server download"
+                  aria-label={t('Server download')}
                   max={status.progress.totalBytes}
                   value={status.progress.receivedBytes}
                 />
@@ -367,7 +372,7 @@ export function DesktopRoot() {
               className={styles.primaryButton}
               onClick={() => setMenuOpen(true)}
             >
-              Open main menu <Icon name="arrow" size={17} />
+              {t('Open main menu')} <Icon name="arrow" size={17} />
             </button>
           ) : failed ? (
             <button
@@ -376,7 +381,7 @@ export function DesktopRoot() {
               onClick={retryConnection}
               disabled={retrying}
             >
-              {retrying ? 'Retrying…' : 'Retry'} <Icon name="updates" size={17} />
+              {retrying ? t('Retrying…') : t('Retry')} <Icon name="updates" size={17} />
             </button>
           ) : null}
           <button
@@ -386,7 +391,7 @@ export function DesktopRoot() {
             aria-expanded={diagnosticsOpen}
             onClick={() => setDiagnosticsOpen((value) => !value)}
           >
-            {diagnosticsOpen ? 'Hide diagnostics' : 'Show diagnostics'}
+            {diagnosticsOpen ? t('Hide diagnostics') : t('Show diagnostics')}
           </button>
           {ready ? (
             <button
@@ -395,21 +400,22 @@ export function DesktopRoot() {
               onClick={() => void restartService()}
               disabled={retrying}
             >
-              Restart service
+              {t('Restart service')}
             </button>
           ) : null}
         </div>
         {ready ? (
           <p className={styles.previewNote}>
-            The manga screens are previews. Source management and reading arrive in later
-            milestones.
+            {t(
+              'The manga screens are previews. Source management and reading arrive in later milestones.',
+            )}
           </p>
         ) : null}
         {diagnosticsOpen ? <Diagnostics logs={logs} error={logError} /> : null}
       </Panel>
       <footer className={styles.bootFooter}>
-        <span className={styles.footerDiamond}>◆</span> LOCAL BY DESIGN <span>·</span> YOUR STORIES,
-        YOUR SPACE
+        <span className={styles.footerDiamond}>◆</span> {t('LOCAL BY DESIGN')} <span>·</span>{' '}
+        {t('YOUR STORIES, YOUR SPACE')}
       </footer>
     </main>
   );

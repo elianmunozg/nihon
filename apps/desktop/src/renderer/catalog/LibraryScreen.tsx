@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useEffect, useRef, useState } from 'react';
 import { filterLibrary, mangaError } from '@nihon/api-client';
 import type { LibrarySort } from '@nihon/api-client';
@@ -15,6 +16,7 @@ import { useCatalogShortcuts } from './use-shortcuts';
 import styles from './catalog.module.css';
 
 export function LibraryScreen() {
+  useMessages();
   const snapshot = useLibrarySnapshot();
   const preferences = useCatalogPreferences();
   const [category, setCategory] = useState('all');
@@ -72,6 +74,7 @@ export function LibraryScreen() {
     ...visibleCategories.map((value) => ({
       id: String(value.id),
       label: value.name === 'All' ? 'All (category)' : value.name,
+      translate: false,
     })),
   ];
   const items = filterLibrary(snapshot?.mangas ?? [], { ...prefs, category: active });
@@ -133,7 +136,7 @@ export function LibraryScreen() {
       />
     );
   return (
-    <div className={styles.screen} aria-label="Library collection">
+    <div className={styles.screen} aria-label={t('Library collection')}>
       <div className={styles.toolbar}>
         <TabBar
           tabs={tabs}
@@ -142,11 +145,11 @@ export function LibraryScreen() {
             setCategory(value);
             setSelected([]);
           }}
-          label="Library categories"
+          label={t('Library categories')}
         />
         <div className={styles.actions}>
           <button type="button" className={styles.button} onClick={() => setDialog('categories')}>
-            Manage categories
+            {t('Manage categories')}
           </button>
           <button
             type="button"
@@ -154,7 +157,7 @@ export function LibraryScreen() {
             disabled={revalidating || busy}
             onClick={() => setRevision((value) => value + 1)}
           >
-            {revalidating ? 'Refreshing…' : 'Refresh library'}
+            {revalidating ? t('Refreshing…') : t('Refresh library')}
           </button>
         </div>
       </div>
@@ -162,26 +165,26 @@ export function LibraryScreen() {
         <input
           ref={search}
           type="search"
-          aria-label="Search library"
+          aria-label={t('Search library')}
           value={prefs.search}
-          placeholder="Search your library…"
+          placeholder={t('Search your library…')}
           onChange={(event) => preferences.updateCategory(active, { search: event.target.value })}
         />
         <select
-          aria-label="Library sort"
+          aria-label={t('Library sort')}
           value={prefs.sort}
           onChange={(event) =>
             preferences.updateCategory(active, { sort: event.target.value as LibrarySort })
           }
         >
-          <option value="title">Title</option>
-          <option value="lastRead">Last read</option>
-          <option value="updated">Last updated</option>
-          <option value="unread">Unread count</option>
-          <option value="added">Date added</option>
+          <option value="title">{t('Title')}</option>
+          <option value="lastRead">{t('Last read')}</option>
+          <option value="updated">{t('Last updated')}</option>
+          <option value="unread">{t('Unread count')}</option>
+          <option value="added">{t('Date added')}</option>
         </select>
         <button type="button" className={styles.button} onClick={() => setDialog('filters')}>
-          Library filters
+          {t('Library filters')}
         </button>
         <button
           type="button"
@@ -192,7 +195,7 @@ export function LibraryScreen() {
             setSelected([]);
           }}
         >
-          {selecting ? 'Finish selecting' : 'Select titles'}
+          {selecting ? t('Finish selecting') : t('Select titles')}
         </button>
       </div>
       {error ? (
@@ -203,24 +206,26 @@ export function LibraryScreen() {
             className={styles.button}
             onClick={() => setRevision((value) => value + 1)}
           >
-            Retry library
+            {t('Retry library')}
           </button>
         </div>
       ) : null}
       {snapshot && revalidating ? (
         <p className={styles.note} role="status">
-          Showing your saved library while checking for changes…
+          {t('Showing your saved library while checking for changes…')}
         </p>
       ) : null}
       {selecting ? (
-        <div className={styles.selectionBar} role="toolbar" aria-label="Library actions">
-          <span>{selected.length} selected</span>
+        <div className={styles.selectionBar} role="toolbar" aria-label={t('Library actions')}>
+          <span>
+            {selected.length} {t('selected')}
+          </span>
           <button
             type="button"
             className={styles.button}
             onClick={() => setSelected(items.map((item) => item.id))}
           >
-            Select all results
+            {t('Select all results')}
           </button>
           <button
             type="button"
@@ -228,7 +233,7 @@ export function LibraryScreen() {
             disabled={!selected.length || busy}
             onClick={() => void bulk('read')}
           >
-            Mark read
+            {t('Mark read')}
           </button>
           <button
             type="button"
@@ -236,7 +241,7 @@ export function LibraryScreen() {
             disabled={!selected.length || busy}
             onClick={() => void bulk('unread')}
           >
-            Mark unread
+            {t('Mark unread')}
           </button>
           <button
             type="button"
@@ -244,7 +249,7 @@ export function LibraryScreen() {
             disabled={!selected.length || busy}
             onClick={() => setDialog('move')}
           >
-            Move to category
+            {t('Move to category')}
           </button>
           <button
             type="button"
@@ -252,7 +257,7 @@ export function LibraryScreen() {
             disabled={!selected.length || busy}
             onClick={() => void bulk('remove')}
           >
-            Remove from library
+            {t('Remove from library')}
           </button>
         </div>
       ) : null}
@@ -261,13 +266,13 @@ export function LibraryScreen() {
       ) : items.length ? (
         <>
           <p className={styles.note}>
-            {items.length} titles · {items.reduce((sum, item) => sum + item.unreadCount, 0)} unread
-            chapters
+            {items.length} {t('titles ·')} {items.reduce((sum, item) => sum + item.unreadCount, 0)}{' '}
+            {t('unread chapters')}
           </p>
           <VirtualGrid
             items={items}
             itemKey={(manga) => manga.id}
-            label="Library titles"
+            label={t('Library titles')}
             size={prefs.gridSize}
             render={(manga) => (
               <MangaCoverCard
@@ -286,25 +291,25 @@ export function LibraryScreen() {
         <CatalogEmpty
           title={
             snapshot?.mangas.length
-              ? 'No titles match this view'
-              : 'Your library starts with a story'
+              ? t('No titles match this view')
+              : t('Your library starts with a story')
           }
         >
           <p>
             {snapshot?.mangas.length
-              ? 'Try another category, search or filter.'
-              : 'Open Browse, choose a source, and add a manga to your library.'}
+              ? t('Try another category, search or filter.')
+              : t('Open Browse, choose a source, and add a manga to your library.')}
           </p>
         </CatalogEmpty>
       )}
       <CatalogHelp action={selecting ? 'Select cover' : 'Open manga'} />
       <Dialog
         open={dialog === 'filters'}
-        title="Library filters and layout"
+        title={t('Library filters and layout')}
         onClose={() => setDialog(null)}
         footer={
           <button type="button" className={styles.button} onClick={() => setDialog(null)}>
-            Done
+            {t('Done')}
           </button>
         }
       >
@@ -319,16 +324,16 @@ export function LibraryScreen() {
                 }
               />
               {key[0]?.toUpperCase()}
-              {key.slice(1)} only
+              {key.slice(1)} {t('only')}
             </label>
           ))}
           <p className={styles.note}>
-            Completed means the source marks publication completed or finished.
+            {t('Completed means the source marks publication completed or finished.')}
           </p>
           <label>
-            Cover size
+            {t('Cover size')}
             <input
-              aria-label="Library cover size"
+              aria-label={t('Library cover size')}
               type="range"
               min={100}
               max={260}
@@ -338,12 +343,15 @@ export function LibraryScreen() {
                 preferences.updateCategory(active, { gridSize: Number(event.target.value) })
               }
             />
-            <output>{prefs.gridSize}px</output>
+            <output>
+              {prefs.gridSize}
+              {t('px')}
+            </output>
           </label>
           <label>
-            Display mode
+            {t('Display mode')}
             <select
-              aria-label="Library display mode"
+              aria-label={t('Library display mode')}
               value={prefs.display}
               onChange={(event) =>
                 preferences.updateCategory(active, {
@@ -351,8 +359,8 @@ export function LibraryScreen() {
                 })
               }
             >
-              <option value="overlay">Title overlay</option>
-              <option value="cover">Cover only</option>
+              <option value="overlay">{t('Title overlay')}</option>
+              <option value="cover">{t('Cover only')}</option>
             </select>
           </label>
           <label className={styles.checkbox}>
@@ -361,7 +369,7 @@ export function LibraryScreen() {
               checked={preferences.hideEmpty}
               onChange={(event) => preferences.setHideEmpty(event.target.checked)}
             />
-            Hide empty categories
+            {t('Hide empty categories')}
           </label>
           <button
             type="button"
@@ -374,21 +382,21 @@ export function LibraryScreen() {
               })
             }
           >
-            Reset filters
+            {t('Reset filters')}
           </button>
         </div>
       </Dialog>
       {dialog === 'categories' ? <CategoryManager onClose={() => setDialog(null)} /> : null}
       {dialog === 'move' ? (
         <CategoryPicker
-          title="Move selected manga"
+          title={t('Move selected manga')}
           onClose={() => setDialog(null)}
           onSave={async (ids) => {
             await (await catalogApi()).assignCategories(selected, ids);
             await reloadLibrary();
             setSelected([]);
             setSelecting(false);
-            notify('Categories saved.');
+            notify(t('Categories saved.'));
           }}
         />
       ) : null}

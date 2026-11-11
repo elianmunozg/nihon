@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useLayoutEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 import type { DecodedPage } from './pages';
@@ -19,6 +20,7 @@ export function PageSurface({
   index: number;
   enhancement?: { upscaler: Upscaler; mode: UpscaleMode; sharpness: number; version: number };
 }) {
+  useMessages();
   const box = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const enhanced = useRef<HTMLCanvasElement>(null);
@@ -174,7 +176,7 @@ export function PageSurface({
       className={styles.pageSurface}
       style={size}
       role="img"
-      aria-label={`Page ${index + 1}`}
+      aria-label={t('Page {{value1}}', { value1: index + 1 })}
       data-page-ready={index + 1}
       data-upscaler="off"
     >

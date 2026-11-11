@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { firstVisibleRow, rowOffsets, virtualRange } from './virtual-window';
@@ -16,6 +17,7 @@ export function WindowedList<T>({
   render: (item: T, index: number) => ReactNode;
   rowHeight?: number | ((item: T) => number);
 }) {
+  useMessages();
   const viewport = useRef<HTMLDivElement>(null);
   const [scrollTop, setScrollTop] = useState(0);
   const [height, setHeight] = useState(520);
@@ -55,17 +57,17 @@ export function WindowedList<T>({
   return (
     <div className={styles.windowGroup}>
       {items.length > 12 ? (
-        <div className={styles.paging} aria-label={`${label} pages`}>
+        <div className={styles.paging} aria-label={t('{{value1}} pages', { value1: label })}>
           <button
             type="button"
             className={styles.button}
             disabled={range.top === 0}
             onClick={() => page(-1)}
           >
-            Previous rows
+            {t('Previous rows')}
           </button>
           <span>
-            {range.start + 1}–{range.end} of {items.length}
+            {range.start + 1}–{range.end} {t('of')} {items.length}
           </span>
           <button
             type="button"
@@ -73,7 +75,7 @@ export function WindowedList<T>({
             disabled={range.top + height >= range.total}
             onClick={() => page(1)}
           >
-            Next rows
+            {t('Next rows')}
           </button>
         </div>
       ) : null}

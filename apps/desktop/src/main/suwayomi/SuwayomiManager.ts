@@ -10,6 +10,8 @@ import type { ManagedExit, ManagedServer, ManagerDependencies, StatusUpdate } fr
 
 export interface SuwayomiManagerOptions {
   userDataDir: string;
+  dataDirectory?: string;
+  portOverride?: number;
   resourcesDir?: string;
   guardianPath?: string;
   archivePath?: string;
@@ -62,11 +64,11 @@ export class SuwayomiManager {
     this.#log = new RotatingLog(join(options.userDataDir, 'suwayomi', 'logs'));
     this.#dependencies = {
       provision: provisionDistribution,
-      choosePort: chooseLoopbackPort,
+      choosePort: () => chooseLoopbackPort(options.portOverride),
       launch: launchGuardedServer,
       probe: probeGraphQL,
       delay: abortableDelay,
-      prepareData: prepareDataDirectory,
+      prepareData: (userData) => prepareDataDirectory(userData, options.dataDirectory),
       ...options.dependencies,
     };
   }

@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { filterChapters, mangaError, previousChapterIds, resumeChapter } from '@nihon/api-client';
 import type {
@@ -31,6 +32,7 @@ const initialFilters: ChapterFilters = {
 };
 const noChapters: Chapter[] = [];
 export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }) {
+  useMessages();
   const [manga, setManga] = useState<MangaDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -133,7 +135,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
       const value = await (await catalogApi()).refreshManga(id, metadata, lifetime.current?.signal);
       setManga(value);
       await reloadLibrary(lifetime.current?.signal);
-      notify('Manga refreshed.');
+      notify(t('Manga refreshed.'));
     } catch (cause) {
       if (lifetime.current?.signal.aborted) return;
       setError(mangaError(cause));
@@ -152,7 +154,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
       setManga(await api.manga(id));
       await reloadLibrary();
       setSelected([]);
-      notify(`${ids.length} chapters updated.`);
+      notify(t('{{value1}} chapters updated.', { value1: ids.length }));
     } catch (cause) {
       setError(mangaError(cause));
       notify(mangaError(cause), 'error');
@@ -168,7 +170,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
         <label>
           <input
             type="checkbox"
-            aria-label={`Select chapter ${chapter.chapterNumber}`}
+            aria-label={t('Select chapter {{value1}}', { value1: chapter.chapterNumber })}
             checked={selected.includes(chapter.id)}
             disabled={busy}
             onChange={(event) =>
@@ -182,22 +184,24 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
         </label>
         <button type="button" className={styles.chapterTitle} onClick={() => setReader(chapter)}>
           <strong>
-            {chapter.chapterNumber >= 0 ? `Ch. ${chapter.chapterNumber} · ` : ''}
+            {chapter.chapterNumber >= 0
+              ? t('Ch. {{value1}} · ', { value1: chapter.chapterNumber })
+              : ''}
             {chapter.name}
           </strong>
           <span>
             {dateLabel(chapter.uploadDate)}
-            {chapter.scanlator ? ` · ${chapter.scanlator}` : ''}
+            {chapter.scanlator ? t(' · {{value1}}', { value1: chapter.scanlator }) : ''}
           </span>
         </button>
         <div className={styles.chapterBadges}>
           <span className={`${styles.badge} ${chapter.isRead ? styles.read : ''}`}>
-            {chapter.isRead ? 'Read' : 'Unread'}
+            {chapter.isRead ? t('Read') : t('Unread')}
           </span>
           <span className={styles.badge}>
-            {chapter.isDownloaded ? 'Downloaded' : 'Not downloaded'}
+            {chapter.isDownloaded ? t('Downloaded') : t('Not downloaded')}
           </span>
-          {chapter.isBookmarked ? <span className={styles.badge}>Bookmarked</span> : null}
+          {chapter.isBookmarked ? <span className={styles.badge}>{t('Bookmarked')}</span> : null}
           <button
             type="button"
             className={styles.button}
@@ -206,17 +210,20 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
               chapter.isDownloaded ||
               activity.queue.status.queue.some((item) => item.chapter.id === chapter.id)
             }
-            aria-label={`Download chapter ${chapter.chapterNumber}`}
+            aria-label={t('Download chapter {{value1}}', { value1: chapter.chapterNumber })}
             onClick={() => void enqueueDownloads([chapter.id])}
           >
-            Download
+            {t('Download')}
           </button>
         </div>
         <button
           type="button"
           className={styles.button}
           disabled={busy}
-          aria-label={`${chapter.isBookmarked ? 'Unbookmark' : 'Bookmark'} chapter ${chapter.chapterNumber}`}
+          aria-label={t('{{value1}} chapter {{value2}}', {
+            value1: chapter.isBookmarked ? 'Unbookmark' : 'Bookmark',
+            value2: chapter.chapterNumber,
+          })}
           onClick={() => void update([chapter.id], { isBookmarked: !chapter.isBookmarked })}
         >
           {chapter.isBookmarked ? '★' : '☆'}
@@ -225,7 +232,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
     );
   }
   return (
-    <div className={styles.screen} aria-label="Manga detail">
+    <div className={styles.screen} aria-label={t('Manga detail')}>
       <div className={styles.toolbar}>
         <button
           ref={back}
@@ -234,7 +241,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
           className={styles.button}
           onClick={() => navigateBack()}
         >
-          Back {reader ? 'to manga' : 'to collection'}
+          {t('Back')} {reader ? t('to manga') : t('to collection')}
         </button>
         {manga ? (
           <span className={styles.note}>{manga.source?.displayName ?? 'Source unavailable'}</span>
@@ -260,7 +267,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                 disabled={refreshing}
                 onClick={() => void refresh(true)}
               >
-                Retry
+                {t('Retry')}
               </button>
             </div>
           ) : null}
@@ -268,7 +275,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
             <SkeletonGrid />
           ) : manga ? (
             <>
-              <Panel className={styles.detailHero} label="Manga information">
+              <Panel className={styles.detailHero} label={t('Manga information')}>
                 <div className={styles.detailCover}>
                   <Cover manga={manga} />
                 </div>
@@ -277,15 +284,15 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                   <h2>{manga.title}</h2>
                   <dl>
                     <div>
-                      <dt>Author</dt>
+                      <dt>{t('Author')}</dt>
                       <dd>{manga.author || 'Unknown'}</dd>
                     </div>
                     <div>
-                      <dt>Artist</dt>
+                      <dt>{t('Artist')}</dt>
                       <dd>{manga.artist || 'Unknown'}</dd>
                     </div>
                     <div>
-                      <dt>Status</dt>
+                      <dt>{t('Status')}</dt>
                       <dd>{manga.status.replaceAll('_', ' ').toLowerCase()}</dd>
                     </div>
                   </dl>
@@ -303,7 +310,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                       disabled={membership.busy}
                       onClick={() => membership.request(manga)}
                     >
-                      {manga.inLibrary ? 'Remove from library' : 'Add to library'}
+                      {manga.inLibrary ? t('Remove from library') : t('Add to library')}
                     </button>
                     {manga.inLibrary ? (
                       <button
@@ -312,7 +319,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                         disabled={busy}
                         onClick={() => setCategoryDialog(true)}
                       >
-                        Edit categories
+                        {t('Edit categories')}
                       </button>
                     ) : null}
                     <button
@@ -323,25 +330,27 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                         if (next) setReader(next);
                       }}
                     >
-                      {next && !next.isRead && next.lastPageRead > 0 ? 'Resume' : 'Start reading'}
+                      {next && !next.isRead && next.lastPageRead > 0
+                        ? t('Resume')
+                        : t('Start reading')}
                     </button>
                   </div>
                   <p className={styles.note}>
                     {manga.categories.nodes.map((category) => category.name).join(' · ') ||
                       'No category'}
                   </p>
-                  <CurvedGauge value={progress} label="Chapters read" />
+                  <CurvedGauge value={progress} label={t('Chapters read')} />
                 </div>
               </Panel>
-              <Panel className={styles.description} label="Manga description">
+              <Panel className={styles.description} label={t('Manga description')}>
                 <details>
-                  <summary>Description</summary>
+                  <summary>{t('Description')}</summary>
                   <p>{manga.description || 'No description provided by this source.'}</p>
                 </details>
               </Panel>
               <div className={styles.toolbar}>
                 <h2 className={styles.sectionTitle}>
-                  Chapters <small>{chapters.length}</small>
+                  {t('Chapters')} <small>{chapters.length}</small>
                 </h2>
                 <div className={styles.actions}>
                   <button
@@ -349,7 +358,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     className={styles.button}
                     onClick={() => setFilterDialog(true)}
                   >
-                    Chapter filters
+                    {t('Chapter filters')}
                   </button>
                   <button
                     type="button"
@@ -357,7 +366,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     disabled={!chapters.length || !!activity.busy}
                     onClick={() => setDownloadDialog(true)}
                   >
-                    Download chapters
+                    {t('Download chapters')}
                   </button>
                   <button
                     type="button"
@@ -365,27 +374,27 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     disabled={refreshing || busy}
                     onClick={() => void refresh()}
                   >
-                    {refreshing ? 'Refreshing…' : 'Refresh chapters'}
+                    {refreshing ? t('Refreshing…') : t('Refresh chapters')}
                   </button>
                 </div>
               </div>
               <div className={styles.filters}>
                 <input
                   type="search"
-                  aria-label="Chapter search"
+                  aria-label={t('Chapter search')}
                   value={filters.search}
-                  placeholder="Find a chapter…"
+                  placeholder={t('Find a chapter…')}
                   onChange={(event) => changeFilter('search', event.target.value)}
                 />
                 <select
-                  aria-label="Chapter order"
+                  aria-label={t('Chapter order')}
                   value={filters.descending ? 'descending' : 'ascending'}
                   onChange={(event) =>
                     changeFilter('descending', event.target.value === 'descending')
                   }
                 >
-                  <option value="ascending">Oldest first</option>
-                  <option value="descending">Newest first</option>
+                  <option value="ascending">{t('Oldest first')}</option>
+                  <option value="descending">{t('Newest first')}</option>
                 </select>
                 <label className={styles.checkbox}>
                   <input
@@ -398,19 +407,25 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                       setSelected(event.target.checked ? filtered.map((chapter) => chapter.id) : [])
                     }
                   />
-                  Select visible results
+                  {t('Select visible results')}
                 </label>
               </div>
               {selected.length ? (
-                <div className={styles.selectionBar} role="toolbar" aria-label="Chapter actions">
-                  <span>{selected.length} selected</span>
+                <div
+                  className={styles.selectionBar}
+                  role="toolbar"
+                  aria-label={t('Chapter actions')}
+                >
+                  <span>
+                    {selected.length} {t('selected')}
+                  </span>
                   <button
                     type="button"
                     className={styles.button}
                     disabled={busy}
                     onClick={() => void update(selected, { isRead: true })}
                   >
-                    Mark read
+                    {t('Mark read')}
                   </button>
                   <button
                     type="button"
@@ -418,7 +433,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     disabled={busy}
                     onClick={() => void update(selected, { isRead: false })}
                   >
-                    Mark unread
+                    {t('Mark unread')}
                   </button>
                   <button
                     type="button"
@@ -428,7 +443,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                       void update(previousChapterIds(chapters, selected), { isRead: true })
                     }
                   >
-                    Mark previous as read
+                    {t('Mark previous as read')}
                   </button>
                   <button
                     type="button"
@@ -436,7 +451,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     disabled={busy}
                     onClick={() => void update(selected, { isBookmarked: true })}
                   >
-                    Bookmark
+                    {t('Bookmark')}
                   </button>
                   <button
                     type="button"
@@ -444,7 +459,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     disabled={busy}
                     onClick={() => setSelected([])}
                   >
-                    Clear selection
+                    {t('Clear selection')}
                   </button>
                 </div>
               ) : null}
@@ -452,25 +467,29 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                 <WindowedList
                   items={filtered}
                   itemKey={(chapter) => String(chapter.id)}
-                  label="Chapters"
+                  label={t('Chapters')}
                   rowHeight={112}
                   render={chapterRow}
                 />
               ) : (
                 <CatalogEmpty
-                  title={chapters.length ? 'No matching chapters' : 'No chapters available'}
+                  title={chapters.length ? t('No matching chapters') : t('No chapters available')}
                 >
                   <p>
                     {chapters.length
-                      ? 'Try another search or filter.'
-                      : 'Refresh the chapter list or check whether the source still offers this title.'}
+                      ? t('Try another search or filter.')
+                      : t(
+                          'Refresh the chapter list or check whether the source still offers this title.',
+                        )}
                   </p>
                 </CatalogEmpty>
               )}
             </>
           ) : (
-            <CatalogEmpty title="Manga unavailable">
-              <p>The manga may have been removed from this source. Use Retry to try again.</p>
+            <CatalogEmpty title={t('Manga unavailable')}>
+              <p>
+                {t('The manga may have been removed from this source. Use Retry to try again.')}
+              </p>
             </CatalogEmpty>
           )}
           <CatalogHelp action="Open chapter" />
@@ -478,11 +497,11 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
       )}
       <Dialog
         open={filterDialog && !reader}
-        title="Chapter filters"
+        title={t('Chapter filters')}
         onClose={() => setFilterDialog(false)}
         footer={
           <button type="button" className={styles.button} onClick={() => setFilterDialog(false)}>
-            Done
+            {t('Done')}
           </button>
         }
       >
@@ -495,7 +514,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                 onChange={(event) => changeFilter(key, event.target.checked)}
               />
               {key[0]?.toUpperCase()}
-              {key.slice(1)} only
+              {key.slice(1)} {t('only')}
             </label>
           ))}
           <button
@@ -503,24 +522,25 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
             className={styles.button}
             onClick={() => setFilters(initialFilters)}
           >
-            Reset chapter filters
+            {t('Reset chapter filters')}
           </button>
         </div>
       </Dialog>
       <Dialog
         open={downloadDialog && !reader}
-        title="Download chapters"
+        title={t('Download chapters')}
         onClose={() => setDownloadDialog(false)}
         footer={
           <button type="button" className={styles.button} onClick={() => setDownloadDialog(false)}>
-            Done
+            {t('Done')}
           </button>
         }
       >
         <div className={styles.filterFields}>
           <p className={styles.note}>
-            Saved and queued chapters are skipped. Downloads are kept by your local service for
-            offline reading.
+            {t(
+              'Saved and queued chapters are skipped. Downloads are kept by your local service for offline reading.',
+            )}
           </p>
           <button
             type="button"
@@ -532,13 +552,14 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
               })
             }
           >
-            Download selection ({selected.length})
+            {t('Download selection (')}
+            {selected.length})
           </button>
           <label className={styles.checkbox}>
-            Next unread chapters{' '}
+            {t('Next unread chapters')}{' '}
             <input
               type="number"
-              aria-label="Next unread download count"
+              aria-label={t('Next unread download count')}
               min={1}
               max={1000}
               value={nextCount}
@@ -571,7 +592,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
               })
             }
           >
-            Download next {nextCount} unread
+            {t('Download next')} {nextCount} {t('unread')}
           </button>
           <button
             type="button"
@@ -583,7 +604,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
               })
             }
           >
-            Download all chapters
+            {t('Download all chapters')}
           </button>
           {activity.error ? (
             <p role="alert" className={styles.error}>
@@ -594,7 +615,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
       </Dialog>
       {categoryDialog && manga ? (
         <CategoryPicker
-          title="Edit manga categories"
+          title={t('Edit manga categories')}
           selected={manga.categories.nodes.map((category) => category.id)}
           onClose={() => setCategoryDialog(false)}
           onSave={async (ids) => {
@@ -602,7 +623,7 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
             await api.assignCategories([id], ids);
             setManga(await api.manga(id));
             await reloadLibrary();
-            notify('Categories saved.');
+            notify(t('Categories saved.'));
           }}
         />
       ) : null}

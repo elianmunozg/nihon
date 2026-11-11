@@ -5,6 +5,7 @@ import { useAppearance } from '../store';
 import { useAudioExperience } from './experience-context';
 import { useExperience } from './preferences';
 import styles from './experience.module.css';
+import { useAppSettings } from '../settings/preferences';
 
 function FrozenGif({
   url,
@@ -112,7 +113,8 @@ export function Backdrop() {
   const { pack, screen, previewContext } = useAudioExperience();
   const { wallpaper } = useExperience();
   const { simpleMode } = useAppearance();
-  const reduced = useReducedMotion();
+  const systemReduced = useReducedMotion();
+  const reduced = useAppSettings((state) => state.value.reducedMotion) || systemReduced;
   const [focused, setFocused] = useState(true);
   const [failedWallpaper, setFailedWallpaper] = useState<string | null>(null);
   const video = useRef<HTMLVideoElement>(null);

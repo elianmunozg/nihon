@@ -3,11 +3,13 @@ import { constants } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 
-export async function chooseLoopbackPort(): Promise<number> {
+export async function chooseLoopbackPort(port = 0): Promise<number> {
+  if (!Number.isInteger(port) || port < 0 || port > 65535)
+    throw new Error('Invalid local server port.');
   return new Promise((resolve, reject) => {
     const listener = createServer();
     listener.once('error', reject);
-    listener.listen(0, '127.0.0.1', () => {
+    listener.listen(port, '127.0.0.1', () => {
       const address = listener.address();
       if (!address || typeof address === 'string') {
         listener.close();
@@ -19,8 +21,11 @@ export async function chooseLoopbackPort(): Promise<number> {
   });
 }
 
-export async function prepareDataDirectory(userDataDir: string): Promise<string> {
-  const directory = join(userDataDir, 'suwayomi', 'data');
+export async function prepareDataDirectory(
+  userDataDir: string,
+  override?: string,
+): Promise<string> {
+  const directory = override ?? join(userDataDir, 'suwayomi', 'data');
   await mkdir(directory, { recursive: true });
   await access(directory, constants.W_OK);
   // Initialize only; subsequent user settings (including extension stores) must survive.

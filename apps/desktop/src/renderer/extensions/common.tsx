@@ -1,6 +1,15 @@
+import { t, useMessages } from '@nihon/ui';
 import { useState } from 'react';
 import type { NihonApi } from '@nihon/api-client';
-import { Dialog, HelpBar, Icon, Toast, useFocusNavigation } from '@nihon/ui';
+import {
+  controlPrompt,
+  useControls,
+  Dialog,
+  HelpBar,
+  Icon,
+  Toast,
+  useFocusNavigation,
+} from '@nihon/ui';
 import { languageName } from './api';
 import styles from './extensions.module.css';
 
@@ -13,6 +22,7 @@ export function MediaIcon({
   path: string;
   name: string;
 }) {
+  useMessages();
   const [failed, setFailed] = useState(false);
   let url: string | null = null;
   try {
@@ -27,7 +37,7 @@ export function MediaIcon({
           loading="lazy"
           decoding="async"
           src={url}
-          alt={`${name} icon`}
+          alt={t('{{value1}} icon', { value1: name })}
           onError={() => setFailed(true)}
         />
       ) : (
@@ -50,27 +60,30 @@ export function LanguageDialog({
   onChange: (languages: string[]) => void;
   onClose: () => void;
 }) {
+  useMessages();
   return (
     <Dialog
       open={open}
-      title="Filter languages"
+      title={t('Filter languages')}
       onClose={onClose}
       footer={
         <button type="button" className={`${styles.button} ${styles.primary}`} onClick={onClose}>
-          Done
+          {t('Done')}
         </button>
       }
     >
-      <p className={styles.note}>Choose any languages. No selection includes every language.</p>
+      <p className={styles.note}>
+        {t('Choose any languages. No selection includes every language.')}
+      </p>
       <button type="button" className={styles.button} onClick={() => onChange([])}>
-        All languages
+        {t('All languages')}
       </button>
       <div className={styles.languageGrid}>
         {languages.map((language) => (
           <label key={language} className={styles.checkbox}>
             <input
               type="checkbox"
-              aria-label={`Language ${languageName(language)}`}
+              aria-label={t('Language {{value1}}', { value1: languageName(language) })}
               checked={selected.includes(language)}
               onChange={(event) =>
                 onChange(
@@ -92,12 +105,14 @@ export function LanguageDialog({
 }
 
 export function ContextHelp({ action }: { action: string }) {
+  useMessages();
   const { device } = useFocusNavigation();
+  const controls = useControls();
   return (
     <div className={styles.contextHelp}>
       <HelpBar />
       <span className={styles.focusedAction}>
-        <kbd>{device === 'gamepad' ? 'A' : '↵'}</kbd> {action}
+        <kbd>{controlPrompt('confirm', device === 'gamepad', controls)}</kbd> {action}
       </span>
     </div>
   );
@@ -110,6 +125,7 @@ export function Notice({
   notice: { message: string; tone: 'success' | 'error' } | null;
   dismiss: () => void;
 }) {
+  useMessages();
   return notice ? (
     <div className={styles.notice}>
       <Toast message={notice.message} tone={notice.tone} onDismiss={dismiss} />

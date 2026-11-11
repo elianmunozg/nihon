@@ -1,4 +1,5 @@
 import { mkdtemp, rm } from 'node:fs/promises';
+import { onboardedProfile } from '../support/profile';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +10,7 @@ import { fixtureExtension, fixtureRepositoryUrl, mockExtensionApi } from '../sup
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
 async function launch(profile: string) {
+  await onboardedProfile(profile);
   const env: Record<string, string> = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string',

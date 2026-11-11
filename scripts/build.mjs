@@ -5,8 +5,10 @@ import { resolve } from 'node:path';
 import { cp, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { root, viteConfig } from './paths.mjs';
+import { generateLicenses } from './licenses.mjs';
 
 export async function buildDesktop() {
+  await generateLicenses();
   await buildElectron({
     absWorkingDir: root,
     entryPoints: {
@@ -39,6 +41,11 @@ export async function buildDesktop() {
   await cp(
     resolve(bootstrapRoot, 'classes'),
     resolve(root, 'apps/desktop/dist-electron/bootstrap'),
+    { recursive: true },
+  );
+  await cp(
+    resolve(root, 'apps/desktop/src/main/notices'),
+    resolve(root, 'apps/desktop/dist-electron/notices'),
     { recursive: true },
   );
 }

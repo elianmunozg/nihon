@@ -1,4 +1,5 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { onboardedProfile } from '../support/profile';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -25,6 +26,7 @@ async function removeProfile(profile: string): Promise<void> {
 }
 
 async function launch(profile: string, cold = false): Promise<ElectronApplication> {
+  await onboardedProfile(profile);
   const env: Record<string, string> = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string',
@@ -161,7 +163,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
       page.getByRole('navigation', { name: 'Main menu' }).getByRole('button'),
     ).toHaveCount(7);
     const info = await page.evaluate(() => window.nihon.app.getInfo());
-    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M7' });
+    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M8' });
     expect(info.platform).toBe(process.platform);
 
     const rendererGlobals = await page.evaluate(() => ({
@@ -174,6 +176,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
       process: 'undefined',
       bridgeKeys: [
         'app',
+        'backups',
         'downloads',
         'library',
         'packs',
@@ -211,6 +214,10 @@ test('built Electron provisions a cold runtime and opens the live service and me
     await page.keyboard.press('ArrowUp');
     await expect(menu.getByRole('button', { name: 'Settings', exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Theme', exact: true })
+      .click();
     await expect(page.getByRole('switch', { name: 'Simple mode' })).toBeVisible();
 
     for (const name of ['Updates', 'History', 'Downloads']) {
@@ -222,6 +229,10 @@ test('built Electron provisions a cold runtime and opens the live service and me
       page.getByText('Add a repository URL to see extensions', { exact: true }),
     ).toBeVisible();
     await openMenu(page, 'Settings');
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'About', exact: true })
+      .click();
     await expect(page.getByText('v0.1.0-dev.0', { exact: true })).toBeVisible();
 
     // A renderer cannot open an external browser window through Electron.
@@ -252,6 +263,10 @@ test('appearance survives a full desktop restart and supports the minimum window
     let page = await app.firstWindow();
     await enterMenu(page);
     await openMenu(page, 'Settings');
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Theme', exact: true })
+      .click();
     await page.getByRole('switch', { name: 'Simple mode' }).click();
     await expect(page.getByRole('switch', { name: 'Simple mode' })).toBeChecked();
     const slider = page.getByRole('slider', { name: 'Interface scale' });
@@ -265,6 +280,10 @@ test('appearance survives a full desktop restart and supports the minimum window
     page = await app.firstWindow();
     await enterMenu(page);
     await openMenu(page, 'Settings');
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Theme', exact: true })
+      .click();
     await expect(page.getByRole('switch', { name: 'Simple mode' })).toBeChecked();
     await expect(page.getByRole('slider', { name: 'Interface scale' })).toHaveValue('150');
     await app.evaluate(({ BrowserWindow }) => {
@@ -273,8 +292,21 @@ test('appearance survives a full desktop restart and supports the minimum window
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.getByRole('switch', { name: 'Simple mode' }).scrollIntoViewIfNeeded();
     await expect(page.getByRole('switch', { name: 'Simple mode' })).toBeInViewport();
+    const overflow = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>('body *')]
+        .filter((element) => element.getBoundingClientRect().right > innerWidth + 1)
+        .slice(0, 12)
+        .map((element) => ({
+          tag: element.tagName,
+          className: element.className,
+          right: element.getBoundingClientRect().right,
+          width: element.getBoundingClientRect().width,
+          text: element.textContent?.slice(0, 70),
+        })),
+    );
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      JSON.stringify(overflow),
     ).toBe(true);
     await page.screenshot({
       path: testInfo.outputPath('settings-150-percent.png'),
@@ -334,6 +366,10 @@ test('a generated personal pack plays, maps sounds, displays wallpaper and persi
     let page = await app.firstWindow();
     await enterMenu(page);
     await openMenu(page, 'Settings');
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Audio', exact: true })
+      .click();
     await page.getByLabel('Audio pack', { exact: true }).selectOption('Test Pack');
     await expect(page.getByText('Test Pack is ready.', { exact: true })).toBeVisible();
     await page.getByText('Audio diagnostics', { exact: true }).click();
@@ -366,7 +402,10 @@ test('a generated personal pack plays, maps sounds, displays wallpaper and persi
     await expect
       .poll(async () => JSON.parse(await diagnostics.innerText()).lastPlayed as string)
       .toBe('error');
-    await page.getByRole('tab', { name: 'Audio', exact: true }).click();
+    await page
+      .getByRole('tablist', { name: 'Audio sections' })
+      .getByRole('tab', { name: 'Audio', exact: true })
+      .click();
     const music = page.getByRole('slider', { name: 'Music volume', exact: true });
     await music.focus();
     await page.keyboard.press('Home');
@@ -384,6 +423,10 @@ test('a generated personal pack plays, maps sounds, displays wallpaper and persi
     page = await app.firstWindow();
     await enterMenu(page);
     await openMenu(page, 'Settings');
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Audio', exact: true })
+      .click();
     await expect(page.getByLabel('Audio pack', { exact: true })).toHaveValue('Test Pack');
     await expect(page.getByRole('slider', { name: 'Music volume', exact: true })).toHaveValue('30');
     await expect(page.getByLabel('page-turn sound', { exact: true })).toBeChecked();
@@ -418,17 +461,25 @@ test('standard gamepad navigation opens commands, switches tabs and closes the g
     await controllerButton(page, 1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Library.');
     await openMenu(page, 'Settings');
-    await page.getByRole('tab', { name: 'Audio', exact: true }).focus();
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Audio', exact: true })
+      .click();
+    await page
+      .getByRole('tablist', { name: 'Audio sections' })
+      .getByRole('tab', { name: 'Audio', exact: true })
+      .focus();
     await controllerButton(page, 5);
     await expect(page.getByRole('tab', { name: 'Sound Mapper', exact: true })).toHaveAttribute(
       'aria-selected',
       'true',
     );
     await controllerButton(page, 1);
-    await expect(page.getByRole('tab', { name: 'Audio', exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(
+      page
+        .getByRole('tablist', { name: 'Audio sections' })
+        .getByRole('tab', { name: 'Audio', exact: true }),
+    ).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('button', { name: 'Component gallery', exact: true }).click();
     await controllerButton(page, 1);
     await expect(page).not.toHaveURL(/#\/demo$/);

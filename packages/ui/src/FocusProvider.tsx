@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { FocusNavigationContext } from './focus-context';
 import { gamepadActions, GamepadRepeater, nearestFocusIndex, wrapIndex } from './focus-model';
 import type { Direction, InputDevice, NavigationAction, UiSoundEvent } from './focus-model';
+import { getControls, KEY_BINDINGS, matchedBinding } from './controls';
 
 const controlSelector =
   'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])';
@@ -144,9 +145,9 @@ export function FocusProvider({
       candidates[next]?.focus();
     };
     const tabs = (step: -1 | 1) => {
-      const group = [...scope().querySelectorAll<HTMLElement>('[data-tab-group]')]
-        .filter(visible)
-        .at(-1);
+      const group =
+        document.activeElement?.closest<HTMLElement>('[data-tab-group]') ??
+        [...scope().querySelectorAll<HTMLElement>('[data-tab-group]')].filter(visible).at(-1);
       if (!group) return;
       const options = [...group.querySelectorAll<HTMLButtonElement>('[role="tab"]:not(:disabled)')];
       const current = options.findIndex((item) => item.getAttribute('aria-selected') === 'true');
@@ -193,25 +194,65 @@ export function FocusProvider({
     const poll = (now: number) => {
       if (document.hasFocus()) {
         const pad = navigator.getGamepads?.().find((item) => item?.connected);
-        const actions = pad ? gamepadActions(pad) : [];
-        for (const action of repeater.update(actions, now)) perform(action);
+        const config = getControls();
+        const actions = pad ? gamepadActions(pad, config) : [];
+        for (const action of repeater.update(actions, now, config.sensitivity)) perform(action);
       } else repeater.update([], now);
       animationFrame = requestAnimationFrame(poll);
     };
     const keydown = (event: KeyboardEvent) => {
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target instanceof Element && event.target.closest('[data-binding-capture]')) return;
       selectDevice('keyboard');
+      const editing =
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLTextAreaElement ||
+        event.target instanceof HTMLSelectElement ||
+        (event.target instanceof HTMLElement && event.target.isContentEditable);
+      const config = getControls(),
+        readerScope = scope() === document && !!document.querySelector('[data-reader-root]');
+      const binding = matchedBinding(config, event, readerScope ? 'reader' : 'menu');
+      if (binding === 'fullscreen') {
+        event.preventDefault();
+        window.dispatchEvent(new Event('nihon:fullscreen'));
+        return;
+      }
+      const readerKey = binding?.startsWith('reader')
+        ? KEY_BINDINGS.find((entry) => entry[0] === binding)?.[3]
+        : undefined;
+      const canonical = readerKey === 'Space' ? ' ' : readerKey;
       if (
         scope() === document &&
+        !editing &&
         !window.dispatchEvent(
-          new CustomEvent('nihon:reader-key', { detail: event, cancelable: true }),
+          new CustomEvent('nihon:reader-key', {
+            detail: canonical
+              ? {
+                  key: canonical,
+                  target: event.target,
+                  shiftKey: event.shiftKey,
+                  altKey: false,
+                  ctrlKey: false,
+                  metaKey: false,
+                }
+              : binding === 'back'
+                ? event
+                : {
+                    key: '',
+                    target: event.target,
+                    shiftKey: false,
+                    altKey: false,
+                    ctrlKey: false,
+                    metaKey: false,
+                  },
+            cancelable: true,
+          }),
         )
       ) {
         event.preventDefault();
         return;
       }
       if (
-        ['x', 'y'].includes(event.key.toLowerCase()) &&
+        (binding === 'secondary' || binding === 'filters') &&
         scope() === document &&
         !(
           event.target instanceof HTMLInputElement ||
@@ -221,22 +262,22 @@ export function FocusProvider({
         )
       ) {
         const action = new CustomEvent('nihon:catalog-action', {
-          detail: event.key.toLowerCase() === 'x' ? 'secondary' : 'filters',
+          detail: binding,
           cancelable: true,
         });
         window.dispatchEvent(action);
         if (action.defaultPrevented) event.preventDefault();
         return;
       }
-      if (event.key === 'Escape') {
+      if (binding === 'back') {
         event.preventDefault();
         event.stopPropagation();
         back();
         return;
       }
-      if (event.key === 'PageUp' || event.key === 'PageDown') {
+      if (binding === 'previousTab' || binding === 'nextTab') {
         event.preventDefault();
-        tabs(event.key === 'PageDown' ? 1 : -1);
+        tabs(binding === 'nextTab' ? 1 : -1);
         return;
       }
       if (event.key === 'Tab' && scope() !== document) {
@@ -248,9 +289,14 @@ export function FocusProvider({
         }
         return;
       }
-      const direction = (
-        { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' } as const
-      )[event.key as 'ArrowUp'];
+      if (binding === 'confirm' && !editing && event.key !== 'Enter') {
+        event.preventDefault();
+        perform('confirm');
+        return;
+      }
+      const direction = ['up', 'down', 'left', 'right'].includes(binding ?? '')
+        ? (binding as Direction)
+        : undefined;
       if (!direction) return;
       if (
         event.target instanceof HTMLInputElement ||

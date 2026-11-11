@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { _electron as electron, expect, test } from '@playwright/test';
 import type { ElectronApplication, Page } from '@playwright/test';
 import { createCatalogState, mockCatalogApi } from '../support/catalog-api';
+import { onboardedProfile } from '../support/profile';
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 async function removeProfile(profile: string) {
   const target = resolve(profile);
@@ -13,6 +14,7 @@ async function removeProfile(profile: string) {
   await rm(target, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 }
 async function launch(profile: string) {
+  await onboardedProfile(profile);
   const env: Record<string, string> = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string',

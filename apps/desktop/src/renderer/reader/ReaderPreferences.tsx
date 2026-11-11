@@ -1,50 +1,59 @@
+import { t, useMessages } from '@nihon/ui';
 import { Dialog } from '@nihon/ui';
 import type { ReaderPreferences as Preferences } from './preferences';
-import { useReaderSettings } from './preferences';
+import { parseReaderPreferences, useReaderSettings } from './preferences';
 import { useExperience } from '../audio/preferences';
 import styles from './reader.module.css';
 export function ReaderPreferencesDialog({
   mangaId,
   preferences,
   onClose,
+  globalOnly = false,
 }: {
   mangaId: number;
   preferences: Preferences;
   onClose(): void;
+  globalOnly?: boolean;
 }) {
+  useMessages();
   const store = useReaderSettings();
   const experience = useExperience();
-  const update = (patch: Partial<Preferences>) => store.update(mangaId, patch);
+  const update = (patch: Partial<Preferences>) =>
+    globalOnly
+      ? useReaderSettings.setState({
+          global: parseReaderPreferences({ ...store.global, ...patch }),
+        })
+      : store.update(mangaId, patch);
   return (
     <Dialog
       open
-      title="Reader preferences"
+      title={t('Reader preferences')}
       onClose={onClose}
       footer={
         <button type="button" onClick={onClose}>
-          Done
+          {t('Done')}
         </button>
       }
     >
       <div className={styles.preferences}>
         <label>
-          Upscaling
+          {t('Upscaling')}
           <select
-            aria-label="Upscaling"
+            aria-label={t('Upscaling')}
             value={preferences.upscaleMode}
             onChange={(event) =>
               update({ upscaleMode: event.target.value as Preferences['upscaleMode'] })
             }
           >
-            <option value="off">Off</option>
-            <option value="fast">Fast</option>
-            <option value="quality">Quality</option>
+            <option value="off">{t('Off')}</option>
+            <option value="fast">{t('Fast')}</option>
+            <option value="quality">{t('Quality')}</option>
           </select>
         </label>
         <label>
-          Sharpness
+          {t('Sharpness')}
           <input
-            aria-label="Upscale sharpness"
+            aria-label={t('Upscale sharpness')}
             type="range"
             min={0}
             max={100}
@@ -54,84 +63,89 @@ export function ReaderPreferencesDialog({
           <output>{Math.round(preferences.sharpness * 100)}%</output>
         </label>
         <p>
-          Visible pages use GPU shaders when available. Originals stay readable during processing.
+          {t(
+            'Visible pages use GPU shaders when available. Originals stay readable during processing.',
+          )}
         </p>
         <label>
           <input type="checkbox" disabled />
-          AI upscaling (beta)
+          {t('AI upscaling (beta)')}
         </label>
-        <p>Not available in this version.</p>
-        <label>
-          <input
-            type="checkbox"
-            checked={Boolean(store.manga[mangaId])}
-            onChange={(event) => store.override(mangaId, event.target.checked)}
-          />
-          Use preferences only for this manga
-        </label>
+        <p>{t('Not available in this version.')}</p>
+        {!globalOnly ? (
+          <label>
+            <input
+              type="checkbox"
+              checked={Boolean(store.manga[mangaId])}
+              onChange={(event) => store.override(mangaId, event.target.checked)}
+            />
+            {t('Use preferences only for this manga')}
+          </label>
+        ) : null}
         <p>
-          {store.manga[mangaId]
-            ? 'Editing a saved copy for this manga.'
-            : 'Editing global reader defaults.'}
+          {!globalOnly && store.manga[mangaId]
+            ? t('Editing a saved copy for this manga.')
+            : t('Editing global reader defaults.')}
         </p>
         <label>
-          Reading style
+          {t('Reading style')}
           <select
-            aria-label="Reading style"
+            aria-label={t('Reading style')}
             value={preferences.style}
             onChange={(event) => update({ style: event.target.value as Preferences['style'] })}
           >
-            <option value="strip">Long Strip</option>
-            <option value="single">Single Page</option>
-            <option value="double">Double Page</option>
-            <option value="plus">Double Page · first alone</option>
+            <option value="strip">{t('Long Strip')}</option>
+            <option value="single">{t('Single Page')}</option>
+            <option value="double">{t('Double Page')}</option>
+            <option value="plus">{t('Double Page · first alone')}</option>
           </select>
         </label>
         <p>
-          First alone: page 1 stands alone, followed by 2–3, 4–5. Landscape pages stand alone in
-          both double modes.
+          {t(
+            'First alone: page 1 stands alone, followed by 2–3, 4–5. Landscape pages stand alone in both double modes.',
+          )}
         </p>
         <label>
-          Reading direction
+          {t('Reading direction')}
           <select
-            aria-label="Reading direction"
+            aria-label={t('Reading direction')}
             value={preferences.direction}
             onChange={(event) =>
               update({ direction: event.target.value as Preferences['direction'] })
             }
           >
-            <option value="ltr">Left to Right</option>
-            <option value="rtl">Right to Left</option>
+            <option value="ltr">{t('Left to Right')}</option>
+            <option value="rtl">{t('Right to Left')}</option>
           </select>
         </label>
         <label>
-          Image fit
+          {t('Image fit')}
           <select
-            aria-label="Image fit"
+            aria-label={t('Image fit')}
             value={preferences.fit}
             onChange={(event) => update({ fit: event.target.value as Preferences['fit'] })}
           >
-            <option value="width">Fit Width</option>
-            <option value="height">Fit Height</option>
-            <option value="screen">Fit Screen</option>
-            <option value="original">Original size</option>
+            <option value="width">{t('Fit Width')}</option>
+            <option value="height">{t('Fit Height')}</option>
+            <option value="screen">{t('Fit Screen')}</option>
+            <option value="original">{t('Original size')}</option>
           </select>
         </label>
         <label>
-          Top bar mode
+          {t('Top bar mode')}
           <select
-            aria-label="Top bar mode"
+            aria-label={t('Top bar mode')}
             value={preferences.bar}
             onChange={(event) => update({ bar: event.target.value as Preferences['bar'] })}
           >
-            <option value="sticky">Sticky · auto-hide</option>
-            <option value="simple">Simple · always visible</option>
+            <option value="sticky">{t('Sticky · auto-hide')}</option>
+            <option value="simple">{t('Simple · always visible')}</option>
           </select>
         </label>
         <label>
-          Image gap
+          {t('Image gap')}
           <input
-            aria-label="Image gap"
+            aria-label={t('Image gap')}
             type="range"
             min={0}
             max={64}
@@ -139,12 +153,15 @@ export function ReaderPreferencesDialog({
             value={preferences.gap}
             onChange={(event) => update({ gap: Number(event.target.value) })}
           />
-          <output>{preferences.gap}px</output>
+          <output>
+            {preferences.gap}
+            {t('px')}
+          </output>
         </label>
         <label>
-          Preload pages
+          {t('Preload pages')}
           <input
-            aria-label="Preload pages"
+            aria-label={t('Preload pages')}
             type="number"
             min={0}
             max={12}
@@ -158,12 +175,12 @@ export function ReaderPreferencesDialog({
             checked={preferences.dark}
             onChange={(event) => update({ dark: event.target.checked })}
           />
-          Dark background
+          {t('Dark background')}
         </label>
         <label>
-          Background color
+          {t('Background color')}
           <input
-            aria-label="Reader background color"
+            aria-label={t('Reader background color')}
             type="color"
             value={preferences.background}
             onChange={(event) => update({ background: event.target.value })}
@@ -175,21 +192,21 @@ export function ReaderPreferencesDialog({
             checked={preferences.pageTurnSound}
             onChange={(event) => update({ pageTurnSound: event.target.checked })}
           />
-          Page-turn sound
+          {t('Page-turn sound')}
         </label>
-        <p>Uses your pack’s pageTurn effect, or cursorMove at 15% volume.</p>
+        <p>{t('Uses your pack’s pageTurn effect, or cursorMove at 15% volume.')}</p>
         <label>
           <input
             type="checkbox"
             checked={preferences.autoAdvance}
             onChange={(event) => update({ autoAdvance: event.target.checked })}
           />
-          Auto-advance from chapter transition
+          {t('Auto-advance from chapter transition')}
         </label>
         <label>
-          Reader music volume
+          {t('Reader music volume')}
           <input
-            aria-label="Reader music volume"
+            aria-label={t('Reader music volume')}
             type="range"
             min={0}
             max={100}
@@ -205,7 +222,7 @@ export function ReaderPreferencesDialog({
             checked={experience.audio.readerMusicMuted}
             onChange={(event) => experience.setAudio({ readerMusicMuted: event.target.checked })}
           />
-          Mute music in reader
+          {t('Mute music in reader')}
         </label>
       </div>
     </Dialog>

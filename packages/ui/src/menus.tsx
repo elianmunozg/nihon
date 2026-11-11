@@ -1,3 +1,4 @@
+import { t, useMessages } from './i18n';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
@@ -17,6 +18,7 @@ export function CommandList<T extends string>({
   onChange: (id: T) => void;
   label?: string;
 }) {
+  useMessages();
   const [focused, setFocused] = useState<T | null>(null);
   const reduced = useReducedMotion();
   const id = useId();
@@ -43,9 +45,12 @@ export function CommandList<T extends string>({
             />
           )}
           {item.icon ? <Icon name={item.icon} size={22} /> : null}
-          <span>{item.label}</span>
+          <span>{t(item.label)}</span>
           {item.badge ? (
-            <span className={styles.commandBadge} aria-label={`${item.badge} new chapters`}>
+            <span
+              className={styles.commandBadge}
+              aria-label={t('{{value1}} new chapters', { value1: item.badge })}
+            >
               {item.badge > 999 ? '999+' : item.badge}
             </span>
           ) : null}
@@ -76,6 +81,7 @@ export function InfoPanel({
   children: ReactNode;
   className?: string;
 }) {
+  useMessages();
   return (
     <Panel label={title} className={`${styles.infoPanel} ${className ?? ''}`}>
       {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
@@ -86,6 +92,7 @@ export function InfoPanel({
 }
 
 export function CurvedGauge({ value, label }: { value: number; label: string }) {
+  useMessages();
   const bounded = Number.isFinite(value) ? Math.min(100, Math.max(0, value)) : 0;
   return (
     <div
@@ -120,11 +127,12 @@ export function TabBar<T extends string>({
   onChange,
   label = 'Sections',
 }: {
-  tabs: readonly { id: T; label: string }[];
+  tabs: readonly { id: T; label: string; translate?: boolean }[];
   value: T;
   onChange: (id: T) => void;
   label?: string;
 }) {
+  useMessages();
   const { emit } = useFocusNavigation();
   return (
     <div className={styles.tabBar} role="tablist" aria-label={label} data-tab-group>
@@ -141,7 +149,7 @@ export function TabBar<T extends string>({
             onChange(tab.id);
           }}
         >
-          {tab.label}
+          {tab.translate === false ? tab.label : t(tab.label)}
         </button>
       ))}
     </div>
@@ -161,6 +169,7 @@ export function Dialog({
   onClose: () => void;
   footer?: ReactNode;
 }) {
+  useMessages();
   const id = useId();
   const container = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -219,7 +228,7 @@ export function Dialog({
               <h2 id={id}>{title}</h2>
               <button
                 type="button"
-                aria-label="Close dialog"
+                aria-label={t('Close dialog')}
                 data-no-confirm-sound
                 onClick={() => {
                   emit('cancel');
@@ -247,6 +256,7 @@ export function Toast({
   onDismiss?: () => void;
   tone?: 'success' | 'error';
 }) {
+  useMessages();
   const reduced = useReducedMotion();
   return (
     <motion.div
@@ -259,9 +269,9 @@ export function Toast({
       transition={{ duration: reduced ? 0 : 0.18 }}
     >
       <Icon name={tone === 'error' ? 'moon' : 'check'} size={20} />
-      <span>{message}</span>
+      <span>{t(message)}</span>
       {onDismiss ? (
-        <button type="button" onClick={onDismiss} aria-label="Dismiss notification">
+        <button type="button" onClick={onDismiss} aria-label={t('Dismiss notification')}>
           ×
         </button>
       ) : null}
@@ -284,6 +294,7 @@ export function LoadingScreen({
   message?: string;
   tips?: readonly string[];
 }) {
+  useMessages();
   const [tip, setTip] = useState(0);
   useEffect(() => {
     const timer = window.setInterval(
@@ -297,12 +308,12 @@ export function LoadingScreen({
       <div className={styles.loadingEmblem} aria-hidden="true">
         <Icon name="star" size={36} />
       </div>
-      <h2>{title}</h2>
-      <p>{message}</p>
+      <h2>{t(title)}</h2>
+      <p>{t(message)}</p>
       <div className={styles.loadingTrack}>
         <span />
       </div>
-      <p className={styles.loadingTip}>{tips[tip] ?? tips[0]}</p>
+      <p className={styles.loadingTip}>{t(tips[tip] ?? tips[0] ?? '')}</p>
     </div>
   );
 }

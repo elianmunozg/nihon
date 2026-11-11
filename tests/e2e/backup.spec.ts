@@ -101,8 +101,10 @@ test('native export, validation warning, safety backup and restore are reviewabl
       .getByRole('navigation', { name: 'Main menu' })
       .getByRole('button', { name: 'Settings', exact: true })
       .click();
-    if (await page.getByRole('tab', { name: 'Backup', exact: true }).count())
-      await page.getByRole('tab', { name: 'Backup', exact: true }).click();
+    await page
+      .getByRole('tablist', { name: 'Settings sections' })
+      .getByRole('tab', { name: 'Backup', exact: true })
+      .click();
     await page.getByRole('button', { name: 'Create backup', exact: true }).click();
     await expect.poll(() => readFile(out).catch(() => null)).toEqual(bytes);
     await page.getByRole('button', { name: 'Choose backup to validate…', exact: true }).click();

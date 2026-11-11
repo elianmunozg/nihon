@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import {
@@ -14,6 +15,7 @@ import {
 import styles from './demo.module.css';
 
 export function DemoScreen() {
+  useMessages();
   const [command, setCommand] = useState('explore');
   const [tab, setTab] = useState('panels');
   const [dialog, setDialog] = useState(false);
@@ -22,8 +24,9 @@ export function DemoScreen() {
   return (
     <div className={styles.gallery}>
       <p className={styles.note}>
-        An interactive gallery of original Nihon components. Values below are demonstration
-        examples.
+        {t(
+          'An interactive gallery of original Nihon components. Values below are demonstration examples.',
+        )}
       </p>
       <TabBar
         tabs={[
@@ -32,12 +35,12 @@ export function DemoScreen() {
         ]}
         value={tab}
         onChange={setTab}
-        label="Gallery sections"
+        label={t('Gallery sections')}
       />
       {tab === 'panels' ? (
         <div className={styles.grid}>
-          <Panel label="Command list demonstration" className={styles.example}>
-            <h2>CommandList</h2>
+          <Panel label={t('Command list demonstration')} className={styles.example}>
+            <h2>{t('CommandList')}</h2>
             <CommandList
               items={[
                 { id: 'explore', label: 'Explore', icon: 'compass' },
@@ -46,18 +49,22 @@ export function DemoScreen() {
               ]}
               value={command}
               onChange={setCommand}
-              label="Demo commands"
+              label={t('Demo commands')}
             />
-            <p>Selected command: {command}. Arrows or the D-pad move the glowing pointer.</p>
-          </Panel>
-          <InfoPanel title="A signal in the stars" eyebrow="InfoPanel">
             <p>
-              Translucent gradients and original geometric borders keep the scene readable. Motion
-              follows your operating system preference.
+              {t('Selected command:')} {command}
+              {t('. Arrows or the D-pad move the glowing pointer.')}
             </p>
-            <CurvedGauge value={progress} label="Example reading progress" />
+          </Panel>
+          <InfoPanel title={t('A signal in the stars')} eyebrow={t('InfoPanel')}>
+            <p>
+              {t(
+                'Translucent gradients and original geometric borders keep the scene readable. Motion follows your operating system preference.',
+              )}
+            </p>
+            <CurvedGauge value={progress} label={t('Example reading progress')} />
             <label className={styles.range}>
-              Preview progress
+              {t('Preview progress')}
               <input
                 type="range"
                 min="0"
@@ -67,57 +74,64 @@ export function DemoScreen() {
               />
             </label>
           </InfoPanel>
-          <Panel label="Help bar demonstration" className={styles.exampleWide}>
-            <h2>HelpBar</h2>
+          <Panel label={t('Help bar demonstration')} className={styles.exampleWide}>
+            <h2>{t('HelpBar')}</h2>
             <HelpBar />
-            <p>Button prompts follow the most recent keyboard, pointer, or gamepad interaction.</p>
+            <p>
+              {t(
+                'Button prompts follow the most recent keyboard, pointer, or gamepad interaction.',
+              )}
+            </p>
           </Panel>
         </div>
       ) : (
         <div className={styles.grid}>
-          <Panel label="Dialog and toast demonstration" className={styles.example}>
-            <h2>Dialog & Toast</h2>
+          <Panel label={t('Dialog and toast demonstration')} className={styles.example}>
+            <h2>{t('Dialog & Toast')}</h2>
             <p>
-              Dialogs trap focus, support Esc/B, then return focus to the command that opened them.
+              {t(
+                'Dialogs trap focus, support Esc/B, then return focus to the command that opened them.',
+              )}
             </p>
             <div className={styles.actions}>
               <button type="button" onClick={() => setDialog(true)}>
-                Open dialog
+                {t('Open dialog')}
               </button>
               <button type="button" onClick={() => setToast(true)}>
-                Show toast
+                {t('Show toast')}
               </button>
             </div>
             <AnimatePresence>
               {toast ? (
                 <Toast
-                  message="This is an example notification."
+                  message={t('This is an example notification.')}
                   onDismiss={() => setToast(false)}
                 />
               ) : null}
             </AnimatePresence>
           </Panel>
-          <Panel label="Loading demonstration">
+          <Panel label={t('Loading demonstration')}>
             <LoadingScreen
-              title="The horizon is opening"
-              message="Loading component demonstration"
+              title={t('The horizon is opening')}
+              message={t('Loading component demonstration')}
             />
           </Panel>
         </div>
       )}
       <Dialog
         open={dialog}
-        title="A moment between chapters"
+        title={t('A moment between chapters')}
         onClose={() => setDialog(false)}
         footer={
           <button type="button" onClick={() => setDialog(false)}>
-            Continue the journey
+            {t('Continue the journey')}
           </button>
         }
       >
         <p>
-          This is an original command-menu dialog. Tab stays inside the panel; Esc or the
-          controller's B button returns to the gallery.
+          {t(
+            "This is an original command-menu dialog. Tab stays inside the panel; Esc or the controller's B button returns to the gallery.",
+          )}
         </p>
       </Dialog>
     </div>

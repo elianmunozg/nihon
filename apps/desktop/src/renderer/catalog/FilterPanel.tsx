@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import type { FilterChangeInput, SourceFilter } from '@nihon/api-client';
 import styles from './catalog.module.css';
 import type { FilterValues } from './filter-values';
@@ -12,6 +13,7 @@ export function SourceFilterFields({
   onChange(values: FilterValues): void;
   prefix?: string;
 }) {
+  useMessages();
   return (
     <div className={styles.filterFields}>
       {definitions.map((definition, position) => {
@@ -72,9 +74,9 @@ export function SourceFilterFields({
                     })
                   }
                 >
-                  <option value="IGNORE">Ignore</option>
-                  <option value="INCLUDE">Include</option>
-                  <option value="EXCLUDE">Exclude</option>
+                  <option value="IGNORE">{t('Ignore')}</option>
+                  <option value="INCLUDE">{t('Include')}</option>
+                  <option value="EXCLUDE">{t('Exclude')}</option>
                 </select>
               </label>
             );
@@ -101,7 +103,7 @@ export function SourceFilterFields({
                         });
                     }}
                   >
-                    <option value={-1}>Default</option>
+                    <option value={-1}>{t('Default')}</option>
                     {definition.values.map((label, index) => (
                       <option key={index} value={index}>
                         {label}
@@ -112,7 +114,7 @@ export function SourceFilterFields({
                 <label className={styles.checkbox}>
                   <input
                     type="checkbox"
-                    aria-label={`${definition.name} ascending`}
+                    aria-label={t('{{value1}} ascending', { value1: definition.name })}
                     checked={selection?.ascending ?? true}
                     onChange={(event) =>
                       update({
@@ -123,7 +125,7 @@ export function SourceFilterFields({
                       })
                     }
                   />
-                  Ascending
+                  {t('Ascending')}
                 </label>
               </div>
             );
@@ -140,7 +142,9 @@ export function SourceFilterFields({
                     prefix={`${key}.`}
                   />
                 ) : (
-                  <p className={styles.note}>This group exceeds the supported nesting depth.</p>
+                  <p className={styles.note}>
+                    {t('This group exceeds the supported nesting depth.')}
+                  </p>
                 )}
               </fieldset>
             );

@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -28,6 +29,7 @@ export function SourcesScreen({
 }: {
   renderBrowse?: (source: SourceEntry, onBack: () => void) => ReactNode;
 }) {
+  useMessages();
   const [api, setApi] = useState<NihonApi | null>(null);
   const [sources, setSources] = useState<SourceEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,10 +131,23 @@ export function SourcesScreen({
       else await api.setSourcePinned(source.id, value);
       setSources(await api.listSourcesDetailed(true));
       notify(
-        `${source.displayName}: ${setting === 'enabled' ? (value ? 'enabled' : 'disabled') : value ? 'pinned' : 'unpinned'}.`,
+        t('{{value1}}: {{value2}}.', {
+          value1: source.displayName,
+          value2:
+            setting === 'enabled'
+              ? value
+                ? 'enabled'
+                : 'disabled'
+              : value
+                ? 'pinned'
+                : 'unpinned',
+        }),
       );
     } catch (cause) {
-      notify(`${source.displayName}: ${messageOf(cause)}`, 'error');
+      notify(
+        t('{{value1}}: {{value2}}', { value1: source.displayName, value2: messageOf(cause) }),
+        'error',
+      );
     } finally {
       pending.current.delete(source.id);
       setBusy((current) => {
@@ -169,16 +184,18 @@ export function SourcesScreen({
               <span>{source.extension.name}</span>
               <span>{languageName(source.lang)}</span>
               <span className={`${styles.badge} ${enabled ? '' : styles.warning}`}>
-                {enabled ? 'enabled' : 'disabled'}
+                {enabled ? t('enabled') : t('disabled')}
               </span>
               {source.contentWarning !== 'SAFE' ? (
-                <span className={`${styles.badge} ${styles.warning}`}>NSFW</span>
+                <span className={`${styles.badge} ${styles.warning}`}>{t('NSFW')}</span>
               ) : null}
-              {pinned ? <span className={`${styles.badge} ${styles.gold}`}>pinned</span> : null}
+              {pinned ? (
+                <span className={`${styles.badge} ${styles.gold}`}>{t('pinned')}</span>
+              ) : null}
             </div>
             {saving ? (
               <p className={styles.subtle} role="status">
-                Saving source setting…
+                {t('Saving source setting…')}
               </p>
             ) : null}
           </div>
@@ -187,35 +204,35 @@ export function SourcesScreen({
               type="button"
               className={`${styles.button} ${enabled ? styles.primary : ''}`}
               disabled={Boolean(saving)}
-              aria-label={`Enable ${source.displayName}`}
+              aria-label={t('Enable {{value1}}', { value1: source.displayName })}
               role="switch"
               aria-checked={enabled}
               onClick={() => void save(source, 'enabled', !enabled)}
             >
-              {enabled ? 'Enabled' : 'Disabled'}
+              {enabled ? t('Enabled') : t('Disabled')}
             </button>
             <button
               type="button"
               className={styles.button}
               disabled={Boolean(saving)}
-              aria-label={`Pin ${source.displayName}`}
+              aria-label={t('Pin {{value1}}', { value1: source.displayName })}
               aria-pressed={pinned}
               onClick={() => void save(source, 'pinned', !pinned)}
             >
-              {pinned ? 'Unpin' : 'Pin'}
+              {pinned ? t('Unpin') : t('Pin')}
             </button>
             <button
               type="button"
               className={styles.button}
               disabled={!enabled || Boolean(saving)}
-              aria-label={`Browse ${source.displayName}`}
+              aria-label={t('Browse {{value1}}', { value1: source.displayName })}
               onClick={() => {
                 play('menuOpen');
                 restoreFocus.current = true;
                 setSelected(source);
               }}
             >
-              Browse
+              {t('Browse')}
             </button>
           </div>
         </Panel>
@@ -226,7 +243,7 @@ export function SourcesScreen({
   return (
     <div
       className={styles.screen}
-      aria-label="Sources screen"
+      aria-label={t('Sources screen')}
       onFocusCapture={(event) => {
         const control = event.target.closest('button,input,select');
         const label =
@@ -243,11 +260,11 @@ export function SourcesScreen({
           setSelected(null);
         })
       ) : selected ? (
-        <Panel className={styles.sourceRoute} label="Source browse placeholder">
+        <Panel className={styles.sourceRoute} label={t('Source browse placeholder')}>
           <MediaIcon api={api} path={selected.iconUrl} name={selected.displayName} />
-          <p className={styles.subtle}>SOURCE / BROWSE PREVIEW</p>
+          <p className={styles.subtle}>{t('SOURCE / BROWSE PREVIEW')}</p>
           <h2>{selected.displayName}</h2>
-          <p className={styles.note}>This source is ready. Manga browsing arrives in M5.</p>
+          <p className={styles.note}>{t('This source is ready. Manga browsing arrives in M5.')}</p>
           <p className={styles.subtle}>
             {selected.extension.name} · {languageName(selected.lang)}
           </p>
@@ -258,14 +275,14 @@ export function SourcesScreen({
             className={`${styles.button} ${styles.primary}`}
             onClick={() => navigation.back()}
           >
-            Back to sources
+            {t('Back to sources')}
           </button>
         </Panel>
       ) : (
         <>
           <div className={styles.toolbar}>
             <p className={styles.note}>
-              Sources from your installed extensions, grouped by language.
+              {t('Sources from your installed extensions, grouped by language.')}
             </p>
             <button
               type="button"
@@ -276,7 +293,7 @@ export function SourcesScreen({
                 void load(true);
               }}
             >
-              {loading ? 'Refreshing…' : 'Refresh sources'}
+              {loading ? t('Refreshing…') : t('Refresh sources')}
             </button>
           </div>
           <div className={styles.filters}>
@@ -284,21 +301,23 @@ export function SourcesScreen({
               ref={searchInput}
               className={styles.search}
               type="search"
-              aria-label="Sources search"
-              placeholder="Search sources…"
+              aria-label={t('Sources search')}
+              placeholder={t('Search sources…')}
               value={search}
               onChange={(event) => setSearch(event.target.value)}
             />
             <button type="button" className={styles.button} onClick={() => setLanguageDialog(true)}>
-              Languages{languages.length ? ` (${languages.length})` : ''}
+              {t('Languages')}
+              {languages.length ? t(' ({{value1}})', { value1: languages.length }) : ''}
             </button>
             <span className={styles.subtle}>
-              {sources.filter(sourceEnabled).length} enabled / {sources.length} total
+              {sources.filter(sourceEnabled).length} {t('enabled /')} {sources.length} {t('total')}
             </span>
           </div>
           <p className={styles.subtle}>
-            Source availability and pins are saved by the server. Disabling hides a source from
-            Nihon browsing; its extension stays installed.
+            {t(
+              'Source availability and pins are saved by the server. Disabling hides a source from Nihon browsing; its extension stays installed.',
+            )}
           </p>
           {error ? (
             <div className={styles.error} role="alert">
@@ -312,19 +331,19 @@ export function SourcesScreen({
                   void load(true);
                 }}
               >
-                Retry
+                {t('Retry')}
               </button>
             </div>
           ) : null}
           {loading ? (
             <Panel className={styles.empty}>
               <Icon name="compass" size={35} />
-              <p role="status">Loading sources…</p>
+              <p role="status">{t('Loading sources…')}</p>
             </Panel>
           ) : rows.length ? (
             <WindowedList
               items={rows}
-              label="Sources"
+              label={t('Sources')}
               rowHeight={rowHeight}
               itemKey={(row) => (row.kind === 'heading' ? `language-${row.key}` : row.source.id)}
               render={renderRow}
@@ -332,11 +351,11 @@ export function SourcesScreen({
           ) : (
             <Panel className={styles.empty}>
               <Icon name="compass" size={38} />
-              <h2>{sources.length ? 'No matching sources' : 'No sources yet'}</h2>
+              <h2>{sources.length ? t('No matching sources') : t('No sources yet')}</h2>
               <p className={styles.note}>
                 {sources.length
-                  ? 'Try another language or search.'
-                  : 'Install an extension in Extensions to make its sources available here.'}
+                  ? t('Try another language or search.')
+                  : t('Install an extension in Extensions to make its sources available here.')}
               </p>
             </Panel>
           )}

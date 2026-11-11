@@ -1,5 +1,15 @@
 # Implementation decisions
 
+## 2026-11-10 — M8 settings and onboarding
+
+Keep privileged application preferences in a small versioned, validated, atomically written main-process file. Retain the existing renderer preference stores instead of introducing competing audio/reader/catalog databases. Typed preload methods grant only named settings, native picker, cache, diagnostic and window capabilities. Configured port/data-directory overrides remain loopback/dedicated-profile constraints on Suwayomi; a stopped copy into an empty destination preserves the old profile. A copy failure keeps the previous active location. No extension repositories are installed by onboarding unless the user enters one.
+
+The one existing focus controller now consumes validated scoped keyboard and gamepad mappings. Conflicts consider global/menu/reader scope; gamepad reassignment swaps actions rather than silently removing another action. Capture fields bypass navigation while recording. Prompts use the same configuration. Native text editing/Tab remain available. Settings controls update optimistically while main serializes atomic writes, and roll back failed saves; tests caught and fixed a checkbox reverting during that asynchronous boundary.
+
+Use exact i18next 27.1.1/react-i18next 18.0.1 and an explicit English fallback (v27 has no implicit fallback). Committed English/Spanish catalogs cover extracted presentation strings; metadata is not translated. The language test switches without restarting, restarts into History in Spanish, then restores English and verifies controls/theme preferences. About notices are generated from pinned production dependency licenses. Native picker/diagnostic and upstream server messages may remain in their original language.
+
+Window size/position/maximized state is stored separately and checked against connected displays. F11 is a configurable global action. Close requests are deferred until the IPC reply can settle, then the themed confirmation may cancel them. Normal shutdown still drains restore and reader writes before Java/guardian cleanup. A first-run setup can be skipped at every stage and rerun from About. Data migration, requested-port conflicts, settings migration/serialization, shortcut conflicts and i18n fallback have focused unit coverage.
+
 ## 2026-11-10 — M8 verified backup contract
 
 Live codegen was rerun against v2.4.2366. `createBackup(input.flags)` returns `/api/graphql/files/backup/<filename>`. `validateBackup(input.backup: Upload!)` returns only missing sources (id/name) and trackers (name), not counts. `restoreBackup(input.backup, flags)` returns id/status; `restoreStatus(id)` polls state/mangaProgress/totalManga. States are IDLE, RESTORING_SETTINGS/CATEGORIES/META/MANGA, SUCCESS and FAILURE. There is no cancel mutation, backup subscription or per-title result list. The implementation includes settings/categories/meta steps in totalManga, so the UI labels them restore steps. Per-title exceptions are logged and can coexist with SUCCESS.

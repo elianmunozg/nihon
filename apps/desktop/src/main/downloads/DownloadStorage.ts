@@ -15,7 +15,10 @@ import type { DownloadPolicy, DownloadStorageInfo } from '../../shared/downloads
 export class DownloadStorage {
   private readonly file: string;
   private writing = Promise.resolve();
-  constructor(private readonly userData: string) {
+  constructor(
+    private readonly userData: string,
+    private readonly dataDirectory?: () => string | undefined,
+  ) {
     this.file = join(userData, 'download-policy.json');
   }
   async policy(): Promise<DownloadPolicy> {
@@ -67,7 +70,9 @@ export class DownloadStorage {
     return policy;
   }
   async inspect(configured: string): Promise<DownloadStorageInfo> {
-    const root = configured ? configured : join(this.userData, 'suwayomi', 'data', 'downloads');
+    const root = configured
+      ? configured
+      : join(this.dataDirectory?.() ?? join(this.userData, 'suwayomi', 'data'), 'downloads');
     if (!isAbsolute(root))
       throw new Error('The server download location must be an absolute path.');
     const result: DownloadStorageInfo = {

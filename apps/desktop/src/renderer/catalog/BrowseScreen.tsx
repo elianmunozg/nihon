@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { emptyPage, mangaError, pageReducer } from '@nihon/api-client';
 import type {
@@ -28,6 +29,7 @@ interface BrowseRequest {
   inflight: boolean;
 }
 export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack(): void }) {
+  useMessages();
   const [config, setConfig] = useState<BrowseSource | null>(null);
   const [configError, setConfigError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -241,7 +243,10 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
     ] as Array<{ id: FetchSourceMangaType; label: string }>
   ).filter((tab) => !unsupported.includes(tab.id));
   return (
-    <div className={styles.screen} aria-label={`Browse ${source.displayName}`}>
+    <div
+      className={styles.screen}
+      aria-label={t('Browse {{value1}}', { value1: source.displayName })}
+    >
       <div className={styles.toolbar}>
         <button
           ref={backButton}
@@ -250,7 +255,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
           className={styles.button}
           onClick={() => back()}
         >
-          Back to sources
+          {t('Back to sources')}
         </button>
         <h2 className={styles.sectionTitle}>{source.displayName}</h2>
         <button
@@ -259,31 +264,32 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
           disabled={page.loading}
           onClick={() => setRetry((value) => value + 1)}
         >
-          Refresh titles
+          {t('Refresh titles')}
         </button>
       </div>
       {hidden ? (
-        <CatalogEmpty title="Source hidden by content filter">
-          <p>Settings → Library & Browse can show NSFW sources and content.</p>
+        <CatalogEmpty title={t('Source hidden by content filter')}>
+          <p>{t('Settings → Library & Browse can show NSFW sources and content.')}</p>
         </CatalogEmpty>
       ) : disabled ? (
-        <CatalogEmpty title="Source is disabled">
-          <p>Enable this source in Sources before browsing it.</p>
+        <CatalogEmpty title={t('Source is disabled')}>
+          <p>{t('Enable this source in Sources before browsing it.')}</p>
         </CatalogEmpty>
       ) : (
         <>
-          <TabBar tabs={tabs} value={mode} onChange={setMode} label="Browse modes" />
+          <TabBar tabs={tabs} value={mode} onChange={setMode} label={t('Browse modes')} />
           {unsupported.includes(mode) ? (
             <p className={styles.error} role="alert">
-              This source does not support {mode.toLowerCase()}. Choose another available mode.
+              {t('This source does not support')} {mode.toLowerCase()}
+              {t('. Choose another available mode.')}
             </p>
           ) : null}
           <div className={styles.filters}>
             <input
               ref={search}
               type="search"
-              aria-label="Search source"
-              placeholder="Search this source…"
+              aria-label={t('Search source')}
+              placeholder={t('Search this source…')}
               value={query}
               disabled={unsupported.includes('SEARCH')}
               onChange={(event) => {
@@ -297,7 +303,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
               disabled={!config || unsupported.includes('SEARCH')}
               onClick={() => setFilterDialog(true)}
             >
-              Source filters
+              {t('Source filters')}
             </button>
           </div>
           {configError ? (
@@ -308,7 +314,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
                 className={styles.button}
                 onClick={() => setConfigRetry((value) => value + 1)}
               >
-                Retry source
+                {t('Retry source')}
               </button>
             </div>
           ) : null}
@@ -316,7 +322,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
             <div className={styles.error} role="alert">
               {page.error}
               <button type="button" className={styles.button} onClick={() => void loadMore()}>
-                Retry results
+                {t('Retry results')}
               </button>
             </div>
           ) : null}
@@ -326,7 +332,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
             <VirtualGrid
               items={items}
               itemKey={(manga) => manga.id}
-              label="Source titles"
+              label={t('Source titles')}
               onEndReached={() => {
                 if (!page.loading && !page.error) void loadMore();
               }}
@@ -339,8 +345,8 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
               )}
             />
           ) : !page.error && !unsupported.includes(mode) ? (
-            <CatalogEmpty title="No titles found">
-              <p>Try another search or reset the source filters.</p>
+            <CatalogEmpty title={t('No titles found')}>
+              <p>{t('Try another search or reset the source filters.')}</p>
             </CatalogEmpty>
           ) : null}
           {page.hasNext && items.length ? (
@@ -350,18 +356,19 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
               disabled={page.loading}
               onClick={() => void loadMore()}
             >
-              {page.loading ? 'Loading more…' : 'Load more titles'}
+              {page.loading ? t('Loading more…') : t('Load more titles')}
             </button>
           ) : null}
           <p className={styles.note}>
-            {items.length} titles loaded{page.hasNext ? ' · More pages available' : ''}
+            {items.length} {t('titles loaded')}
+            {page.hasNext ? t(' · More pages available') : ''}
           </p>
           <CatalogHelp action="Open manga" />
         </>
       )}
       <Dialog
         open={filterDialog}
-        title="Source filters"
+        title={t('Source filters')}
         onClose={() => setFilterDialog(false)}
         footer={
           <>
@@ -375,7 +382,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
                 setFilterDialog(false);
               }}
             >
-              Reset filters
+              {t('Reset filters')}
             </button>
             <button
               type="button"
@@ -386,7 +393,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
                 setFilterDialog(false);
               }}
             >
-              Apply filters
+              {t('Apply filters')}
             </button>
           </>
         }
@@ -394,7 +401,7 @@ export function BrowseScreen({ source, onBack }: { source: SourceEntry; onBack()
         {config?.filters.length ? (
           <SourceFilterFields definitions={config.filters} values={draft} onChange={setDraft} />
         ) : (
-          <p className={styles.note}>This source provides no search filters.</p>
+          <p className={styles.note}>{t('This source provides no search filters.')}</p>
         )}
       </Dialog>
       {membership.picker}

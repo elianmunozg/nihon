@@ -1,3 +1,4 @@
+import { t } from '@nihon/ui';
 import { useEffect, useSyncExternalStore } from 'react';
 import {
   ActivityApi,
@@ -238,7 +239,7 @@ export async function activityAction(
   }
 }
 export function enqueueDownloads(ids: number[]) {
-  return activityAction('Chapters added to download queue', async (api) => {
+  return activityAction(t('Chapters added to download queue'), async (api) => {
     const queued = new Set(state.queue.status.queue.map((item) => item.chapter.id));
     const saved = new Set(state.downloaded.map((chapter) => chapter.id));
     const pending = [...new Set(ids)].filter((id) => !queued.has(id) && !saved.has(id));
@@ -258,7 +259,7 @@ export function enqueueDownloads(ids: number[]) {
   });
 }
 export async function startLibraryUpdate(categories?: number[]) {
-  return activityAction('Library update started', async (api) => {
+  return activityAction(t('Library update started'), async (api) => {
     if (state.updater?.isRunning) throw new Error('A library update is already running.');
     await refreshActivity();
     recoveredUpdates.clear();
@@ -276,13 +277,13 @@ export async function startLibraryUpdate(categories?: number[]) {
   });
 }
 export function stopLibraryUpdate() {
-  return activityAction('Library update canceled', async (api) => {
+  return activityAction(t('Library update canceled'), async (api) => {
     await api.stopUpdate();
     localStorage.removeItem(RUN_KEY);
   });
 }
 export async function retryUpdate(id: number) {
-  return activityAction('Title refreshed', async () => {
+  return activityAction(t('Title refreshed'), async () => {
     await new MangaApi(await screenApi()).refreshManga(id, false);
     // The upstream failed-job list is historical for this run; retain it but label this retry separately.
     const title = state.updater?.failedJobs.mangas.nodes.find((m) => m.id === id);

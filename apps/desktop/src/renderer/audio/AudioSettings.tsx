@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useEffect, useMemo, useState } from 'react';
 import { AUDIO_EVENTS, MUSIC_CONTEXTS, WALLPAPER_SLOTS } from '@nihon/audio';
 import type {
@@ -21,7 +22,7 @@ const TABS = [
 ] as const;
 type AudioTab = (typeof TABS)[number]['id'];
 const label = (name: string) =>
-  name.replace(/([A-Z])/g, ' $1').replace(/^./, (value) => value.toUpperCase());
+  t(name.replace(/([A-Z])/g, ' $1').replace(/^./, (value) => value.toUpperCase()));
 
 function Range({
   name,
@@ -36,13 +37,14 @@ function Range({
   max?: number;
   suffix?: string;
 }) {
+  useMessages();
   return (
     <div className={styles.row}>
-      <label htmlFor={`audio-${name}`}>{name}</label>
+      <label htmlFor={`audio-${name}`}>{t(name)}</label>
       <div className={styles.range}>
         <input
           id={`audio-${name}`}
-          aria-label={name}
+          aria-label={t(name)}
           type="range"
           min="0"
           max={max}
@@ -67,12 +69,13 @@ function Toggle({
   value: boolean;
   onChange: (value: boolean) => void;
 }) {
+  useMessages();
   return (
     <label className={`${styles.row} ${styles.switch}`}>
-      <span>{name}</span>
+      <span>{t(name)}</span>
       <input
         type="checkbox"
-        aria-label={name}
+        aria-label={t(name)}
         checked={value}
         onChange={(event) => onChange(event.target.checked)}
       />
@@ -95,6 +98,7 @@ function assignments(manifest: PackManifest, path: string): string[] {
 }
 
 function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: string) => void }) {
+  useMessages();
   const { engine, saveManifest, play } = useAudioExperience();
   const [draft, setDraft] = useState<PackManifest>(() => ({
     ...structuredClone(pack.manifest),
@@ -184,10 +188,10 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
   }
 
   return (
-    <div role="tabpanel" aria-label="Sound Mapper">
+    <div role="tabpanel" aria-label={t('Sound Mapper')}>
       <div className={styles.mapperHeader}>
         <p className={styles.note}>
-          Assign a file to several events. Choosing an event replaces its previous file.
+          {t('Assign a file to several events. Choosing an event replaces its previous file.')}
         </p>
         <button
           type="button"
@@ -195,7 +199,7 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
           disabled={pack.id === 'default' || saving || !dirty}
           onClick={() => void save()}
         >
-          {saving ? 'Saving…' : 'Save mapping'}
+          {saving ? t('Saving…') : t('Save mapping')}
         </button>
       </div>
       {error ? (
@@ -205,7 +209,7 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
       ) : null}
       {pack.files.length === 0 ? (
         <p className={styles.note}>
-          This pack uses original synth effects. Import your own pack to map files.
+          {t('This pack uses original synth effects. Import your own pack to map files.')}
         </p>
       ) : null}
       {pack.files.map((file) => (
@@ -213,8 +217,10 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
           <div>
             <strong>{file.path}</strong>
             <small>
-              {file.kind.toUpperCase()} · {(file.bytes / 1024).toFixed(1)} KiB
-              {file.duration !== undefined ? ` · ${file.duration.toFixed(2)} s` : ''}
+              {file.kind.toUpperCase()} · {(file.bytes / 1024).toFixed(1)} {t('KiB')}
+              {file.duration !== undefined
+                ? t(' · {{value1}} s', { value1: file.duration.toFixed(2) })
+                : ''}
             </small>
             <div className={styles.chips}>
               {assignments(draft, file.path).map((assignment) => (
@@ -227,39 +233,39 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
               type="button"
               className={styles.button}
               onClick={() => clear(file.path)}
-              aria-label={`Clear assignments for ${file.path}`}
+              aria-label={t('Clear assignments for {{value1}}', { value1: file.path })}
             >
-              Clear assignments
+              {t('Clear assignments')}
             </button>
           </div>
           <button
             type="button"
             data-no-confirm-sound
             className={styles.button}
-            aria-label={`Preview ${file.path}`}
+            aria-label={t('Preview {{value1}}', { value1: file.path })}
             onClick={() => void preview(file)}
           >
             {previewPath === file.path || wallPreview?.path === file.path
-              ? 'Stop preview'
-              : 'Play preview'}
+              ? t('Stop preview')
+              : t('Play preview')}
           </button>
           <select
             className={styles.select}
-            aria-label={`Assign ${file.path}`}
+            aria-label={t('Assign {{value1}}', { value1: file.path })}
             value=""
             onChange={(event) => assign(file, event.target.value)}
           >
-            <option value="">Assign to…</option>
+            <option value="">{t('Assign to…')}</option>
             {file.kind !== 'wall' ? (
               <>
-                <optgroup label="Sound event">
+                <optgroup label={t('Sound event')}>
                   {AUDIO_EVENTS.map((event) => (
                     <option key={event} value={`sfx:${event}`}>
                       {event}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="Music context">
+                <optgroup label={t('Music context')}>
                   {MUSIC_CONTEXTS.map((context) => (
                     <option key={context} value={`music:${context}`}>
                       {label(context)}
@@ -268,7 +274,7 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
                 </optgroup>
               </>
             ) : (
-              <optgroup label="Wallpaper slot">
+              <optgroup label={t('Wallpaper slot')}>
                 {WALLPAPER_SLOTS.map((slot) => (
                   <option key={slot} value={`wall:${slot}`}>
                     {label(slot)}
@@ -286,13 +292,13 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
           <img
             className={styles.preview}
             src={wallPreview.url}
-            alt={`Preview of ${wallPreview.path}`}
+            alt={t('Preview of {{value1}}', { value1: wallPreview.path })}
           />
         )
       ) : null}
       <div className={styles.testEvent}>
         <select
-          aria-label="Event to test"
+          aria-label={t('Event to test')}
           className={styles.select}
           value={event}
           onChange={(change) => setEvent(change.target.value as AudioEvent)}
@@ -309,18 +315,20 @@ function SoundMapper({ pack, onSaved }: { pack: LoadedPack; onSaved: (message: s
           className={styles.button}
           onClick={() => play(event)}
         >
-          Test event
+          {t('Test event')}
         </button>
       </div>
       <p className={styles.details}>
-        Save applies the mapping and preloads its SFX. Leading-silence offsets and loudness gains
-        live in a private analysis cache; original media stays unchanged.
+        {t(
+          'Save applies the mapping and preloads its SFX. Leading-silence offsets and loudness gains live in a private analysis cache; original media stays unchanged.',
+        )}
       </p>
     </div>
   );
 }
 
 export function AudioSettings() {
+  useMessages();
   const { engine, packs, pack, loading, error, reload, previewContext, setPreviewContext } =
     useAudioExperience();
   const { selectedPackId, selectPack, audio, setAudio, wallpaper, setWallpaper } = useExperience();
@@ -357,18 +365,18 @@ export function AudioSettings() {
   ) => setAudio({ [key]: value / 100 } as Partial<AudioPreferences>);
 
   return (
-    <Panel className={styles.audioPanel} label="Audio and wallpaper settings">
+    <Panel className={styles.audioPanel} label={t('Audio and wallpaper settings')}>
       <div className={styles.heading}>
         <div>
-          <h2>Sound & atmosphere</h2>
-          <p>Your own sounds, your own sky. Personal packs stay on this device.</p>
+          <h2>{t('Sound & atmosphere')}</h2>
+          <p>{t('Your own sounds, your own sky. Personal packs stay on this device.')}</p>
         </div>
       </div>
       <div className={styles.row}>
-        <label htmlFor="audio-pack">Audio pack</label>
+        <label htmlFor="audio-pack">{t('Audio pack')}</label>
         <select
           id="audio-pack"
-          aria-label="Audio pack"
+          aria-label={t('Audio pack')}
           className={styles.select}
           value={selectedPackId}
           onChange={(event) => {
@@ -379,24 +387,24 @@ export function AudioSettings() {
           {packs.map((candidate) => (
             <option key={candidate.id} value={candidate.id} disabled={!candidate.valid}>
               {candidate.name}
-              {candidate.valid ? '' : ' (invalid)'}
+              {candidate.valid ? '' : t(' (invalid)')}
             </option>
           ))}
-          {!packs.length ? <option value="default">Nihon Original</option> : null}
+          {!packs.length ? <option value="default">{t('Nihon Original')}</option> : null}
         </select>
       </div>
       <div className={styles.actions}>
         <button type="button" className={styles.button} onClick={() => void openFolder()}>
-          Open packs folder
+          {t('Open packs folder')}
         </button>
         <button type="button" className={styles.button} onClick={() => void reload()}>
-          Reload packs
+          {t('Reload packs')}
         </button>
       </div>
       <p className={styles.status} role="status">
         {loading
-          ? 'Preloading sound effects…'
-          : `${pack?.manifest.name ?? 'Nihon Original'} is ready.`}
+          ? t('Preloading sound effects…')
+          : t('{{value1}} is ready.', { value1: pack?.manifest.name ?? 'Nihon Original' })}
       </p>
       {error || actionError ? (
         <p className={styles.error} role="alert">
@@ -423,9 +431,9 @@ export function AudioSettings() {
           {message}
         </p>
       ) : null}
-      <TabBar tabs={TABS} value={tab} onChange={setTab} label="Audio sections" />
+      <TabBar tabs={TABS} value={tab} onChange={setTab} label={t('Audio sections')} />
       {tab === 'audio' ? (
-        <div role="tabpanel" aria-label="Audio mix" className={styles.controls}>
+        <div role="tabpanel" aria-label={t('Audio mix')} className={styles.controls}>
           <Range
             name="Master volume"
             value={audio.masterVolume * 100}
@@ -462,8 +470,9 @@ export function AudioSettings() {
             onChange={(value) => setAudio({ pageTurnSound: value })}
           />
           <p className={styles.details}>
-            Page turns are silent by default. This toggle reuses cursorMove at 15% volume when no
-            pageTurn file is assigned.
+            {t(
+              'Page turns are silent by default. This toggle reuses cursorMove at 15% volume when no pageTurn file is assigned.',
+            )}
           </p>
           <Range
             name="Reader music level"
@@ -493,7 +502,7 @@ export function AudioSettings() {
             onChange={(value) => setAudio({ crossfadeMs: value })}
           />
           <div className={styles.row}>
-            <label htmlFor="music-preview-context">Music preview context</label>
+            <label htmlFor="music-preview-context">{t('Music preview context')}</label>
             <select
               id="music-preview-context"
               className={styles.select}
@@ -502,7 +511,7 @@ export function AudioSettings() {
                 setPreviewContext(event.target.value ? (event.target.value as MusicContext) : null)
               }
             >
-              <option value="">Follow the screen</option>
+              <option value="">{t('Follow the screen')}</option>
               {MUSIC_CONTEXTS.map((context) => (
                 <option value={context} key={context}>
                   {label(context)}
@@ -511,16 +520,17 @@ export function AudioSettings() {
             </select>
           </div>
           <p className={styles.details}>
-            Music streams from this pack with crossfades and ducking. Missing contexts fall back to
-            mainMenu, then silence.
+            {t(
+              'Music streams from this pack with crossfades and ducking. Missing contexts fall back to mainMenu, then silence.',
+            )}
           </p>
-          <h3>Muted sound events</h3>
+          <h3>{t('Muted sound events')}</h3>
           <div className={styles.mutedEvents}>
             {AUDIO_EVENTS.map((event) => (
               <label className={styles.switch} key={event}>
                 <input
                   type="checkbox"
-                  aria-label={`Mute ${event}`}
+                  aria-label={t('Mute {{value1}}', { value1: event })}
                   checked={audio.mutedEvents.includes(event)}
                   onChange={(change) =>
                     setAudio({
@@ -543,20 +553,20 @@ export function AudioSettings() {
             onSaved={setMessage}
           />
         ) : (
-          <p className={styles.note}>Load a pack first.</p>
+          <p className={styles.note}>{t('Load a pack first.')}</p>
         )
       ) : (
-        <div role="tabpanel" aria-label="Wallpaper settings">
+        <div role="tabpanel" aria-label={t('Wallpaper settings')}>
           <div className={styles.row}>
-            <label htmlFor="wall-fit">Wallpaper fit</label>
+            <label htmlFor="wall-fit">{t('Wallpaper fit')}</label>
             <select
               id="wall-fit"
               className={styles.select}
               value={wallpaper.fit}
               onChange={(event) => setWallpaper({ fit: event.target.value as 'cover' | 'contain' })}
             >
-              <option value="cover">Cover</option>
-              <option value="contain">Contain</option>
+              <option value="cover">{t('Cover')}</option>
+              <option value="contain">{t('Contain')}</option>
             </select>
           </div>
           <Range
@@ -583,14 +593,14 @@ export function AudioSettings() {
             onChange={(value) => setWallpaper({ lowCpu: value })}
           />
           <p className={styles.details}>
-            Assign wallpapers in Sound Mapper. Videos are muted and pause when the window loses
-            focus. Simple mode and reduced motion use a still video frame and disable the starfield.
-            A dark overlay protects text contrast.
+            {t(
+              'Assign wallpapers in Sound Mapper. Videos are muted and pause when the window loses focus. Simple mode and reduced motion use a still video frame and disable the starfield. A dark overlay protects text contrast.',
+            )}
           </p>
         </div>
       )}
       <details className={styles.details}>
-        <summary>Audio diagnostics</summary>
+        <summary>{t('Audio diagnostics')}</summary>
         <output data-testid="audio-diagnostics">{JSON.stringify(diagnostics)}</output>
       </details>
     </Panel>

@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AudioEngine, MUSIC_CONTEXTS } from '@nihon/audio';
@@ -9,6 +10,7 @@ import { ExperienceContext } from './experience-context';
 import type { ExperienceContextValue } from './experience-context';
 
 export function AudioProvider({ children }: { children: ReactNode }) {
+  useMessages();
   const [engine] = useState(() => new AudioEngine());
   const [packs, setPacks] = useState<PackSummary[]>([]);
   const [pack, setPack] = useState<LoadedPack | null>(null);
@@ -66,7 +68,11 @@ export function AudioProvider({ children }: { children: ReactNode }) {
           (analysis) => {
             void window.nihon.packs.saveAnalysis(loaded.id, analysis).catch((cause: unknown) => {
               if (!cancelled)
-                setError(`Audio cache: ${cause instanceof Error ? cause.message : String(cause)}`);
+                setError(
+                  t('Audio cache: {{value1}}', {
+                    value1: cause instanceof Error ? cause.message : String(cause),
+                  }),
+                );
             });
           },
         );

@@ -94,6 +94,16 @@
 .stack {
   display: grid;
   gap: 20px;
+  min-width: 0;
+}
+.stack > [role='tablist'] {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.section,
+.section fieldset,
+.section label {
+  min-width: 0;
 }
 .bindings {
   display: grid;

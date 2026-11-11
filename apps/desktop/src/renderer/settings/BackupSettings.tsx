@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useEffect, useState } from 'react';
 import type { NihonServerSettingsFragment, PartialSettingsTypeInput } from '@nihon/api-client';
 import { Dialog, Panel, Toast } from '@nihon/ui';
@@ -19,6 +20,7 @@ const labels: Record<keyof BackupOptions, string> = {
   includeServerSettings: 'Server settings',
 };
 export function BackupSettings() {
+  useMessages();
   const [options, setOptions] = useState<BackupOptions>({ ...backupFlags });
   const [selected, setSelected] = useState<ValidatedBackup | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -78,7 +80,7 @@ export function BackupSettings() {
   async function save(patch: PartialSettingsTypeInput) {
     await run(async () => {
       setSettings(await (await screenApi()).setSettings(patch));
-      notify('Backup settings saved');
+      notify(t('Backup settings saved'));
     });
   }
   function setOption(key: keyof BackupOptions, value: boolean) {
@@ -91,14 +93,15 @@ export function BackupSettings() {
     }));
   }
   return (
-    <Panel label="Backup settings" className={styles.section}>
-      <h2>Backup & restore</h2>
+    <Panel label={t('Backup settings')} className={styles.section}>
+      <h2>{t('Backup & restore')}</h2>
       <p>
-        Create a portable gzip protobuf backup, or restore a Tachiyomi, Mihon or Suwayomi .tachibk /
-        .proto.gz file. Downloaded page files and personal audio packs are not included.
+        {t(
+          'Create a portable gzip protobuf backup, or restore a Tachiyomi, Mihon or Suwayomi .tachibk / .proto.gz file. Downloaded page files and personal audio packs are not included.',
+        )}
       </p>
       <fieldset disabled={working}>
-        <legend>Backup sections</legend>
+        <legend>{t('Backup sections')}</legend>
         <div className={styles.options}>
           {(Object.keys(labels) as Array<keyof BackupOptions>).map((key) => (
             <label key={key}>
@@ -111,7 +114,7 @@ export function BackupSettings() {
                 }
                 onChange={(event) => setOption(key, event.target.checked)}
               />
-              {labels[key]}
+              {t(labels[key])}
             </label>
           ))}
         </div>
@@ -124,11 +127,11 @@ export function BackupSettings() {
             void run(async () => {
               parseBackupOptions(options);
               const saved = await window.nihon.backups.export(options);
-              if (saved) notify('Backup saved');
+              if (saved) notify(t('Backup saved'));
             })
           }
         >
-          Create backup
+          {t('Create backup')}
         </button>
         <button
           type="button"
@@ -137,11 +140,11 @@ export function BackupSettings() {
             void run(async () => setSelected(await window.nihon.backups.pickAndValidate()))
           }
         >
-          Choose backup to validate…
+          {t('Choose backup to validate…')}
         </button>
         {task.state === 'creating' || task.state === 'validating' ? (
           <button type="button" onClick={() => void run(() => window.nihon.backups.cancel())}>
-            Cancel
+            {t('Cancel')}
           </button>
         ) : null}
       </div>
@@ -152,7 +155,7 @@ export function BackupSettings() {
       ) : null}
       {task.message ? (
         <div className={styles.summary} role="status">
-          <strong>{task.message}</strong>
+          <strong>{t(task.message)}</strong>
           {task.progress ? (
             <>
               <progress
@@ -161,23 +164,26 @@ export function BackupSettings() {
               />
               <span>
                 {task.progress.state} · {task.progress.mangaProgress} / {task.progress.totalManga}{' '}
-                restore steps
+                {t('restore steps')}
               </span>
             </>
           ) : null}
           {task.safetyBackup ? (
-            <p className={styles.path}>Safety backup: {task.safetyBackup}</p>
+            <p className={styles.path}>
+              {t('Safety backup:')} {task.safetyBackup}
+            </p>
           ) : null}
           {task.state === 'restoring' || task.state === 'safety' ? (
             <p>
-              Suwayomi cannot cancel an active restore. Closing Nihon waits for it before stopping
-              the server.
+              {t(
+                'Suwayomi cannot cancel an active restore. Closing Nihon waits for it before stopping the server.',
+              )}
             </p>
           ) : null}
           {task.report ? (
             <>
               <p>
-                {task.report.mangaInFile} manga in the selected file. Missing sources:{' '}
+                {task.report.mangaInFile} {t('manga in the selected file. Missing sources:')}{' '}
                 {task.report.missingSources.join(', ') || 'None'}.
               </p>
               <p>{task.report.detail}</p>
@@ -186,25 +192,25 @@ export function BackupSettings() {
         </div>
       ) : null}
       {selected ? (
-        <section className={styles.summary} aria-label="Validated backup">
+        <section className={styles.summary} aria-label={t('Validated backup')}>
           <h3>{selected.filename}</h3>
           <dl>
-            <dt>Manga</dt>
+            <dt>{t('Manga')}</dt>
             <dd>{selected.summary.manga}</dd>
-            <dt>Chapters</dt>
+            <dt>{t('Chapters')}</dt>
             <dd>{selected.summary.chapters}</dd>
-            <dt>History records</dt>
+            <dt>{t('History records')}</dt>
             <dd>{selected.summary.history}</dd>
-            <dt>Categories</dt>
+            <dt>{t('Categories')}</dt>
             <dd>{selected.summary.categories.length}</dd>
           </dl>
           <p>{selected.summary.categories.join(', ') || 'No categories'}</p>
           {selected.validation.missingSources.length ? (
             <>
               <p role="alert">
-                Missing sources / extensions:{' '}
-                {selected.validation.missingSources.map((source) => source.name).join(', ')}.
-                Install their trusted extensions to fetch pages.
+                {t('Missing sources / extensions:')}{' '}
+                {selected.validation.missingSources.map((source) => source.name).join(', ')}
+                {t('. Install their trusted extensions to fetch pages.')}
               </p>
               <button
                 type="button"
@@ -212,19 +218,21 @@ export function BackupSettings() {
                   window.dispatchEvent(new CustomEvent('nihon:navigate', { detail: 'extensions' }))
                 }
               >
-                Open Extensions
+                {t('Open Extensions')}
               </button>
             </>
           ) : (
-            <p>No missing sources reported.</p>
+            <p>{t('No missing sources reported.')}</p>
           )}
           {selected.validation.missingTrackers.length ? (
             <p>
-              Missing trackers:{' '}
+              {t('Missing trackers:')}{' '}
               {selected.validation.missingTrackers.map((tracker) => tracker.name).join(', ')}
             </p>
           ) : null}
-          <p className={styles.path}>SHA-256: {selected.sha256}</p>
+          <p className={styles.path}>
+            {t('SHA-256:')} {selected.sha256}
+          </p>
           <div className={styles.actions}>
             <button
               type="button"
@@ -238,7 +246,7 @@ export function BackupSettings() {
                 }
               }}
             >
-              Review restore
+              {t('Review restore')}
             </button>
             <button
               type="button"
@@ -250,23 +258,23 @@ export function BackupSettings() {
                 })
               }
             >
-              Cancel selection
+              {t('Cancel selection')}
             </button>
           </div>
         </section>
       ) : null}
-      <h3>Automatic backups</h3>
+      <h3>{t('Automatic backups')}</h3>
       <p>
-        Suwayomi schedules backups while Nihon's local service is running. Frequency and retention
-        are in days; zero disables the corresponding limit. Safety backups are separate and retain
-        the newest five files.
+        {t(
+          "Suwayomi schedules backups while Nihon's local service is running. Frequency and retention are in days; zero disables the corresponding limit. Safety backups are separate and retain the newest five files.",
+        )}
       </p>
       {settings ? (
         <>
           <label>
-            Backup frequency (days)
+            {t('Backup frequency (days)')}
             <input
-              aria-label="Backup frequency (days)"
+              aria-label={t('Backup frequency (days)')}
               type="number"
               min={0}
               max={365}
@@ -280,9 +288,9 @@ export function BackupSettings() {
             />
           </label>
           <label>
-            Backup time
+            {t('Backup time')}
             <input
-              aria-label="Backup time"
+              aria-label={t('Backup time')}
               type="time"
               value={settings.backupTime}
               disabled={working}
@@ -290,9 +298,9 @@ export function BackupSettings() {
             />
           </label>
           <label>
-            Backup retention (days)
+            {t('Backup retention (days)')}
             <input
-              aria-label="Backup retention (days)"
+              aria-label={t('Backup retention (days)')}
               type="number"
               min={0}
               max={3650}
@@ -315,7 +323,7 @@ export function BackupSettings() {
                     disabled={working}
                     onChange={(event) => void save({ [serverKey]: event.target.checked })}
                   />
-                  {labels[key]}
+                  {t(labels[key])}
                 </label>
               );
             })}
@@ -338,20 +346,20 @@ export function BackupSettings() {
               })
             }
           >
-            Restore backup defaults
+            {t('Restore backup defaults')}
           </button>
         </>
       ) : (
-        <p>Reading automatic backup settings…</p>
+        <p>{t('Reading automatic backup settings…')}</p>
       )}
       <Dialog
         open={confirm}
-        title="Restore this backup?"
+        title={t('Restore this backup?')}
         onClose={() => setConfirm(false)}
         footer={
           <div className={styles.actions}>
             <button type="button" onClick={() => setConfirm(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
@@ -364,15 +372,15 @@ export function BackupSettings() {
                 });
               }}
             >
-              Create safety backup and restore
+              {t('Create safety backup and restore')}
             </button>
           </div>
         }
       >
         <p>
-          Restoring merges records and may overwrite categories, reading progress and settings.
-          Nihon will first save a safety backup of the current server state. Your selected file
-          remains unchanged.
+          {t(
+            'Restoring merges records and may overwrite categories, reading progress and settings. Nihon will first save a safety backup of the current server state. Your selected file remains unchanged.',
+          )}
         </p>
       </Dialog>
       {notice ? <Toast {...notice} onDismiss={dismiss} /> : null}

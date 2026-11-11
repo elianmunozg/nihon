@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
@@ -77,6 +78,7 @@ function useActivityRoute() {
   };
 }
 function ActivityFeedback() {
+  useMessages();
   const { error, notice, busy } = useActivity();
   return (
     <>
@@ -87,12 +89,12 @@ function ActivityFeedback() {
             type="button"
             disabled={!!busy}
             onClick={() =>
-              void activityAction('Activity refreshed', async () => {
+              void activityAction(t('Activity refreshed'), async () => {
                 await refreshActivity();
               })
             }
           >
-            Retry refresh
+            {t('Retry refresh')}
           </button>
         </div>
       ) : null}
@@ -101,6 +103,7 @@ function ActivityFeedback() {
   );
 }
 function ActivityHelp() {
+  useMessages();
   const { device } = useFocusNavigation();
   const root = useRef<HTMLDivElement>(null);
   const [label, setLabel] = useState('Choose an action');
@@ -119,7 +122,7 @@ function ActivityHelp() {
     <div ref={root} className={styles.help}>
       <HelpBar />
       <span>
-        <kbd>{device === 'gamepad' ? 'A' : 'Enter'}</kbd> {label}
+        <kbd>{device === 'gamepad' ? 'A' : t('Enter')}</kbd> {label}
       </span>
     </div>
   );
@@ -146,8 +149,12 @@ function ChapterRow({
   onManga(): void;
   children?: ReactNode;
 }) {
+  useMessages();
   return (
-    <Panel className={styles.row} label={`${chapter.manga.title} · ${chapter.name}`}>
+    <Panel
+      className={styles.row}
+      label={t('{{value1}} · {{value2}}', { value1: chapter.manga.title, value2: chapter.name })}
+    >
       <div className={styles.cover}>
         <Cover manga={chapter.manga} />
       </div>
@@ -155,10 +162,13 @@ function ChapterRow({
         <strong>{chapter.manga.title}</strong>
         <span>{chapter.name}</span>
         <small>
-          {chapter.isRead ? 'Read' : 'Unread'} ·{' '}
-          {chapter.isDownloaded ? 'Downloaded' : 'Not downloaded'}
+          {chapter.isRead ? t('Read') : t('Unread')} ·{' '}
+          {chapter.isDownloaded ? t('Downloaded') : t('Not downloaded')}
           {history
-            ? ` · Page ${Math.min(chapter.lastPageRead + 1, Math.max(1, chapter.pageCount))} / ${chapter.pageCount || '?'}`
+            ? t(' · Page {{value1}} / {{value2}}', {
+                value1: Math.min(chapter.lastPageRead + 1, Math.max(1, chapter.pageCount)),
+                value2: chapter.pageCount || '?',
+              })
             : ''}
         </small>
         {history ? (
@@ -174,12 +184,19 @@ function ChapterRow({
         <button
           type="button"
           onClick={onRead}
-          aria-label={`${history ? 'Resume' : 'Read'} ${chapter.name}`}
+          aria-label={t('{{value1}} {{value2}}', {
+            value1: history ? 'Resume' : 'Read',
+            value2: chapter.name,
+          })}
         >
-          {history ? 'Resume' : 'Read'}
+          {history ? t('Resume') : t('Read')}
         </button>
-        <button type="button" onClick={onManga} aria-label={`Open manga ${chapter.manga.title}`}>
-          Manga
+        <button
+          type="button"
+          onClick={onManga}
+          aria-label={t('Open manga {{value1}}', { value1: chapter.manga.title })}
+        >
+          {t('Manga')}
         </button>
         {children}
       </div>
@@ -187,6 +204,7 @@ function ChapterRow({
   );
 }
 export function UpdatesScreen() {
+  useMessages();
   const state = useActivity();
   const route = useActivityRoute();
   const snapshot = useLibrarySnapshot();
@@ -226,11 +244,11 @@ export function UpdatesScreen() {
   const total = complete + pending + running.length + failed.length + skipped;
   if (route.content) return route.content;
   return (
-    <section className={styles.screen} aria-label="Library updates">
+    <section className={styles.screen} aria-label={t('Library updates')}>
       <div className={styles.toolbar}>
         <div>
-          <h2>The story continues</h2>
-          <p>New chapters from your library, grouped by discovery date.</p>
+          <h2>{t('The story continues')}</h2>
+          <p>{t('New chapters from your library, grouped by discovery date.')}</p>
         </div>
         <div className={styles.actions}>
           <button
@@ -241,40 +259,40 @@ export function UpdatesScreen() {
               void startLibraryUpdate(category === 'all' ? undefined : [Number(category)])
             }
           >
-            Update library
+            {t('Update library')}
           </button>
           {updater?.isRunning ? (
             <button type="button" disabled={!!state.busy} onClick={() => void stopLibraryUpdate()}>
-              Cancel update
+              {t('Cancel update')}
             </button>
           ) : null}
           <button
             type="button"
             disabled={!!state.busy}
             onClick={() =>
-              void activityAction('Feed refreshed', async () => {
+              void activityAction(t('Feed refreshed'), async () => {
                 await refreshActivity();
               })
             }
           >
-            Refresh feed
+            {t('Refresh feed')}
           </button>
         </div>
       </div>
       <div className={styles.filters}>
         <input
           type="search"
-          aria-label="Search updates"
-          placeholder="Find a title or chapter…"
+          aria-label={t('Search updates')}
+          placeholder={t('Find a title or chapter…')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <select
-          aria-label="Update category"
+          aria-label={t('Update category')}
           value={category}
           onChange={(e) => setCategory(e.target.value)}
         >
-          <option value="all">All categories</option>
+          <option value="all">{t('All categories')}</option>
           {snapshot?.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -283,32 +301,35 @@ export function UpdatesScreen() {
         </select>
       </div>
       {total || updater?.isRunning ? (
-        <Panel className={styles.progressPanel} label="Library update progress">
+        <Panel className={styles.progressPanel} label={t('Library update progress')}>
           <CurvedGauge
             value={total ? ((complete + failed.length + skipped) / total) * 100 : 0}
-            label="Library update progress"
+            label={t('Library update progress')}
           />
           <p role="status">
             {updater?.isRunning
-              ? `Updating ${running.map((m) => m.title).join(', ') || 'library…'}`
-              : 'Update finished'}{' '}
-            · {complete} complete / {total} titles · {failed.length} failed
-            {skipped ? ` · ${skipped} skipped` : ''}
+              ? t('Updating {{value1}}', {
+                  value1: running.map((m) => m.title).join(', ') || 'library…',
+                })
+              : t('Update finished')}{' '}
+            · {complete} {t('complete /')} {total} {t('titles ·')} {failed.length} {t('failed')}
+            {skipped ? t(' · {{value1}} skipped', { value1: skipped }) : ''}
           </p>
         </Panel>
       ) : null}
       {failed.length ? (
-        <Panel className={styles.failures} label="Failed library updates">
-          <h3>Some titles could not be refreshed</h3>
+        <Panel className={styles.failures} label={t('Failed library updates')}>
+          <h3>{t('Some titles could not be refreshed')}</h3>
           <p>
-            The server reports failed titles without an error-message field. Retry a title or check
-            service diagnostics.
+            {t(
+              'The server reports failed titles without an error-message field. Retry a title or check service diagnostics.',
+            )}
           </p>
           {failed.map((m) => (
             <div className={styles.actions} key={m.id}>
               <span>{m.title}</span>
               <button type="button" disabled={!!state.busy} onClick={() => void retryUpdate(m.id)}>
-                Retry {m.title}
+                {t('Retry')} {m.title}
               </button>
             </div>
           ))}
@@ -316,12 +337,12 @@ export function UpdatesScreen() {
       ) : null}
       <ActivityFeedback />
       {state.loading && !rows.length ? (
-        <p role="status">Loading updates…</p>
+        <p role="status">{t('Loading updates…')}</p>
       ) : rows.length ? (
         <WindowedList
           items={rows}
           itemKey={(item) => item.key}
-          label="New chapters"
+          label={t('New chapters')}
           rowHeight={(item) => ('heading' in item ? 50 : 154)}
           render={(item) =>
             'heading' in item ? (
@@ -336,7 +357,7 @@ export function UpdatesScreen() {
                   type="button"
                   disabled={!!state.busy}
                   onClick={() =>
-                    void activityAction('Chapter read state saved', async () => {
+                    void activityAction(t('Chapter read state saved'), async () => {
                       await (
                         await catalogApi()
                       ).chapters([item.chapter.id], { isRead: !item.chapter.isRead });
@@ -344,7 +365,7 @@ export function UpdatesScreen() {
                     })
                   }
                 >
-                  {item.chapter.isRead ? 'Mark unread' : 'Mark read'}
+                  {item.chapter.isRead ? t('Mark unread') : t('Mark read')}
                 </button>
                 <button
                   type="button"
@@ -355,17 +376,18 @@ export function UpdatesScreen() {
                   }
                   onClick={() => void enqueueDownloads([item.chapter.id])}
                 >
-                  Download
+                  {t('Download')}
                 </button>
               </ChapterRow>
             )
           }
         />
       ) : (
-        <CatalogEmpty title="No new chapters yet">
+        <CatalogEmpty title={t('No new chapters yet')}>
           <p>
-            Add a manga to your library, then choose Update library. Source errors can be retried
-            above.
+            {t(
+              'Add a manga to your library, then choose Update library. Source errors can be retried above.',
+            )}
           </p>
         </CatalogEmpty>
       )}
@@ -374,6 +396,7 @@ export function UpdatesScreen() {
   );
 }
 export function HistoryScreen() {
+  useMessages();
   const state = useActivity();
   const route = useActivityRoute();
   const [search, setSearch] = useState('');
@@ -382,51 +405,51 @@ export function HistoryScreen() {
   const rows = useMemo(() => groupedRows(history, true), [history]);
   if (route.content) return route.content;
   return (
-    <section className={styles.screen} aria-label="Reading history">
+    <section className={styles.screen} aria-label={t('Reading history')}>
       <div className={styles.toolbar}>
         <div>
-          <h2>Your footsteps</h2>
-          <p>Resume where you left off. Removing an entry preserves reading progress.</p>
+          <h2>{t('Your footsteps')}</h2>
+          <p>{t('Resume where you left off. Removing an entry preserves reading progress.')}</p>
         </div>
         <div className={styles.actions}>
           <button
             type="button"
             disabled={!!state.busy}
             onClick={() =>
-              void activityAction('History refreshed', async () => {
+              void activityAction(t('History refreshed'), async () => {
                 await refreshActivity();
               })
             }
           >
-            Refresh history
+            {t('Refresh history')}
           </button>
           <button
             type="button"
             disabled={!!state.busy || !filterHistory(state.history).length}
             onClick={() => setClear(true)}
           >
-            Clear history
+            {t('Clear history')}
           </button>
         </div>
       </div>
       <div className={styles.filters}>
         <input
           type="search"
-          aria-label="Search history"
+          aria-label={t('Search history')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Find a recent chapter…"
+          placeholder={t('Find a recent chapter…')}
         />
       </div>
       <ActivityFeedback />
       {state.loading && !rows.length ? (
-        <p role="status">Loading history…</p>
+        <p role="status">{t('Loading history…')}</p>
       ) : rows.length ? (
         <WindowedList
           items={rows}
           itemKey={(item) => item.key}
           rowHeight={(item) => ('heading' in item ? 50 : 154)}
-          label="Reading history entries"
+          label={t('Reading history entries')}
           render={(item) =>
             'heading' in item ? (
               <h3 className={styles.day}>{item.heading}</h3>
@@ -440,52 +463,53 @@ export function HistoryScreen() {
                 <button
                   type="button"
                   disabled={!!state.busy}
-                  aria-label={`Remove ${item.chapter.name} from history`}
+                  aria-label={t('Remove {{value1}} from history', { value1: item.chapter.name })}
                   onClick={() =>
-                    void activityAction('History entry removed', (api) =>
+                    void activityAction(t('History entry removed'), (api) =>
                       api.hideHistory([item.chapter]),
                     )
                   }
                 >
-                  Remove
+                  {t('Remove')}
                 </button>
               </ChapterRow>
             )
           }
         />
       ) : (
-        <CatalogEmpty title="No reading history">
-          <p>Read a chapter to leave a place to return to.</p>
+        <CatalogEmpty title={t('No reading history')}>
+          <p>{t('Read a chapter to leave a place to return to.')}</p>
         </CatalogEmpty>
       )}
       <Dialog
         open={clear}
-        title="Clear reading history?"
+        title={t('Clear reading history?')}
         onClose={() => setClear(false)}
         footer={
           <>
             <button type="button" onClick={() => setClear(false)}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
               disabled={!!state.busy}
               onClick={() =>
-                void activityAction('Reading history cleared', (api) =>
+                void activityAction(t('Reading history cleared'), (api) =>
                   api.hideHistory(filterHistory(state.history)),
                 ).then((ok) => {
                   if (ok) setClear(false);
                 })
               }
             >
-              Clear all history
+              {t('Clear all history')}
             </button>
           </>
         }
       >
         <p>
-          This removes all entries from Nihon's History, including entries outside your search.
-          Saved page positions, read flags and other clients' history are preserved.
+          {t(
+            "This removes all entries from Nihon's History, including entries outside your search. Saved page positions, read flags and other clients' history are preserved.",
+          )}
         </p>
       </Dialog>
       <ActivityHelp />
@@ -495,6 +519,7 @@ export function HistoryScreen() {
 
 const sizeCache = new Map<number, number | null>();
 function DownloadSize({ id }: { id: number }) {
+  useMessages();
   const [size, setSize] = useState<number | null | undefined>(() => sizeCache.get(id));
   useEffect(() => {
     const controller = new AbortController();
@@ -514,11 +539,16 @@ function DownloadSize({ id }: { id: number }) {
   }, [id]);
   return (
     <span>
-      {size === undefined ? 'Measuring…' : size === null ? 'Size unavailable' : bytesLabel(size)}
+      {size === undefined
+        ? t('Measuring…')
+        : size === null
+          ? t('Size unavailable')
+          : bytesLabel(size)}
     </span>
   );
 }
 export function DownloadsScreen() {
+  useMessages();
   const state = useActivity();
   const route = useActivityRoute();
   const { play } = useAudioExperience();
@@ -537,7 +567,7 @@ export function DownloadsScreen() {
     setSelected([]);
   }
   async function retry(item: DownloadEntry) {
-    await activityAction('Download retried', async (api) => {
+    await activityAction(t('Download retried'), async (api) => {
       await api.dequeue([item.chapter.id]);
       const status = await api.enqueue([item.chapter.id]);
       setQueue(status);
@@ -546,7 +576,7 @@ export function DownloadsScreen() {
   }
   if (route.content) return route.content;
   return (
-    <section className={styles.screen} aria-label="Downloads and offline reading">
+    <section className={styles.screen} aria-label={t('Downloads and offline reading')}>
       <TabBar
         tabs={[
           { id: 'queue', label: 'Queue' },
@@ -555,22 +585,23 @@ export function DownloadsScreen() {
         ]}
         value={tab}
         onChange={changeTab}
-        label="Download sections"
+        label={t('Download sections')}
       />
       <ActivityFeedback />
       {tab === 'settings' ? (
         <DownloadSettings showFeedback={false} />
       ) : tab === 'queue' ? (
         <>
-          <Panel className={styles.progressPanel} label="Global download progress">
-            <CurvedGauge value={queueProgress(queue.queue)} label="Download queue progress" />
+          <Panel className={styles.progressPanel} label={t('Global download progress')}>
+            <CurvedGauge value={queueProgress(queue.queue)} label={t('Download queue progress')} />
             <p role="status">
-              {queue.state === 'STARTED' ? 'Downloading' : 'Paused'} · {queue.queue.length} in queue
-              · {state.queue.completed.length} completed this session
+              {queue.state === 'STARTED' ? t('Downloading') : t('Paused')} · {queue.queue.length}{' '}
+              {t('in queue ·')} {state.queue.completed.length} {t('completed this session')}
             </p>
             <p>
-              Speed and ETA are unavailable from this server release. Progress is based on completed
-              pages.
+              {t(
+                'Speed and ETA are unavailable from this server release. Progress is based on completed pages.',
+              )}
             </p>
             <div className={styles.actions}>
               <button
@@ -584,18 +615,18 @@ export function DownloadsScreen() {
                   )
                 }
               >
-                {queue.state === 'STARTED' ? 'Pause all' : 'Resume all'}
+                {queue.state === 'STARTED' ? t('Pause all') : t('Resume all')}
               </button>
               <button
                 type="button"
                 disabled={!!state.busy || !queue.queue.length}
                 onClick={() =>
-                  void activityAction('Download queue cleared', async (api) =>
+                  void activityAction(t('Download queue cleared'), async (api) =>
                     setQueue(await api.control('clear')),
                   )
                 }
               >
-                Cancel queue
+                {t('Cancel queue')}
               </button>
               <button
                 type="button"
@@ -605,7 +636,7 @@ export function DownloadsScreen() {
                   play('success');
                 }}
               >
-                Clear completed
+                {t('Clear completed')}
               </button>
             </div>
           </Panel>
@@ -613,12 +644,15 @@ export function DownloadsScreen() {
             <WindowedList
               items={queue.queue}
               itemKey={(item) => String(item.chapter.id)}
-              label="Download queue"
+              label={t('Download queue')}
               rowHeight={180}
               render={(item, index) => (
                 <Panel
                   className={styles.queueRow}
-                  label={`${item.manga.title} · ${item.chapter.name} download`}
+                  label={t('{{value1}} · {{value2}} download', {
+                    value1: item.manga.title,
+                    value2: item.chapter.name,
+                  })}
                 >
                   <div className={styles.description}>
                     <strong>
@@ -626,17 +660,19 @@ export function DownloadsScreen() {
                     </strong>
                     <span>{item.chapter.name}</span>
                     <small>
-                      {item.state.toLowerCase()} · {item.tries} attempts
+                      {item.state.toLowerCase()} · {item.tries} {t('attempts')}
                     </small>
                     <progress
-                      aria-label={`${item.chapter.name} download progress`}
+                      aria-label={t('{{value1}} download progress', { value1: item.chapter.name })}
                       max={100}
                       value={downloadPercent(item.progress)}
                     />
                     <span>{downloadPercent(item.progress)}%</span>
                     {item.state === 'ERROR' ? (
                       <span className={styles.failure}>
-                        Download failed. Check source, connection and disk space; Retry below.
+                        {t(
+                          'Download failed. Check source, connection and disk space; Retry below.',
+                        )}
                       </span>
                     ) : null}
                   </div>
@@ -644,37 +680,37 @@ export function DownloadsScreen() {
                     <button
                       type="button"
                       disabled={!!state.busy || index === 0}
-                      aria-label={`Move ${item.chapter.name} up`}
+                      aria-label={t('Move {{value1}} up', { value1: item.chapter.name })}
                       onClick={() =>
-                        void activityAction('Queue order saved', async (api) =>
+                        void activityAction(t('Queue order saved'), async (api) =>
                           setQueue(await api.reorder(item.chapter.id, index - 1)),
                         )
                       }
                     >
-                      ↑ Earlier
+                      {t('↑ Earlier')}
                     </button>
                     <button
                       type="button"
                       disabled={!!state.busy || index === queue.queue.length - 1}
-                      aria-label={`Move ${item.chapter.name} down`}
+                      aria-label={t('Move {{value1}} down', { value1: item.chapter.name })}
                       onClick={() =>
-                        void activityAction('Queue order saved', async (api) =>
+                        void activityAction(t('Queue order saved'), async (api) =>
                           setQueue(await api.reorder(item.chapter.id, index + 1)),
                         )
                       }
                     >
-                      ↓ Later
+                      {t('↓ Later')}
                     </button>
                     <button
                       type="button"
                       disabled={!!state.busy}
                       onClick={() =>
-                        void activityAction('Download canceled', async (api) =>
+                        void activityAction(t('Download canceled'), async (api) =>
                           setQueue(await api.dequeue([item.chapter.id])),
                         )
                       }
                     >
-                      Cancel
+                      {t('Cancel')}
                     </button>
                     {item.state === 'ERROR' ? (
                       <button
@@ -682,7 +718,7 @@ export function DownloadsScreen() {
                         disabled={!!state.busy}
                         onClick={() => void retry(item)}
                       >
-                        Retry download
+                        {t('Retry download')}
                       </button>
                     ) : null}
                   </div>
@@ -690,10 +726,11 @@ export function DownloadsScreen() {
               )}
             />
           ) : (
-            <CatalogEmpty title="Your queue is clear">
+            <CatalogEmpty title={t('Your queue is clear')}>
               <p>
-                Choose Download on a manga's chapters or in Updates. Saved chapters remain available
-                in Downloaded.
+                {t(
+                  "Choose Download on a manga's chapters or in Updates. Saved chapters remain available in Downloaded.",
+                )}
               </p>
             </CatalogEmpty>
           )}
@@ -703,10 +740,10 @@ export function DownloadsScreen() {
           <div className={styles.filters}>
             <input
               type="search"
-              aria-label="Search downloaded chapters"
+              aria-label={t('Search downloaded chapters')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Find an offline chapter…"
+              placeholder={t('Find an offline chapter…')}
             />
             <label>
               <input
@@ -716,28 +753,29 @@ export function DownloadsScreen() {
                   setSelected(e.target.checked ? saved.map((chapter) => chapter.id) : [])
                 }
               />{' '}
-              Select results
+              {t('Select results')}
             </label>
             <button
               type="button"
               disabled={!selected.length || !!state.busy}
               onClick={() => setDeleting(selected)}
             >
-              Delete selected ({selected.length})
+              {t('Delete selected (')}
+              {selected.length})
             </button>
           </div>
           {saved.length ? (
             <WindowedList
               items={saved}
               itemKey={(chapter) => String(chapter.id)}
-              label="Downloaded chapters"
+              label={t('Downloaded chapters')}
               rowHeight={172}
               render={(chapter) => (
                 <div className={styles.savedRow}>
                   <label className={styles.select}>
                     <input
                       type="checkbox"
-                      aria-label={`Select download ${chapter.name}`}
+                      aria-label={t('Select download {{value1}}', { value1: chapter.name })}
                       checked={selected.includes(chapter.id)}
                       onChange={(e) =>
                         setSelected((ids) =>
@@ -759,17 +797,18 @@ export function DownloadsScreen() {
                       disabled={!!state.busy}
                       onClick={() => setDeleting([chapter.id])}
                     >
-                      Delete download
+                      {t('Delete download')}
                     </button>
                   </ChapterRow>
                 </div>
               )}
             />
           ) : (
-            <CatalogEmpty title="No downloaded chapters">
+            <CatalogEmpty title={t('No downloaded chapters')}>
               <p>
-                Downloaded pages are stored by your local service. You can read them without an
-                internet connection while Nihon is running.
+                {t(
+                  'Downloaded pages are stored by your local service. You can read them without an internet connection while Nihon is running.',
+                )}
               </p>
             </CatalogEmpty>
           )}
@@ -777,18 +816,18 @@ export function DownloadsScreen() {
       )}
       <Dialog
         open={!!deleting.length}
-        title="Delete downloaded chapters?"
+        title={t('Delete downloaded chapters?')}
         onClose={() => setDeleting([])}
         footer={
           <>
             <button type="button" onClick={() => setDeleting([])}>
-              Cancel
+              {t('Cancel')}
             </button>
             <button
               type="button"
               disabled={!!state.busy}
               onClick={() =>
-                void activityAction('Downloaded chapters deleted', (api) =>
+                void activityAction(t('Downloaded chapters deleted'), (api) =>
                   api.deleteDownloads(deleting),
                 ).then((ok) => {
                   if (ok) {
@@ -800,14 +839,16 @@ export function DownloadsScreen() {
                 })
               }
             >
-              Delete {deleting.length} download{deleting.length === 1 ? '' : 's'}
+              {t('Delete')} {deleting.length} {t('download')}
+              {deleting.length === 1 ? '' : 's'}
             </button>
           </>
         }
       >
         <p>
-          Delete the saved page files? Manga membership and reading progress are preserved. Online
-          access is needed to download them again.
+          {t(
+            'Delete the saved page files? Manga membership and reading progress are preserved. Online access is needed to download them again.',
+          )}
         </p>
       </Dialog>
       <ActivityHelp />

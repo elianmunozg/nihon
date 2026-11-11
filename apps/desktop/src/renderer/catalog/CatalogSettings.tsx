@@ -1,28 +1,32 @@
+import { t, useMessages } from '@nihon/ui';
 import { Panel } from '@nihon/ui';
 import { defaultCategoryPreferences, useCatalogPreferences } from './preferences';
 import styles from './catalog.module.css';
 export function CatalogSettings() {
+  useMessages();
   const settings = useCatalogPreferences();
   const defaults = settings.categories.all ?? defaultCategoryPreferences;
   return (
-    <Panel className={styles.settingsPanel} label="Library and Browse settings">
-      <h2>Library & Browse</h2>
+    <Panel className={styles.settingsPanel} label={t('Library and Browse settings')}>
+      <h2>{t('Library & Browse')}</h2>
       <label className={styles.checkbox}>
         <input
           type="checkbox"
           checked={settings.hideNsfw}
           onChange={(event) => settings.setHideNsfw(event.target.checked)}
         />
-        Hide NSFW sources and content in Browse
+        {t('Hide NSFW sources and content in Browse')}
       </label>
       <p className={styles.note}>
-        Mixed and adult sources are hidden. Suwayomi supplies content warnings at source level.
+        {t(
+          'Mixed and adult sources are hidden. Suwayomi supplies content warnings at source level.',
+        )}
       </p>
       <label>
-        Default cover size
+        {t('Default cover size')}
         <input
           type="range"
-          aria-label="Default cover size"
+          aria-label={t('Default cover size')}
           min={100}
           max={260}
           step={20}
@@ -31,12 +35,15 @@ export function CatalogSettings() {
             settings.updateCategory('all', { gridSize: Number(event.target.value) })
           }
         />
-        <output>{defaults.gridSize}px</output>
+        <output>
+          {defaults.gridSize}
+          {t('px')}
+        </output>
       </label>
       <label>
-        Default display
+        {t('Default display')}
         <select
-          aria-label="Default library display"
+          aria-label={t('Default library display')}
           value={defaults.display}
           onChange={(event) =>
             settings.updateCategory('all', {
@@ -44,8 +51,8 @@ export function CatalogSettings() {
             })
           }
         >
-          <option value="overlay">Title overlay</option>
-          <option value="cover">Cover only</option>
+          <option value="overlay">{t('Title overlay')}</option>
+          <option value="cover">{t('Cover only')}</option>
         </select>
       </label>
       <label className={styles.checkbox}>
@@ -54,10 +61,10 @@ export function CatalogSettings() {
           checked={settings.hideEmpty}
           onChange={(event) => settings.setHideEmpty(event.target.checked)}
         />
-        Hide empty categories
+        {t('Hide empty categories')}
       </label>
       <p className={styles.note}>
-        Each category can override its layout, sort, filters and search in Library filters.
+        {t('Each category can override its layout, sort, filters and search in Library filters.')}
       </p>
     </Panel>
   );

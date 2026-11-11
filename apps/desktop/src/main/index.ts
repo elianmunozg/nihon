@@ -1,6 +1,19 @@
-import { resolve } from 'node:path';
+import { join, resolve } from 'node:path';
+import { readFile, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, protocol, shell } from 'electron';
+import {
+  app,
+  BrowserWindow,
+  clipboard,
+  dialog,
+  ipcMain,
+  Menu,
+  nativeTheme,
+  protocol,
+  screen,
+  shell,
+} from 'electron';
+import { strToU8, zipSync } from 'fflate';
 import type { IpcMainInvokeEvent } from 'electron';
 import { IPC_CHANNELS } from '../shared/bridge';
 import type { AppInfo } from '../shared/bridge';
@@ -13,6 +26,13 @@ import { ActivityApi, createNihonApi, ReaderApi } from '@nihon/api-client';
 import { DownloadStorage } from './downloads/DownloadStorage';
 import { ProgressQueue } from '../shared/reader-progress';
 import { BackupService } from './backups/BackupService';
+import { AppSettingsStore } from './settings/AppSettingsStore';
+import {
+  atomicSettingsFile,
+  copyDataToEmptyDirectory,
+  readWindowState,
+  redactDiagnostics,
+} from './settings/native-settings';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -45,6 +65,10 @@ let packs: PackService | null = null;
 let library: LibraryCache | null = null;
 let downloads: DownloadStorage | null = null;
 let backups: BackupService | null = null;
+const preferences = new AppSettingsStore(app.getPath('userData'));
+let restarting: Promise<void> | null = null;
+let closeRequested = false;
+let closeConfirmed = false;
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
 const readingProgress = new ProgressQueue(async (value) => {
@@ -65,6 +89,7 @@ const readingProgress = new ProgressQueue(async (value) => {
 function shutdownAndQuit(): void {
   if (shutdown) return;
   shutdown = Promise.resolve()
+    .then(() => restarting)
     .then(() => backups?.flush())
     .then(() => readingProgress.flush())
     .then(() => manager?.stop())
@@ -75,6 +100,71 @@ function shutdownAndQuit(): void {
       quitAllowed = true;
       app.quit();
     });
+}
+function requestQuit(): void {
+  if (
+    preferences.get().confirmOnExit &&
+    !closeConfirmed &&
+    mainWindow &&
+    !mainWindow.webContents.isDestroyed()
+  ) {
+    if (!closeRequested) {
+      closeRequested = true;
+      mainWindow.webContents.send(IPC_CHANNELS.appCloseRequested);
+    }
+    return;
+  }
+  shutdownAndQuit();
+}
+function createManager(): SuwayomiManager {
+  const settings = preferences.get();
+  const service = new SuwayomiManager({
+    userDataDir: app.getPath('userData'),
+    ...(settings.dataDirectory ? { dataDirectory: settings.dataDirectory } : {}),
+    ...(settings.portOverride ? { portOverride: settings.portOverride } : {}),
+    resourcesDir:
+      !app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_RESOURCES_DIR
+        ? resolve(process.env.NIHON_TEST_RESOURCES_DIR)
+        : process.resourcesPath,
+    guardianPath: resolve(__dirname, 'guardian.cjs'),
+    ...(!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_ARCHIVE
+      ? { archivePath: resolve(process.env.NIHON_TEST_ARCHIVE) }
+      : {}),
+  });
+  service.onStatusChange((status) => {
+    if (mainWindow && !mainWindow.webContents.isDestroyed())
+      mainWindow.webContents.send(IPC_CHANNELS.sidecarStatusChanged, status);
+  });
+  return service;
+}
+function restartManager(): Promise<void> {
+  if (restarting) return restarting;
+  restarting = Promise.resolve()
+    .then(() => backups?.flush())
+    .then(() => readingProgress.flush())
+    .then(() => manager?.stop())
+    .then(async () => {
+      manager = createManager();
+      await manager.start();
+    })
+    .finally(() => {
+      restarting = null;
+    });
+  return restarting;
+}
+function diagnostics(): string {
+  return JSON.stringify(
+    {
+      app: app.getVersion(),
+      platform: process.platform,
+      service: manager?.getStatus(),
+      backup: backups?.getStatus(),
+      logs: manager?.getLogs(),
+    },
+    (_key, value: unknown) =>
+      typeof value === 'string' ? redactDiagnostics(value, app.getPath('userData')) : value,
+    2,
+  );
 }
 
 function trustedWindow(event: IpcMainInvokeEvent, rendererUrl: string): BrowserWindow {
@@ -91,6 +181,91 @@ function trustedWindow(event: IpcMainInvokeEvent, rendererUrl: string): BrowserW
 }
 
 function installBridge(rendererUrl: string): void {
+  ipcMain.handle(IPC_CHANNELS.appSettings, (event) => {
+    trustedWindow(event, rendererUrl);
+    return preferences.get();
+  });
+  ipcMain.handle(IPC_CHANNELS.appSetSettings, (event, patch: unknown) => {
+    trustedWindow(event, rendererUrl);
+    return preferences.save(patch);
+  });
+  ipcMain.handle(IPC_CHANNELS.appConfirmClose, (event, value: unknown) => {
+    trustedWindow(event, rendererUrl);
+    if (typeof value !== 'boolean') throw new Error('Invalid close confirmation.');
+    closeRequested = false;
+    if (value) {
+      closeConfirmed = true;
+      shutdownAndQuit();
+    }
+  });
+  ipcMain.handle(IPC_CHANNELS.appFullscreen, (event) => {
+    const window = trustedWindow(event, rendererUrl);
+    window.setFullScreen(!window.isFullScreen());
+  });
+  ipcMain.handle(IPC_CHANNELS.appCopyDiagnostics, (event) => {
+    trustedWindow(event, rendererUrl);
+    clipboard.writeText(diagnostics());
+  });
+  ipcMain.handle(IPC_CHANNELS.appExportDiagnostics, async (event) => {
+    const window = trustedWindow(event, rendererUrl),
+      selected = await dialog.showSaveDialog(window, {
+        title: 'Export diagnostic logs',
+        defaultPath: 'nihon-diagnostics.zip',
+        filters: [{ name: 'ZIP archive', extensions: ['zip'] }],
+      });
+    if (selected.canceled || !selected.filePath) return false;
+    await writeFile(selected.filePath, zipSync({ 'diagnostics.json': strToU8(diagnostics()) }), {
+      mode: 0o600,
+    });
+    return true;
+  });
+  ipcMain.handle(IPC_CHANNELS.appLicenses, async (event) => {
+    trustedWindow(event, rendererUrl);
+    return readFile(resolve(__dirname, 'notices/THIRD_PARTY_LICENSES.txt'), 'utf8');
+  });
+  ipcMain.handle(IPC_CHANNELS.appDocs, async (event) => {
+    trustedWindow(event, rendererUrl);
+    const error = await shell.openPath(resolve(app.getAppPath(), 'docs'));
+    if (error) throw new Error(error);
+  });
+  ipcMain.handle(IPC_CHANNELS.appRestart, (event) => {
+    trustedWindow(event, rendererUrl);
+    closeConfirmed = true;
+    app.relaunch();
+    shutdownAndQuit();
+  });
+  ipcMain.handle(IPC_CHANNELS.appClearCaches, async (event) => {
+    trustedWindow(event, rendererUrl);
+    await library?.clear();
+  });
+  ipcMain.handle(IPC_CHANNELS.appDataDirectory, async (event) => {
+    const window = trustedWindow(event, rendererUrl);
+    if (restarting || shutdown) throw new Error('Wait for the server task to finish.');
+    const selected = await dialog.showOpenDialog(window, {
+      title: 'Choose parent folder for a dedicated Nihon-data copy',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (selected.canceled || !selected.filePaths[0]) return null;
+    const source =
+        preferences.get().dataDirectory ?? join(app.getPath('userData'), 'suwayomi', 'data'),
+      target = join(selected.filePaths[0], 'Nihon-data');
+    restarting = (async () => {
+      await backups?.flush();
+      await readingProgress.flush();
+      await manager?.stop();
+      try {
+        await copyDataToEmptyDirectory(source, target);
+        await preferences.setDataDirectory(target);
+      } finally {
+        manager = createManager();
+        await manager.start();
+      }
+    })().finally(() => {
+      restarting = null;
+    });
+    await restarting;
+    return preferences.get();
+  });
   ipcMain.handle(IPC_CHANNELS.backupExport, (event, options: unknown) => {
     trustedWindow(event, rendererUrl);
     return backups!.export(options);
@@ -144,7 +319,7 @@ function installBridge(rendererUrl: string): void {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M7',
+      milestone: 'M8',
     };
   });
   ipcMain.handle(IPC_CHANNELS.repositoryInspect, (event, url: unknown) => {
@@ -182,7 +357,10 @@ function installBridge(rendererUrl: string): void {
     else window.maximize();
   });
   ipcMain.handle(IPC_CHANNELS.close, (event) => {
-    trustedWindow(event, rendererUrl).close();
+    const window = trustedWindow(event, rendererUrl);
+    setImmediate(() => {
+      if (!window.isDestroyed()) window.close();
+    });
   });
   ipcMain.handle(IPC_CHANNELS.sidecarStatus, (event) => {
     trustedWindow(event, rendererUrl);
@@ -196,9 +374,7 @@ function installBridge(rendererUrl: string): void {
   ipcMain.handle(IPC_CHANNELS.sidecarRestart, (event) => {
     trustedWindow(event, rendererUrl);
     if (!manager || shutdown) throw new Error('The application is shutting down.');
-    void manager
-      .restart()
-      .catch((error: unknown) => console.error('Suwayomi retry failed:', error));
+    void restartManager().catch((error: unknown) => console.error('Suwayomi retry failed:', error));
   });
   const requirePacks = (event: IpcMainInvokeEvent): PackService => {
     trustedWindow(event, rendererUrl);
@@ -232,10 +408,24 @@ async function createMainWindow(): Promise<void> {
   const rendererFile = resolve(__dirname, '../dist/index.html');
   const rendererUrl = devUrl ? validateDevServerUrl(devUrl) : pathToFileURL(rendererFile).href;
 
+  const saved = await readWindowState(app.getPath('userData'));
+  const visible =
+    saved.x !== undefined &&
+    saved.y !== undefined &&
+    screen
+      .getAllDisplays()
+      .some(
+        (display) =>
+          saved.x! < display.workArea.x + display.workArea.width &&
+          saved.x! + saved.width > display.workArea.x &&
+          saved.y! < display.workArea.y + display.workArea.height &&
+          saved.y! + saved.height > display.workArea.y,
+      );
   const window = new BrowserWindow({
     title: 'Nihon',
-    width: 1440,
-    height: 960,
+    width: saved.width,
+    height: saved.height,
+    ...(visible ? { x: saved.x!, y: saved.y! } : {}),
     minWidth: 1024,
     minHeight: 720,
     show: false,
@@ -263,11 +453,27 @@ async function createMainWindow(): Promise<void> {
     callback(false);
   });
   window.webContents.session.setPermissionCheckHandler(() => false);
-  window.once('ready-to-show', () => window.show());
+  window.once('ready-to-show', () => {
+    if (saved.maximized) window.maximize();
+    window.show();
+  });
+  let windowWrite = Promise.resolve();
+  const saveBounds = () => {
+    if (window.isDestroyed() || window.isFullScreen()) return;
+    const value = { ...window.getNormalBounds(), maximized: window.isMaximized() };
+    windowWrite = windowWrite
+      .then(() => atomicSettingsFile(app.getPath('userData'), 'window-state.json', value))
+      .catch((error) => console.error('Could not remember window bounds:', error));
+  };
+  window.on('resized', saveBounds);
+  window.on('moved', saveBounds);
+  window.on('maximize', saveBounds);
+  window.on('unmaximize', saveBounds);
   window.on('close', (event) => {
     if (!quitAllowed && manager) {
       event.preventDefault();
-      shutdownAndQuit();
+      saveBounds();
+      requestQuit();
     }
   });
   window.on('query-session-end', () => shutdownAndQuit());
@@ -293,8 +499,12 @@ if (!hasLock) {
       nativeTheme.themeSource = 'dark';
       Menu.setApplicationMenu(null);
       try {
+        await preferences.load();
         packs = new PackService(app.getPath('userData'));
-        downloads = new DownloadStorage(app.getPath('userData'));
+        downloads = new DownloadStorage(
+          app.getPath('userData'),
+          () => preferences.get().dataDirectory ?? undefined,
+        );
         backups = new BackupService(app.getPath('userData'), () => manager?.getStatus().endpoint, {
           chooseImport: async () => {
             const result = await dialog.showOpenDialog(mainWindow!, {
@@ -314,22 +524,7 @@ if (!hasLock) {
           },
         });
         protocol.handle('nihon-pack', (request) => packs!.mediaResponse(request));
-        manager = new SuwayomiManager({
-          userDataDir: app.getPath('userData'),
-          resourcesDir:
-            !app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_RESOURCES_DIR
-              ? resolve(process.env.NIHON_TEST_RESOURCES_DIR)
-              : process.resourcesPath,
-          guardianPath: resolve(__dirname, 'guardian.cjs'),
-          ...(!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_TEST_ARCHIVE
-            ? { archivePath: resolve(process.env.NIHON_TEST_ARCHIVE) }
-            : {}),
-        });
-        manager.onStatusChange((status) => {
-          if (mainWindow && !mainWindow.webContents.isDestroyed()) {
-            mainWindow.webContents.send(IPC_CHANNELS.sidecarStatusChanged, status);
-          }
-        });
+        manager = createManager();
         library = new LibraryCache(app.getPath('userData'), () => manager?.getStatus().endpoint);
         protocol.handle('nihon-cover', (request) => library!.response(request));
         await createMainWindow();
@@ -362,7 +557,7 @@ if (!hasLock) {
   app.on('before-quit', (event) => {
     if (!quitAllowed && manager) {
       event.preventDefault();
-      shutdownAndQuit();
+      requestQuit();
     }
   });
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {

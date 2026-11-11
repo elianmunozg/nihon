@@ -21,7 +21,25 @@ const bridge: NihonBridge = {
     storage: () => ipcRenderer.invoke(IPC_CHANNELS.downloadStorage),
     chooseLocation: () => ipcRenderer.invoke(IPC_CHANNELS.downloadChoose),
   },
-  app: { getInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC_CHANNELS.appInfo) },
+  app: {
+    getInfo: (): Promise<AppInfo> => ipcRenderer.invoke(IPC_CHANNELS.appInfo),
+    getSettings: () => ipcRenderer.invoke(IPC_CHANNELS.appSettings),
+    setSettings: (patch) => ipcRenderer.invoke(IPC_CHANNELS.appSetSettings, patch),
+    chooseDataDirectory: () => ipcRenderer.invoke(IPC_CHANNELS.appDataDirectory),
+    clearCaches: () => ipcRenderer.invoke(IPC_CHANNELS.appClearCaches),
+    exportDiagnostics: () => ipcRenderer.invoke(IPC_CHANNELS.appExportDiagnostics),
+    copyDiagnostics: () => ipcRenderer.invoke(IPC_CHANNELS.appCopyDiagnostics),
+    getLicenses: () => ipcRenderer.invoke(IPC_CHANNELS.appLicenses),
+    openDocs: () => ipcRenderer.invoke(IPC_CHANNELS.appDocs),
+    restart: () => ipcRenderer.invoke(IPC_CHANNELS.appRestart),
+    toggleFullscreen: () => ipcRenderer.invoke(IPC_CHANNELS.appFullscreen),
+    confirmClose: (confirmed) => ipcRenderer.invoke(IPC_CHANNELS.appConfirmClose, confirmed),
+    onCloseRequested: (listener) => {
+      const handler = () => listener();
+      ipcRenderer.on(IPC_CHANNELS.appCloseRequested, handler);
+      return () => ipcRenderer.removeListener(IPC_CHANNELS.appCloseRequested, handler);
+    },
+  },
   repositories: {
     inspect: (url): Promise<RepositoryHealth> =>
       ipcRenderer.invoke(IPC_CHANNELS.repositoryInspect, url),

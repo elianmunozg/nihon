@@ -44,6 +44,7 @@
 }
 .helpBar {
   display: flex;
+  flex-wrap: wrap;
   gap: 22px;
   align-items: center;
   font-size: 11px;

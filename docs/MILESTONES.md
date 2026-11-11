@@ -1,5 +1,9 @@
 # Milestone status
 
+## M8 settings checkpoint
+
+Complete Settings sections, scoped controls, English/Spanish catalogs, onboarding, native data/port/cache/diagnostic actions, generated license notices and window preferences are implemented. The new Electron flow verifies setup, conflict detection, keyboard/gamepad mapping persistence, global reader settings, live language switching, restart into History, theme persistence, F11, rerunnable setup and cancellable exit confirmation. Performance measurement and final polish are still in progress; M9 remains unstarted.
+
 ## M8 backup checkpoint
 
 Backup/restore adds generated live-verified operations, native dialogs, bounded summaries, missing-source/tracker warnings, confirmation, safety exports, progress polling and automatic-backup options. An isolated real-server round trip verified category, library and progress after restart, plus the supplied empty bootstrap backup without changing its hash. Settings/onboarding and measured polish remain in progress. M9 has not started.

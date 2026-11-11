@@ -1,3 +1,4 @@
+import { t, useMessages } from '@nihon/ui';
 import { useEffect, useState } from 'react';
 import type { LibraryCategory } from '@nihon/api-client';
 import { mangaError } from '@nihon/api-client';
@@ -17,6 +18,7 @@ export function CategoryPicker({
   onSave(ids: number[]): Promise<void>;
   onClose(): void;
 }) {
+  useMessages();
   const snapshot = useLibrarySnapshot();
   const [categories, setCategories] = useState<LibraryCategory[]>(snapshot?.categories ?? []);
   const [checked, setChecked] = useState(selected);
@@ -82,7 +84,7 @@ export function CategoryPicker({
       footer={
         <>
           <button type="button" className={styles.button} disabled={busy} onClick={onClose}>
-            Cancel
+            {t('Cancel')}
           </button>
           <button
             type="button"
@@ -90,13 +92,13 @@ export function CategoryPicker({
             disabled={busy}
             onClick={() => void save()}
           >
-            {busy ? 'Saving…' : 'Save categories'}
+            {busy ? t('Saving…') : t('Save categories')}
           </button>
         </>
       }
     >
       <p className={styles.note}>
-        Choose one or more categories. No custom category uses the server’s Default category.
+        {t('Choose one or more categories. No custom category uses the server’s Default category.')}
       </p>
       <div className={styles.categoryChoices}>
         {categories
@@ -105,7 +107,7 @@ export function CategoryPicker({
             <label key={category.id}>
               <input
                 type="checkbox"
-                aria-label={`Category ${category.name}`}
+                aria-label={t('Category {{value1}}', { value1: category.name })}
                 checked={checked.includes(category.id)}
                 disabled={busy}
                 onChange={(event) =>
@@ -128,14 +130,14 @@ export function CategoryPicker({
         }}
       >
         <input
-          aria-label="New category name"
+          aria-label={t('New category name')}
           value={name}
           maxLength={100}
           onChange={(event) => setName(event.target.value)}
-          placeholder="New category name"
+          placeholder={t('New category name')}
         />
         <button type="submit" className={styles.button} disabled={busy || !name.trim()}>
-          Create category
+          {t('Create category')}
         </button>
       </form>
       {error ? (
@@ -148,6 +150,7 @@ export function CategoryPicker({
 }
 
 export function CategoryManager({ onClose }: { onClose(): void }) {
+  useMessages();
   const snapshot = useLibrarySnapshot();
   const { play } = useAudioExperience();
   const categories = [...(snapshot?.categories ?? [])].sort((a, b) => a.order - b.order);
@@ -172,19 +175,20 @@ export function CategoryManager({ onClose }: { onClose(): void }) {
   return (
     <Dialog
       open
-      title="Manage categories"
+      title={t('Manage categories')}
       onClose={() => {
         if (!busy) onClose();
       }}
       footer={
         <button type="button" className={styles.button} disabled={busy} onClick={onClose}>
-          Done
+          {t('Done')}
         </button>
       }
     >
       <p className={styles.note}>
-        Deleting a category keeps its manga in your library. The built-in Default category cannot be
-        renamed, moved or deleted.
+        {t(
+          'Deleting a category keeps its manga in your library. The built-in Default category cannot be renamed, moved or deleted.',
+        )}
       </p>
       <div className={styles.categoryList}>
         {categories.map((category, index) => (
@@ -206,20 +210,20 @@ export function CategoryManager({ onClose }: { onClose(): void }) {
                   }}
                 >
                   <input
-                    aria-label={`Rename ${category.name}`}
+                    aria-label={t('Rename {{value1}}', { value1: category.name })}
                     name="name"
                     defaultValue={category.name}
                     maxLength={100}
                     required
                   />
                   <button type="submit" className={styles.button} disabled={busy}>
-                    Rename
+                    {t('Rename')}
                   </button>
                 </form>
                 <button
                   type="button"
                   className={styles.button}
-                  aria-label={`Move ${category.name} up`}
+                  aria-label={t('Move {{value1}} up', { value1: category.name })}
                   disabled={busy || index === 0 || categories[index - 1]?.isDefaultCategory}
                   onClick={() =>
                     void act(async () => {
@@ -232,7 +236,7 @@ export function CategoryManager({ onClose }: { onClose(): void }) {
                 <button
                   type="button"
                   className={styles.button}
-                  aria-label={`Move ${category.name} down`}
+                  aria-label={t('Move {{value1}} down', { value1: category.name })}
                   disabled={busy || index === categories.length - 1}
                   onClick={() =>
                     void act(async () => {
@@ -245,7 +249,7 @@ export function CategoryManager({ onClose }: { onClose(): void }) {
                 <button
                   type="button"
                   className={`${styles.button} ${styles.danger}`}
-                  aria-label={`Delete ${category.name}`}
+                  aria-label={t('Delete {{value1}}', { value1: category.name })}
                   disabled={busy}
                   onClick={() =>
                     void act(async () => {
@@ -253,7 +257,7 @@ export function CategoryManager({ onClose }: { onClose(): void }) {
                     })
                   }
                 >
-                  Delete
+                  {t('Delete')}
                 </button>
               </>
             )}
@@ -272,14 +276,14 @@ export function CategoryManager({ onClose }: { onClose(): void }) {
         }}
       >
         <input
-          aria-label="New category name"
+          aria-label={t('New category name')}
           value={name}
           maxLength={100}
           onChange={(event) => setName(event.target.value)}
-          placeholder="New category name"
+          placeholder={t('New category name')}
         />
         <button type="submit" className={styles.button} disabled={busy || !name.trim()}>
-          Create category
+          {t('Create category')}
         </button>
       </form>
       {error ? (
