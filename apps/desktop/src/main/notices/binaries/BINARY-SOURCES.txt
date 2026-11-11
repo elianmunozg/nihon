@@ -1,0 +1,38 @@
+Nihon binary provenance and source information
+
+Suwayomi-Server v2.4.2366: MPL-2.0.
+Corresponding upstream source and build files:
+https://github.com/Suwayomi/Suwayomi-Server/tree/v2.4.2366
+https://github.com/Suwayomi/Suwayomi-Server/releases/tag/v2.4.2366
+Bundled binary modification: delete only res/raw/fallbackring.ogg from the ZIP64 JAR.
+No server code, remaining compressed entry data, or license text is changed.
+The byte-preserving transformation source accompanies this notice as resource-removal-source.ts.txt.
+Original SHA-256: af9feb20af9d7ebe9e30769e6c6ebc7fc7ab1c447388d42e0280b1da5fe07bfd
+Derived SHA-256: 1523d5daf440dc5941cb9587b9ada070689fd63db81f55c41a96df71c3baecac
+Downloaded online cache copies are not modified.
+
+Bundled runtime: OpenJDK 25.0.4, Zulu25.36+15-CA / 25.0.4+7-LTS.
+GPLv2 with Classpath/assembly exceptions and component-specific notices.
+The complete supplied jre/legal tree is retained in the runtime and in these notices.
+Vendor downloads/source information: https://www.azul.com/downloads/
+OpenJDK update source: https://github.com/openjdk/jdk25u
+Build instructions and source-request information are supplied by those upstream projects.
+
+Electron 45.2.3: MIT; Chromium and bundled component notices are beside the executable
+in LICENSE.electron.txt and LICENSES.chromium.html. Source: https://github.com/electron/electron
+Anime4K-WebGPU 1.0.0 and Anime4K: MIT. Their full texts appear in the combined notices.
+
+NSIS 3.0.4.1 installer runtime: zlib/libpng with compression/component terms retained
+verbatim in NSIS-COPYING.txt. Source and license: https://nsis.sourceforge.io/License
+Builder-provided binaries: https://github.com/electron-userland/electron-builder-binaries
+7-Zip/LZMA source and license information: https://www.7-zip.org/license.txt
+Build-only 7zip-bin is not installed as an application dependency.
+
+Optional waifu2x-ncnn-vulkan: MIT, https://github.com/nihui/waifu2x-ncnn-vulkan
+Optional Real-ESRGAN-ncnn-vulkan: MIT, https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan
+Original Real-ESRGAN: BSD-3-Clause, https://github.com/xinntao/Real-ESRGAN
+These optional programs and their models are NOT bundled, downloaded or enabled.
+Any future binary/model distribution needs a separate component and model license review.
+
+No personal packs, game artwork, game fonts, recorded music/sounds, repositories,
+APK extensions, or manga content are distributed with Nihon.

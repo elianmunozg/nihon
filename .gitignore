@@ -6,6 +6,7 @@ coverage/
 test-results/
 playwright-report/
 .vite/
+.vitest/
 .env
 .env.*
 !.env.example
@@ -18,3 +19,13 @@ packs/
 **/packs/**
 **/KHS/**
 packs/**/*.{mp3,ogg,wav,flac,m4a,mp4,webm,gif,jpg,jpeg,png,webp}
+*.tachibk
+*.proto.gz
+*.pfx
+*.p12
+*.key
+*.pem
+.codex/
+graphify-out/cache/
+graphify-out/.graphify*
+graphify-out/.cloud-*

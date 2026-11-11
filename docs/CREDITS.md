@@ -1,5 +1,15 @@
 # Credits and asset provenance
 
+## M9 distribution notices
+
+Production builds generate a combined notice file shown in Settings → About and retain the complete vendor JRE legal tree, Suwayomi MPL text, shader MIT texts, NSIS component terms and binary/source provenance. Electron's own license and Chromium component notices remain beside Nihon.exe. The small original SVG book/compass icon is rasterized with the pinned Electron build; no game logos, emblems, fonts or textures are used.
+
+Offline releases make one resource-only change to the pinned Suwayomi JAR: removing its unused `res/raw/fallbackring.ogg` to meet the strict media policy. The remaining compressed entries, including all code and notices, are unchanged. Original and derived hashes, upstream source location and transformation source accompany the notices. This supersedes the earlier unmodified-JAR description only for bundled releases; online download/cache copies remain original. The JRE remains unchanged.
+
+The disabled external alternatives are **waifu2x-ncnn-vulkan (MIT)**, **Real-ESRGAN-ncnn-vulkan (MIT)** and the original **Real-ESRGAN project (BSD-3-Clause)**. No such executable or model is shipped or downloaded. Code licenses do not automatically license every model; future inclusion requires a separate review. Verified primary texts: [waifu2x](https://github.com/nihui/waifu2x-ncnn-vulkan/blob/master/LICENSE), [ncnn Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN-ncnn-vulkan/blob/master/LICENSE), [Real-ESRGAN](https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE), [NSIS terms](https://nsis.sourceforge.io/License), [7-Zip terms](https://www.7-zip.org/license.txt).
+
+`npm run audit:assets` inspects actual executable payloads, ASAR headers (including compacted scoped directories), unpacked resources, nested JAR filenames and every Git ref's object paths. Recorded media has an empty allowlist because default effects are synthesized. Original icon hashes are explicitly approved; private pack filenames and folders always fail. Reports and artifact SHA-256 values are stored under ignored release output. The audit is also part of the build pipeline.
+
 M8 About reads a generated inventory of the 27 resolved production dependency packages and their packaged notices. `node scripts/licenses.mjs` regenerates `apps/desktop/src/main/notices/`; normal builds copy it into the main-process output. This includes i18next/react-i18next and the fflate diagnostic-ZIP implementation. The inventory also links the separate pinned Suwayomi/JRE notices below. Development tools, personal packs and user-installed extensions are outside this application-dependency inventory; M9 still owns distribution review.
 
 ## Original application assets

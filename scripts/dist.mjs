@@ -15,6 +15,7 @@ import {
   getSuwayomiAsset,
 } from '../apps/desktop/src/main/suwayomi/config.ts';
 import { stripZipEntry } from './strip-zip-entry.ts';
+import { auditRelease } from './audit-assets.mjs';
 
 const require = createRequire(import.meta.url);
 const input =
@@ -198,4 +199,5 @@ for (const variant of variants) {
     ) + '\n',
   );
   console.info(`Built ${variant}: ${artifacts.join(', ')}`);
+  await auditRelease(variant);
 }

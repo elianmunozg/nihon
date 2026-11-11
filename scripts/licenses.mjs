@@ -1,6 +1,6 @@
-import { createRequire } from 'node:module';
-import { mkdir, readFile, readdir, writeFile, access } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+﻿import { createRequire } from 'node:module';
+import { mkdir, readFile, readdir, writeFile, access, cp } from 'node:fs/promises';
+import { dirname, join, relative, sep } from 'node:path';
 import { root } from './paths.mjs';
 import { SUWAYOMI_VERSION } from '../apps/desktop/src/main/suwayomi/config.ts';
 
@@ -82,10 +82,35 @@ export async function generateLicenses() {
         await readFile(join(directory, file), 'utf8'),
       );
   }
+  const binaries = join(root, 'build/notices');
+  async function appendNotices(directory) {
+    for (const file of (await readdir(directory, { withFileTypes: true })).sort((a, b) =>
+      a.name.localeCompare(b.name),
+    )) {
+      const path = join(directory, file.name);
+      if (file.isSymbolicLink()) throw new Error('Linked binary license notice.');
+      if (file.isDirectory()) await appendNotices(path);
+      else if (file.isFile())
+        sections.push(
+          `\n===== ${relative(binaries, path).split(sep).join('/')} =====\n`,
+          await readFile(path, 'utf8'),
+        );
+    }
+  }
+  await appendNotices(binaries);
+  await cp(binaries, join(output, 'binaries'), { recursive: true });
   sections.push(
-    `\nSuwayomi-Server ${SUWAYOMI_VERSION} — MPL-2.0; unmodified server source and license: https://github.com/Suwayomi/Suwayomi-Server/tree/${SUWAYOMI_VERSION} .`,
-    'The managed OpenJDK runtime carries GPLv2 with Classpath/assembly exceptions and additional third-party notices in its jre/legal folder. Electron Chromium notices remain in its runtime. Anime4K MIT notices are retained under renderer licenses. Personal packs and user-selected extensions are not included.',
+    `\nSuwayomi-Server ${SUWAYOMI_VERSION} — MPL-2.0; corresponding source: https://github.com/Suwayomi/Suwayomi-Server/tree/${SUWAYOMI_VERSION} .`,
+    'Bundled releases remove only res/raw/fallbackring.ogg. All remaining compressed JAR entries are unchanged. The exact derivation and source transformation accompany the binary notices. Online downloaded/cache copies remain original.',
+    'The managed OpenJDK runtime carries GPLv2 with Classpath/assembly exceptions. Its complete component notices are included above and remain in jre/legal. Runtime/source information: https://www.azul.com/downloads/ and https://github.com/openjdk/jdk25u .',
+    'Electron and Chromium notices remain beside the executable as LICENSE.electron.txt and LICENSES.chromium.html. Anime4K-WebGPU and Anime4K MIT texts are copied below. Personal packs and user-selected extensions are not distributed.',
+    'Optional waifu2x-ncnn-vulkan (nihui, MIT), Real-ESRGAN-ncnn-vulkan (Xintao Wang/nihui, MIT) and Real-ESRGAN (BSD-3-Clause) are not bundled, downloaded or enabled; model licenses require separate review before future distribution.',
   );
+  for (const name of ['Anime4K-MIT.txt', 'Anime4K-WebGPU-MIT.txt'])
+    sections.push(
+      `\n===== ${name} =====\n`,
+      await readFile(join(root, 'apps/desktop/public/licenses', name), 'utf8'),
+    );
   await writeFile(join(output, 'THIRD_PARTY_LICENSES.txt'), sections.join('\n') + '\n');
   await writeFile(join(output, 'dependencies.json'), JSON.stringify(entries, null, 2) + '\n');
   console.info(`Generated ${entries.length} runtime dependency license entries.`);
