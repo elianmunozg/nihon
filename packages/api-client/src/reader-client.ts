@@ -4,8 +4,10 @@ import {
   NihonReaderContextDocument,
   NihonReaderPagesDocument,
   NihonReaderProgressDocument,
+  NihonRevealHistoryDocument,
 } from './generated';
 import type { NihonReaderContextQuery, UpdateChapterPatchInput } from './generated';
+import { HISTORY_HIDDEN_KEY } from './activity-client';
 
 export type ReaderContext = NihonReaderContextQuery['chapter'];
 export class ReaderApi {
@@ -45,6 +47,15 @@ export class ReaderApi {
       await this.base.client.mutation(NihonReaderProgressDocument, { id, patch }).toPromise(),
     ).updateChapter;
     if (!result) throw new ApiError('invalid-response', 'The chapter progress was not saved.');
+    if (result.chapter.meta?.some((meta) => meta.key === HISTORY_HIDDEN_KEY)) {
+      requireData(
+        await this.base.client
+          .mutation(NihonRevealHistoryDocument, {
+            input: { items: [{ chapterIds: [id], keys: [HISTORY_HIDDEN_KEY] }] },
+          })
+          .toPromise(),
+      );
+    }
     return result.chapter;
   }
 }

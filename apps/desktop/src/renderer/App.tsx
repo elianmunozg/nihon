@@ -421,6 +421,10 @@ export function App({
   extensionsContent,
   browseContent,
   libraryContent,
+  updatesContent,
+  historyContent,
+  downloadsContent,
+  updatesBadge = 0,
   onContextChange,
 }: {
   onDiagnostics: () => void;
@@ -429,6 +433,10 @@ export function App({
   extensionsContent?: ReactNode;
   browseContent?: ReactNode;
   libraryContent?: ReactNode;
+  updatesContent?: ReactNode;
+  historyContent?: ReactNode;
+  downloadsContent?: ReactNode;
+  updatesBadge?: number;
   onContextChange?: ((context: string) => void) | undefined;
 }) {
   const [destination, setDestination] = useState<Destination>('library');
@@ -538,7 +546,9 @@ export function App({
           <span className={styles.tinyDiamond} /> YOUR JOURNEY
         </div>
         <CommandList
-          items={destinations}
+          items={destinations.map((item) =>
+            item.id === 'updates' ? { ...item, badge: updatesBadge } : item,
+          )}
           value={destination}
           onChange={navigate}
           label="Main menu"
@@ -629,6 +639,12 @@ export function App({
                 extensionsContent
               ) : destination === 'browse' && browseContent ? (
                 browseContent
+              ) : destination === 'updates' && updatesContent ? (
+                updatesContent
+              ) : destination === 'history' && historyContent ? (
+                historyContent
+              ) : destination === 'downloads' && downloadsContent ? (
+                downloadsContent
               ) : (
                 <ServiceEmpty destination={destination} navigate={navigate} />
               )}

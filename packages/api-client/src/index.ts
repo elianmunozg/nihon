@@ -7,3 +7,5 @@ export * from './library-cache';
 export * from './reader-client';
 export * from './generated';
 export type * as SuwayomiSchema from './schema-types';
+export * from './activity-client';
+export * from './activity-logic';

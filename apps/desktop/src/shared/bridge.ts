@@ -4,6 +4,7 @@ import type { AnalysisCache, PackManifest } from '@nihon/audio';
 import type { RepositoryHealth } from './repositories';
 import type { LibrarySnapshot } from '@nihon/api-client';
 import type { ReaderProgress } from './reader-progress';
+import type { DownloadPolicy, DownloadStorageInfo } from './downloads';
 
 export interface AppInfo {
   name: string;
@@ -13,6 +14,12 @@ export interface AppInfo {
 }
 
 export interface NihonBridge {
+  downloads: {
+    getPolicy(): Promise<DownloadPolicy>;
+    setPolicy(policy: DownloadPolicy): Promise<DownloadPolicy>;
+    storage(): Promise<DownloadStorageInfo>;
+    chooseLocation(): Promise<string | null>;
+  };
   app: { getInfo(): Promise<AppInfo> };
   repositories: {
     inspect(url: string): Promise<RepositoryHealth>;
@@ -47,6 +54,10 @@ export interface NihonBridge {
 }
 
 export const IPC_CHANNELS = {
+  downloadPolicy: 'nihon:downloads:policy',
+  downloadSetPolicy: 'nihon:downloads:set-policy',
+  downloadStorage: 'nihon:downloads:storage',
+  downloadChoose: 'nihon:downloads:choose',
   appInfo: 'nihon:app-info',
   repositoryInspect: 'nihon:repositories:inspect',
   libraryLoad: 'nihon:library:load',

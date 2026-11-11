@@ -12,7 +12,7 @@ export function CommandList<T extends string>({
   onChange,
   label = 'Commands',
 }: {
-  items: readonly { id: T; label: string; icon?: IconName }[];
+  items: readonly { id: T; label: string; icon?: IconName; badge?: number }[];
   value: T;
   onChange: (id: T) => void;
   label?: string;
@@ -44,6 +44,11 @@ export function CommandList<T extends string>({
           )}
           {item.icon ? <Icon name={item.icon} size={22} /> : null}
           <span>{item.label}</span>
+          {item.badge ? (
+            <span className={styles.commandBadge} aria-label={`${item.badge} new chapters`}>
+              {item.badge > 999 ? '999+' : item.badge}
+            </span>
+          ) : null}
           {selected === item.id ? (
             <motion.span
               layoutId={`pointer-${id}`}

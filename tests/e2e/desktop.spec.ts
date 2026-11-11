@@ -161,7 +161,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
       page.getByRole('navigation', { name: 'Main menu' }).getByRole('button'),
     ).toHaveCount(7);
     const info = await page.evaluate(() => window.nihon.app.getInfo());
-    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M6' });
+    expect(info).toMatchObject({ name: 'Nihon', version: '0.1.0-dev.0', milestone: 'M7' });
     expect(info.platform).toBe(process.platform);
 
     const rendererGlobals = await page.evaluate(() => ({
@@ -172,7 +172,16 @@ test('built Electron provisions a cold runtime and opens the live service and me
     expect(rendererGlobals).toEqual({
       require: 'undefined',
       process: 'undefined',
-      bridgeKeys: ['app', 'library', 'packs', 'reader', 'repositories', 'suwayomi', 'window'],
+      bridgeKeys: [
+        'app',
+        'downloads',
+        'library',
+        'packs',
+        'reader',
+        'repositories',
+        'suwayomi',
+        'window',
+      ],
     });
     expect(
       await app.evaluate(({ BrowserWindow }) =>
@@ -206,7 +215,7 @@ test('built Electron provisions a cold runtime and opens the live service and me
 
     for (const name of ['Updates', 'History', 'Downloads']) {
       await openMenu(page, name);
-      await expect(page.getByText('Available in a later milestone', { exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(`${name}.`);
     }
     await openMenu(page, 'Extensions');
     await expect(

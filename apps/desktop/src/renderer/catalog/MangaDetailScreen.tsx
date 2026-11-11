@@ -18,6 +18,8 @@ import { dateLabel } from './format';
 import { useMembership } from './use-membership';
 import { useCatalogShortcuts } from './use-shortcuts';
 import { ReaderScreen } from '../reader/ReaderScreen';
+import { enqueueDownloads, useActivity } from '../activity/store';
+import { chapterOrder } from '@nihon/api-client';
 import styles from './catalog.module.css';
 
 const initialFilters: ChapterFilters = {
@@ -39,6 +41,9 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
   const [selected, setSelected] = useState<number[]>([]);
   const [categoryDialog, setCategoryDialog] = useState(false);
   const [reader, setReader] = useState<Chapter | null>(null);
+  const [downloadDialog, setDownloadDialog] = useState(false);
+  const [nextCount, setNextCount] = useState(5);
+  const activity = useActivity();
   const back = useRef<HTMLButtonElement>(null);
   const lifetime = useRef<AbortController | null>(null);
   const { registerBackHandler, back: navigateBack } = useFocusNavigation();
@@ -53,6 +58,14 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
       });
   }, [id]);
   const membership = useMembership(changed);
+  const savedSignature = activity.downloaded
+    .filter((chapter) => chapter.mangaId === id)
+    .map((chapter) => chapter.id)
+    .sort((a, b) => a - b)
+    .join(',');
+  useEffect(() => {
+    if (!activity.loading) changed();
+  }, [savedSignature, activity.loading, changed]);
   useEffect(() => {
     const controller = new AbortController();
     lifetime.current = controller;
@@ -185,6 +198,19 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
             {chapter.isDownloaded ? 'Downloaded' : 'Not downloaded'}
           </span>
           {chapter.isBookmarked ? <span className={styles.badge}>Bookmarked</span> : null}
+          <button
+            type="button"
+            className={styles.button}
+            disabled={
+              !!activity.busy ||
+              chapter.isDownloaded ||
+              activity.queue.status.queue.some((item) => item.chapter.id === chapter.id)
+            }
+            aria-label={`Download chapter ${chapter.chapterNumber}`}
+            onClick={() => void enqueueDownloads([chapter.id])}
+          >
+            Download
+          </button>
         </div>
         <button
           type="button"
@@ -324,6 +350,14 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
                     onClick={() => setFilterDialog(true)}
                   >
                     Chapter filters
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.button}
+                    disabled={!chapters.length || !!activity.busy}
+                    onClick={() => setDownloadDialog(true)}
+                  >
+                    Download chapters
                   </button>
                   <button
                     type="button"
@@ -471,6 +505,91 @@ export function MangaDetailScreen({ id, onBack }: { id: number; onBack(): void }
           >
             Reset chapter filters
           </button>
+        </div>
+      </Dialog>
+      <Dialog
+        open={downloadDialog && !reader}
+        title="Download chapters"
+        onClose={() => setDownloadDialog(false)}
+        footer={
+          <button type="button" className={styles.button} onClick={() => setDownloadDialog(false)}>
+            Done
+          </button>
+        }
+      >
+        <div className={styles.filterFields}>
+          <p className={styles.note}>
+            Saved and queued chapters are skipped. Downloads are kept by your local service for
+            offline reading.
+          </p>
+          <button
+            type="button"
+            className={styles.button}
+            disabled={!selected.length || !!activity.busy}
+            onClick={() =>
+              void enqueueDownloads(selected).then((ok) => {
+                if (ok) setDownloadDialog(false);
+              })
+            }
+          >
+            Download selection ({selected.length})
+          </button>
+          <label className={styles.checkbox}>
+            Next unread chapters{' '}
+            <input
+              type="number"
+              aria-label="Next unread download count"
+              min={1}
+              max={1000}
+              value={nextCount}
+              onChange={(e) =>
+                setNextCount(Math.max(1, Math.min(1000, Number(e.target.value) || 1)))
+              }
+            />
+          </label>
+          <button
+            type="button"
+            className={styles.button}
+            disabled={
+              !!activity.busy ||
+              !chapters.some((chapter) => !chapter.isRead && !chapter.isDownloaded)
+            }
+            onClick={() =>
+              void enqueueDownloads(
+                [...chapters]
+                  .sort(chapterOrder)
+                  .filter(
+                    (chapter) =>
+                      !chapter.isRead &&
+                      !chapter.isDownloaded &&
+                      !activity.queue.status.queue.some((item) => item.chapter.id === chapter.id),
+                  )
+                  .slice(0, nextCount)
+                  .map((chapter) => chapter.id),
+              ).then((ok) => {
+                if (ok) setDownloadDialog(false);
+              })
+            }
+          >
+            Download next {nextCount} unread
+          </button>
+          <button
+            type="button"
+            className={styles.button}
+            disabled={!!activity.busy || !chapters.some((chapter) => !chapter.isDownloaded)}
+            onClick={() =>
+              void enqueueDownloads(chapters.map((chapter) => chapter.id)).then((ok) => {
+                if (ok) setDownloadDialog(false);
+              })
+            }
+          >
+            Download all chapters
+          </button>
+          {activity.error ? (
+            <p role="alert" className={styles.error}>
+              {activity.error}
+            </p>
+          ) : null}
         </div>
       </Dialog>
       {categoryDialog && manga ? (

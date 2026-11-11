@@ -1,5 +1,25 @@
 # Architecture
 
+## M7 activity and offline data
+
+```mermaid
+flowchart LR
+  Menu[Updates badge / Updates / History / Downloads] --> Store[Shared activity snapshot]
+  Store <--> Cache[Bounded private metadata cache]
+  Store --> Poll[Sequential status and feed polling]
+  Poll --> API[Generated ActivityApi]
+  API --> Server[Managed Suwayomi]
+  Server --> Queue[Server-persisted download queue]
+  Server --> Pages[Saved folders or CBZ]
+  Detail[Manga detail download actions] --> API
+  Reader[Existing reader] --> Server
+  Progress[Main completion write] --> Delete[Optional generated delete-after-read]
+  Settings[Download settings] --> IPC[Validated policy / native location / disk usage IPC]
+  IPC --> Policy[Atomic policy in userData]
+```
+
+ActivityApi reuses the endpoint-scoped urql client and generated documents. Polling and caches are shared across screen changes; long feeds and queue rows reuse windowed lists and private cover caching. The pinned local HEAD endpoint supplies per-chapter archive size because GraphQL has no byte-size field. No new renderer filesystem access is exposed. Queue persistence and saved-page serving belong to Suwayomi. Main owns native directory selection, bounded link-aware disk inspection and the validated delete-after-read policy. Main saves reader completion before deleting a finished download, preserving shutdown flush ordering. See ACTIVITY.md and DECISIONS.md for server gaps and policy semantics.
+
 ## M6 reader core
 
 ```mermaid
@@ -45,7 +65,7 @@ flowchart LR
 
 MangaApi reuses the managed urql client and generated documents. Library reads all server pages in batches of 200 before publishing a complete snapshot. Source results use one-based page numbers, keyed reducer state, deduplication and cancellation to prevent a delayed search from overwriting a newer one. urql owns its fetch AbortController, so navigation cancellation unsubscribes from the operation; passing a fetchOptions signal alone is insufficient. Source requests, detail reads and library revalidation have lifecycle-owned cancellation.
 
-The Library view subscribes to one memory snapshot, hydrates from the narrow main-process cache bridge, then revalidates. Category mutations, membership changes and chapter flag changes refresh that snapshot and unread counts. Preferences are local and validated per category; membership, category ordering and chapter flags are server-owned. Browse/detail subroutes use nested back handlers above the app fallback, with explicit focus on entry/return. Reading routes remain M6 placeholders.
+The Library view subscribes to one memory snapshot, hydrates from the narrow main-process cache bridge, then revalidates. Category mutations, membership changes and chapter flag changes refresh that snapshot and unread counts. Preferences are local and validated per category; membership, category ordering and chapter flags are server-owned. Browse/detail subroutes use nested back handlers above the app fallback, with explicit focus on entry/return. Reading routes open the M6 reader; M7 adds server-owned chapter downloads.
 
 VirtualGrid renders visible rows with a small overscan, lazy covers and explicit previous/next cover controls. Chapters reuse the windowed list. The private cover protocol accepts only positive manga IDs and a bounded version token; main constructs the known local thumbnail proxy URL from the manager endpoint. It accepts bounded PNG/JPEG/GIF/WebP bytes, rejects redirects/non-images, deduplicates loads, caps concurrency at four and uses memory/disk eviction. Cache paths are fixed beneath userData/library-cache; linked snapshot files and cache-root links are rejected. No renderer filesystem or arbitrary network capability is added.
 

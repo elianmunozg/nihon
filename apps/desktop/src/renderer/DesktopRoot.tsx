@@ -11,6 +11,9 @@ import { AudioSettings } from './audio/AudioSettings';
 import { useAudioExperience } from './audio/experience-context';
 import { ExtensionsScreen, SourcesScreen, ExtensionTrustSettings } from './extensions';
 import { LibraryScreen, BrowseScreen, CatalogSettings } from './catalog';
+import { ActivityRuntime, unseenUpdates, useActivity } from './activity/store';
+import { UpdatesScreen, HistoryScreen, DownloadsScreen } from './activity/ActivityScreens';
+import { DownloadSettings } from './activity/DownloadSettings';
 
 const stateLabels: Record<SuwayomiStatus['state'], string> = {
   downloading: 'Downloading the local service',
@@ -113,6 +116,7 @@ function ServerFacts({ summary }: { summary: ServerSummary }) {
 }
 
 export function DesktopRoot() {
+  const activity = useActivity();
   const [status, setStatus] = useState<SuwayomiStatus | null>(null);
   const [bridgeError, setBridgeError] = useState<string | null>(null);
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
@@ -238,28 +242,36 @@ export function DesktopRoot() {
 
   if (menuOpen && ready && summary) {
     return (
-      <App
-        onDiagnostics={() => {
-          setRefreshIndex((value) => value + 1);
-          setMenuOpen(false);
-        }}
-        serverVersion={summary.version}
-        settingsContent={
-          <>
-            <CatalogSettings />
-            <ExtensionTrustSettings />
-            <AudioSettings />
-          </>
-        }
-        extensionsContent={<ExtensionsScreen />}
-        browseContent={
-          <SourcesScreen
-            renderBrowse={(source, onBack) => <BrowseScreen source={source} onBack={onBack} />}
-          />
-        }
-        libraryContent={<LibraryScreen />}
-        onContextChange={setScreen}
-      />
+      <>
+        <ActivityRuntime />
+        <App
+          onDiagnostics={() => {
+            setRefreshIndex((value) => value + 1);
+            setMenuOpen(false);
+          }}
+          serverVersion={summary.version}
+          settingsContent={
+            <>
+              <CatalogSettings />
+              <ExtensionTrustSettings />
+              <AudioSettings />
+              <DownloadSettings />
+            </>
+          }
+          extensionsContent={<ExtensionsScreen />}
+          browseContent={
+            <SourcesScreen
+              renderBrowse={(source, onBack) => <BrowseScreen source={source} onBack={onBack} />}
+            />
+          }
+          libraryContent={<LibraryScreen />}
+          updatesContent={<UpdatesScreen />}
+          historyContent={<HistoryScreen />}
+          downloadsContent={<DownloadsScreen />}
+          updatesBadge={unseenUpdates(activity.updates)}
+          onContextChange={setScreen}
+        />
+      </>
     );
   }
 

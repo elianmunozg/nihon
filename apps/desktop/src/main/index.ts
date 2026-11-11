@@ -9,7 +9,8 @@ import { SuwayomiManager } from './suwayomi/SuwayomiManager';
 import { PackService } from './media/PackService';
 import { inspectRepository } from './repositories/inspect';
 import { LibraryCache } from './library/LibraryCache';
-import { createNihonApi, ReaderApi } from '@nihon/api-client';
+import { ActivityApi, createNihonApi, ReaderApi } from '@nihon/api-client';
+import { DownloadStorage } from './downloads/DownloadStorage';
 import { ProgressQueue } from '../shared/reader-progress';
 
 protocol.registerSchemesAsPrivileged([
@@ -41,6 +42,7 @@ let mainWindow: BrowserWindow | null = null;
 let manager: SuwayomiManager | null = null;
 let packs: PackService | null = null;
 let library: LibraryCache | null = null;
+let downloads: DownloadStorage | null = null;
 let quitAllowed = false;
 let shutdown: Promise<void> | null = null;
 const readingProgress = new ProgressQueue(async (value) => {
@@ -48,10 +50,14 @@ const readingProgress = new ProgressQueue(async (value) => {
     { getStatus: async () => manager?.getStatus() ?? { state: 'stopped' } },
     { requestTimeoutMs: 5_000 },
   );
-  return new ReaderApi(api).progress(value.chapterId, {
+  const chapter = await new ReaderApi(api).progress(value.chapterId, {
     lastPageRead: value.lastPageRead,
     ...(value.isRead ? { isRead: true } : {}),
   });
+  if (value.isRead && chapter.isDownloaded && (await downloads?.policy())?.deleteAfterRead) {
+    await new ActivityApi(api).deleteDownloads([value.chapterId]);
+  }
+  return chapter;
 });
 
 function shutdownAndQuit(): void {
@@ -82,13 +88,39 @@ function trustedWindow(event: IpcMainInvokeEvent, rendererUrl: string): BrowserW
 }
 
 function installBridge(rendererUrl: string): void {
+  const downloadApi = () =>
+    createNihonApi({ getStatus: async () => manager?.getStatus() ?? { state: 'stopped' } });
+  ipcMain.handle(IPC_CHANNELS.downloadPolicy, (event) => {
+    trustedWindow(event, rendererUrl);
+    return downloads!.policy();
+  });
+  ipcMain.handle(IPC_CHANNELS.downloadSetPolicy, (event, value: unknown) => {
+    trustedWindow(event, rendererUrl);
+    return downloads!.savePolicy(value);
+  });
+  ipcMain.handle(IPC_CHANNELS.downloadStorage, async (event) => {
+    trustedWindow(event, rendererUrl);
+    const api = await downloadApi();
+    return downloads!.inspect((await api.getSettings()).downloadsPath);
+  });
+  ipcMain.handle(IPC_CHANNELS.downloadChoose, async (event) => {
+    const window = trustedWindow(event, rendererUrl);
+    const chosen = await dialog.showOpenDialog(window, {
+      title: 'Choose download location',
+      properties: ['openDirectory', 'createDirectory'],
+    });
+    if (chosen.canceled || !chosen.filePaths[0]) return null;
+    const api = await downloadApi();
+    await api.setSettings({ downloadsPath: chosen.filePaths[0] });
+    return chosen.filePaths[0];
+  });
   ipcMain.handle(IPC_CHANNELS.appInfo, (event): AppInfo => {
     trustedWindow(event, rendererUrl);
     return {
       name: app.getName(),
       version: app.getVersion(),
       platform: process.platform,
-      milestone: 'M6',
+      milestone: 'M7',
     };
   });
   ipcMain.handle(IPC_CHANNELS.repositoryInspect, (event, url: unknown) => {
@@ -238,6 +270,7 @@ if (!hasLock) {
       Menu.setApplicationMenu(null);
       try {
         packs = new PackService(app.getPath('userData'));
+        downloads = new DownloadStorage(app.getPath('userData'));
         protocol.handle('nihon-pack', (request) => packs!.mediaResponse(request));
         manager = new SuwayomiManager({
           userDataDir: app.getPath('userData'),

@@ -6,7 +6,56 @@ export type Incremental<T> =
 import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
 export type AuthMode = 'BASIC_AUTH' | 'NONE' | 'SIMPLE_LOGIN' | 'UI_LOGIN';
 
+export type BooleanFilterInput = {
+  distinctFrom?: boolean | null | undefined;
+  distinctFromAll?: Array<boolean> | null | undefined;
+  distinctFromAny?: Array<boolean> | null | undefined;
+  equalTo?: boolean | null | undefined;
+  greaterThan?: boolean | null | undefined;
+  greaterThanOrEqualTo?: boolean | null | undefined;
+  in?: Array<boolean> | null | undefined;
+  isNull?: boolean | null | undefined;
+  lessThan?: boolean | null | undefined;
+  lessThanOrEqualTo?: boolean | null | undefined;
+  notDistinctFrom?: boolean | null | undefined;
+  notEqualTo?: boolean | null | undefined;
+  notEqualToAll?: Array<boolean> | null | undefined;
+  notEqualToAny?: Array<boolean> | null | undefined;
+  notIn?: Array<boolean> | null | undefined;
+};
+
 export type CbzMediaType = 'COMPATIBLE' | 'LEGACY' | 'MODERN';
+
+export type ChapterFilterInput = {
+  and?: Array<ChapterFilterInput> | null | undefined;
+  chapterNumber?: DoubleFilterInput | null | undefined;
+  fetchedAt?: LongFilterInput | null | undefined;
+  id?: IntFilterInput | null | undefined;
+  inLibrary?: BooleanFilterInput | null | undefined;
+  isBookmarked?: BooleanFilterInput | null | undefined;
+  isDownloaded?: BooleanFilterInput | null | undefined;
+  isRead?: BooleanFilterInput | null | undefined;
+  lastPageRead?: IntFilterInput | null | undefined;
+  lastReadAt?: LongFilterInput | null | undefined;
+  mangaId?: IntFilterInput | null | undefined;
+  name?: StringFilterInput | null | undefined;
+  not?: ChapterFilterInput | null | undefined;
+  or?: Array<ChapterFilterInput> | null | undefined;
+  pageCount?: IntFilterInput | null | undefined;
+  realUrl?: StringFilterInput | null | undefined;
+  scanlator?: StringFilterInput | null | undefined;
+  sourceOrder?: IntFilterInput | null | undefined;
+  uploadDate?: LongFilterInput | null | undefined;
+  url?: StringFilterInput | null | undefined;
+};
+
+export type ChapterOrderBy =
+  'CHAPTER_NUMBER' | 'FETCHED_AT' | 'ID' | 'LAST_READ_AT' | 'NAME' | 'SOURCE_ORDER' | 'UPLOAD_DATE';
+
+export type ChapterOrderInput = {
+  by: ChapterOrderBy;
+  byType?: SortOrder | null | undefined;
+};
 
 export type ContentWarning = 'MIXED' | 'NSFW' | 'SAFE';
 
@@ -20,6 +69,39 @@ export type CreateCategoryInput = {
 };
 
 export type DatabaseType = 'H2' | 'POSTGRESQL';
+
+export type DeleteChapterMetasInput = {
+  clientMutationId?: string | null | undefined;
+  items: Array<DeleteChapterMetasItemInput>;
+};
+
+export type DeleteChapterMetasItemInput = {
+  chapterIds: Array<number>;
+  keys?: Array<string> | null | undefined;
+  prefixes?: Array<string> | null | undefined;
+};
+
+export type DoubleFilterInput = {
+  distinctFrom?: number | null | undefined;
+  distinctFromAll?: Array<number> | null | undefined;
+  distinctFromAny?: Array<number> | null | undefined;
+  equalTo?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqualTo?: number | null | undefined;
+  in?: Array<number> | null | undefined;
+  isNull?: boolean | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqualTo?: number | null | undefined;
+  notDistinctFrom?: number | null | undefined;
+  notEqualTo?: number | null | undefined;
+  notEqualToAll?: Array<number> | null | undefined;
+  notEqualToAny?: Array<number> | null | undefined;
+  notIn?: Array<number> | null | undefined;
+};
+
+export type DownloadState = 'DOWNLOADING' | 'ERROR' | 'FINISHED' | 'QUEUED';
+
+export type DownloaderState = 'STARTED' | 'STOPPED';
 
 export type FetchChapterPagesInput = {
   chapterId: number;
@@ -57,9 +139,45 @@ export type FilterChangeInput = {
 
 export type IncludeOrExclude = 'EXCLUDE' | 'INCLUDE' | 'UNSET';
 
+export type IntFilterInput = {
+  distinctFrom?: number | null | undefined;
+  distinctFromAll?: Array<number> | null | undefined;
+  distinctFromAny?: Array<number> | null | undefined;
+  equalTo?: number | null | undefined;
+  greaterThan?: number | null | undefined;
+  greaterThanOrEqualTo?: number | null | undefined;
+  in?: Array<number> | null | undefined;
+  isNull?: boolean | null | undefined;
+  lessThan?: number | null | undefined;
+  lessThanOrEqualTo?: number | null | undefined;
+  notDistinctFrom?: number | null | undefined;
+  notEqualTo?: number | null | undefined;
+  notEqualToAll?: Array<number> | null | undefined;
+  notEqualToAny?: Array<number> | null | undefined;
+  notIn?: Array<number> | null | undefined;
+};
+
 export type KoreaderSyncChecksumMethod = 'BINARY' | 'FILENAME';
 
 export type KoreaderSyncConflictStrategy = 'DISABLED' | 'KEEP_LOCAL' | 'KEEP_REMOTE' | 'PROMPT';
+
+export type LongFilterInput = {
+  distinctFrom?: string | null | undefined;
+  distinctFromAll?: Array<string> | null | undefined;
+  distinctFromAny?: Array<string> | null | undefined;
+  equalTo?: string | null | undefined;
+  greaterThan?: string | null | undefined;
+  greaterThanOrEqualTo?: string | null | undefined;
+  in?: Array<string> | null | undefined;
+  isNull?: boolean | null | undefined;
+  lessThan?: string | null | undefined;
+  lessThanOrEqualTo?: string | null | undefined;
+  notDistinctFrom?: string | null | undefined;
+  notEqualTo?: string | null | undefined;
+  notEqualToAll?: Array<string> | null | undefined;
+  notEqualToAny?: Array<string> | null | undefined;
+  notIn?: Array<string> | null | undefined;
+};
 
 export type MangaStatus =
   | 'CANCELLED'
@@ -69,6 +187,11 @@ export type MangaStatus =
   | 'ON_HIATUS'
   | 'PUBLISHING_FINISHED'
   | 'UNKNOWN';
+
+export type MetaInput = {
+  key: string;
+  value: string;
+};
 
 export type PartialSettingsTypeInput = {
   authMode?: AuthMode | null | undefined;
@@ -158,6 +281,11 @@ export type PartialSettingsTypeInput = {
   webUIUpdateCheckInterval?: number | null | undefined;
 };
 
+export type SetChapterMetasItemInput = {
+  chapterIds: Array<number>;
+  metas: Array<MetaInput>;
+};
+
 export type SettingsDownloadConversionHeaderTypeInput = {
   name: string;
   value: string;
@@ -184,6 +312,82 @@ export type SourceMetaTypeInput = {
   key: string;
   sourceId: string;
   value: string;
+};
+
+export type StringFilterInput = {
+  distinctFrom?: string | null | undefined;
+  distinctFromAll?: Array<string> | null | undefined;
+  distinctFromAny?: Array<string> | null | undefined;
+  distinctFromInsensitive?: string | null | undefined;
+  distinctFromInsensitiveAll?: Array<string> | null | undefined;
+  distinctFromInsensitiveAny?: Array<string> | null | undefined;
+  endsWith?: string | null | undefined;
+  endsWithAll?: Array<string> | null | undefined;
+  endsWithAny?: Array<string> | null | undefined;
+  endsWithInsensitive?: string | null | undefined;
+  endsWithInsensitiveAll?: Array<string> | null | undefined;
+  endsWithInsensitiveAny?: Array<string> | null | undefined;
+  equalTo?: string | null | undefined;
+  greaterThan?: string | null | undefined;
+  greaterThanInsensitive?: string | null | undefined;
+  greaterThanOrEqualTo?: string | null | undefined;
+  greaterThanOrEqualToInsensitive?: string | null | undefined;
+  in?: Array<string> | null | undefined;
+  inInsensitive?: Array<string> | null | undefined;
+  includes?: string | null | undefined;
+  includesAll?: Array<string> | null | undefined;
+  includesAny?: Array<string> | null | undefined;
+  includesInsensitive?: string | null | undefined;
+  includesInsensitiveAll?: Array<string> | null | undefined;
+  includesInsensitiveAny?: Array<string> | null | undefined;
+  isNull?: boolean | null | undefined;
+  lessThan?: string | null | undefined;
+  lessThanInsensitive?: string | null | undefined;
+  lessThanOrEqualTo?: string | null | undefined;
+  lessThanOrEqualToInsensitive?: string | null | undefined;
+  like?: string | null | undefined;
+  likeAll?: Array<string> | null | undefined;
+  likeAny?: Array<string> | null | undefined;
+  likeInsensitive?: string | null | undefined;
+  likeInsensitiveAll?: Array<string> | null | undefined;
+  likeInsensitiveAny?: Array<string> | null | undefined;
+  notDistinctFrom?: string | null | undefined;
+  notDistinctFromInsensitive?: string | null | undefined;
+  notEndsWith?: string | null | undefined;
+  notEndsWithAll?: Array<string> | null | undefined;
+  notEndsWithAny?: Array<string> | null | undefined;
+  notEndsWithInsensitive?: string | null | undefined;
+  notEndsWithInsensitiveAll?: Array<string> | null | undefined;
+  notEndsWithInsensitiveAny?: Array<string> | null | undefined;
+  notEqualTo?: string | null | undefined;
+  notEqualToAll?: Array<string> | null | undefined;
+  notEqualToAny?: Array<string> | null | undefined;
+  notIn?: Array<string> | null | undefined;
+  notInInsensitive?: Array<string> | null | undefined;
+  notIncludes?: string | null | undefined;
+  notIncludesAll?: Array<string> | null | undefined;
+  notIncludesAny?: Array<string> | null | undefined;
+  notIncludesInsensitive?: string | null | undefined;
+  notIncludesInsensitiveAll?: Array<string> | null | undefined;
+  notIncludesInsensitiveAny?: Array<string> | null | undefined;
+  notLike?: string | null | undefined;
+  notLikeAll?: Array<string> | null | undefined;
+  notLikeAny?: Array<string> | null | undefined;
+  notLikeInsensitive?: string | null | undefined;
+  notLikeInsensitiveAll?: Array<string> | null | undefined;
+  notLikeInsensitiveAny?: Array<string> | null | undefined;
+  notStartsWith?: string | null | undefined;
+  notStartsWithAll?: Array<string> | null | undefined;
+  notStartsWithAny?: Array<string> | null | undefined;
+  notStartsWithInsensitive?: string | null | undefined;
+  notStartsWithInsensitiveAll?: Array<string> | null | undefined;
+  notStartsWithInsensitiveAny?: Array<string> | null | undefined;
+  startsWith?: string | null | undefined;
+  startsWithAll?: Array<string> | null | undefined;
+  startsWithAny?: Array<string> | null | undefined;
+  startsWithInsensitive?: string | null | undefined;
+  startsWithInsensitiveAll?: Array<string> | null | undefined;
+  startsWithInsensitiveAny?: Array<string> | null | undefined;
 };
 
 export type TriState = 'EXCLUDE' | 'IGNORE' | 'INCLUDE';
@@ -226,6 +430,604 @@ export type NihonServerInfoQuery = {
     buildTime: string;
     github: string;
   };
+};
+
+export type NihonActivityChapterFragment = {
+  fetchedAt: string;
+  lastReadAt: string;
+  id: number;
+  mangaId: number;
+  chapterNumber: number;
+  name: string;
+  uploadDate: string;
+  scanlator: string | null;
+  sourceOrder: number;
+  isRead: boolean;
+  isBookmarked: boolean;
+  isDownloaded: boolean;
+  lastPageRead: number;
+  pageCount: number;
+  meta: Array<{ key: string; value: string }>;
+  manga: {
+    id: number;
+    title: string;
+    initialized: boolean;
+    thumbnailUrl: string | null;
+    thumbnailUrlLastFetched: string | null;
+    inLibrary: boolean;
+    inLibraryAt: string;
+    unreadCount: number;
+    downloadCount: number;
+    bookmarkCount: number;
+    status: MangaStatus;
+    chaptersLastFetchedAt: string | null;
+    lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+    latestUploadedChapter: { uploadDate: string } | null;
+    source: {
+      id: string;
+      displayName: string;
+      lang: string;
+      contentWarning: ContentWarning;
+      meta: Array<{ sourceId: string; key: string; value: string }>;
+    } | null;
+    categories: { nodes: Array<{ id: number; name: string }> };
+  };
+};
+
+export type NihonActivityChaptersQueryVariables = Exact<{
+  filter: ChapterFilterInput;
+  order: Array<ChapterOrderInput> | ChapterOrderInput;
+  offset: number;
+  first: number;
+}>;
+
+export type NihonActivityChaptersQuery = {
+  chapters: {
+    totalCount: number;
+    nodes: Array<{
+      fetchedAt: string;
+      lastReadAt: string;
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+      meta: Array<{ key: string; value: string }>;
+      manga: {
+        id: number;
+        title: string;
+        initialized: boolean;
+        thumbnailUrl: string | null;
+        thumbnailUrlLastFetched: string | null;
+        inLibrary: boolean;
+        inLibraryAt: string;
+        unreadCount: number;
+        downloadCount: number;
+        bookmarkCount: number;
+        status: MangaStatus;
+        chaptersLastFetchedAt: string | null;
+        lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+        latestUploadedChapter: { uploadDate: string } | null;
+        source: {
+          id: string;
+          displayName: string;
+          lang: string;
+          contentWarning: ContentWarning;
+          meta: Array<{ sourceId: string; key: string; value: string }>;
+        } | null;
+        categories: { nodes: Array<{ id: number; name: string }> };
+      };
+    }>;
+    pageInfo: { hasNextPage: boolean };
+  };
+};
+
+export type NihonDownloadStatusFragment = {
+  state: DownloaderState;
+  queue: Array<{
+    position: number;
+    progress: number;
+    state: DownloadState;
+    tries: number;
+    chapter: {
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+    };
+    manga: {
+      id: number;
+      title: string;
+      initialized: boolean;
+      thumbnailUrl: string | null;
+      thumbnailUrlLastFetched: string | null;
+      inLibrary: boolean;
+      inLibraryAt: string;
+      unreadCount: number;
+      downloadCount: number;
+      bookmarkCount: number;
+      status: MangaStatus;
+      chaptersLastFetchedAt: string | null;
+      lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+      latestUploadedChapter: { uploadDate: string } | null;
+      source: {
+        id: string;
+        displayName: string;
+        lang: string;
+        contentWarning: ContentWarning;
+        meta: Array<{ sourceId: string; key: string; value: string }>;
+      } | null;
+      categories: { nodes: Array<{ id: number; name: string }> };
+    };
+  }>;
+};
+
+export type NihonActivityStatusQueryVariables = Exact<{ [key: string]: never }>;
+
+export type NihonActivityStatusQuery = {
+  downloadStatus: {
+    state: DownloaderState;
+    queue: Array<{
+      position: number;
+      progress: number;
+      state: DownloadState;
+      tries: number;
+      chapter: {
+        id: number;
+        mangaId: number;
+        chapterNumber: number;
+        name: string;
+        uploadDate: string;
+        scanlator: string | null;
+        sourceOrder: number;
+        isRead: boolean;
+        isBookmarked: boolean;
+        isDownloaded: boolean;
+        lastPageRead: number;
+        pageCount: number;
+      };
+      manga: {
+        id: number;
+        title: string;
+        initialized: boolean;
+        thumbnailUrl: string | null;
+        thumbnailUrlLastFetched: string | null;
+        inLibrary: boolean;
+        inLibraryAt: string;
+        unreadCount: number;
+        downloadCount: number;
+        bookmarkCount: number;
+        status: MangaStatus;
+        chaptersLastFetchedAt: string | null;
+        lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+        latestUploadedChapter: { uploadDate: string } | null;
+        source: {
+          id: string;
+          displayName: string;
+          lang: string;
+          contentWarning: ContentWarning;
+          meta: Array<{ sourceId: string; key: string; value: string }>;
+        } | null;
+        categories: { nodes: Array<{ id: number; name: string }> };
+      };
+    }>;
+  };
+  updateStatus: {
+    isRunning: boolean;
+    completeJobs: { mangas: { nodes: Array<{ id: number; title: string }> } };
+    failedJobs: { mangas: { nodes: Array<{ id: number; title: string }> } };
+    pendingJobs: { mangas: { nodes: Array<{ id: number; title: string }> } };
+    runningJobs: { mangas: { nodes: Array<{ id: number; title: string }> } };
+    skippedJobs: { mangas: { nodes: Array<{ id: number; title: string }> } };
+  };
+};
+
+export type NihonUpdateLibraryMutationVariables = Exact<{
+  categories?: Array<number> | number | null | undefined;
+}>;
+
+export type NihonUpdateLibraryMutation = {
+  updateLibrary: {
+    updateStatus: { jobsInfo: { isRunning: boolean; finishedJobs: number; totalJobs: number } };
+  } | null;
+};
+
+export type NihonStopUpdateMutationVariables = Exact<{ [key: string]: never }>;
+
+export type NihonStopUpdateMutation = { updateStop: { clientMutationId: string | null } };
+
+export type NihonEnqueueDownloadsMutationVariables = Exact<{
+  ids: Array<number> | number;
+}>;
+
+export type NihonEnqueueDownloadsMutation = {
+  enqueueChapterDownloads: {
+    downloadStatus: {
+      state: DownloaderState;
+      queue: Array<{
+        position: number;
+        progress: number;
+        state: DownloadState;
+        tries: number;
+        chapter: {
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        };
+        manga: {
+          id: number;
+          title: string;
+          initialized: boolean;
+          thumbnailUrl: string | null;
+          thumbnailUrlLastFetched: string | null;
+          inLibrary: boolean;
+          inLibraryAt: string;
+          unreadCount: number;
+          downloadCount: number;
+          bookmarkCount: number;
+          status: MangaStatus;
+          chaptersLastFetchedAt: string | null;
+          lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+          latestUploadedChapter: { uploadDate: string } | null;
+          source: {
+            id: string;
+            displayName: string;
+            lang: string;
+            contentWarning: ContentWarning;
+            meta: Array<{ sourceId: string; key: string; value: string }>;
+          } | null;
+          categories: { nodes: Array<{ id: number; name: string }> };
+        };
+      }>;
+    };
+  } | null;
+};
+
+export type NihonDequeueDownloadsMutationVariables = Exact<{
+  ids: Array<number> | number;
+}>;
+
+export type NihonDequeueDownloadsMutation = {
+  dequeueChapterDownloads: {
+    downloadStatus: {
+      state: DownloaderState;
+      queue: Array<{
+        position: number;
+        progress: number;
+        state: DownloadState;
+        tries: number;
+        chapter: {
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        };
+        manga: {
+          id: number;
+          title: string;
+          initialized: boolean;
+          thumbnailUrl: string | null;
+          thumbnailUrlLastFetched: string | null;
+          inLibrary: boolean;
+          inLibraryAt: string;
+          unreadCount: number;
+          downloadCount: number;
+          bookmarkCount: number;
+          status: MangaStatus;
+          chaptersLastFetchedAt: string | null;
+          lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+          latestUploadedChapter: { uploadDate: string } | null;
+          source: {
+            id: string;
+            displayName: string;
+            lang: string;
+            contentWarning: ContentWarning;
+            meta: Array<{ sourceId: string; key: string; value: string }>;
+          } | null;
+          categories: { nodes: Array<{ id: number; name: string }> };
+        };
+      }>;
+    };
+  } | null;
+};
+
+export type NihonReorderDownloadMutationVariables = Exact<{
+  chapterId: number;
+  to: number;
+}>;
+
+export type NihonReorderDownloadMutation = {
+  reorderChapterDownload: {
+    downloadStatus: {
+      state: DownloaderState;
+      queue: Array<{
+        position: number;
+        progress: number;
+        state: DownloadState;
+        tries: number;
+        chapter: {
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        };
+        manga: {
+          id: number;
+          title: string;
+          initialized: boolean;
+          thumbnailUrl: string | null;
+          thumbnailUrlLastFetched: string | null;
+          inLibrary: boolean;
+          inLibraryAt: string;
+          unreadCount: number;
+          downloadCount: number;
+          bookmarkCount: number;
+          status: MangaStatus;
+          chaptersLastFetchedAt: string | null;
+          lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+          latestUploadedChapter: { uploadDate: string } | null;
+          source: {
+            id: string;
+            displayName: string;
+            lang: string;
+            contentWarning: ContentWarning;
+            meta: Array<{ sourceId: string; key: string; value: string }>;
+          } | null;
+          categories: { nodes: Array<{ id: number; name: string }> };
+        };
+      }>;
+    };
+  } | null;
+};
+
+export type NihonStartDownloadsMutationVariables = Exact<{ [key: string]: never }>;
+
+export type NihonStartDownloadsMutation = {
+  startDownloader: {
+    downloadStatus: {
+      state: DownloaderState;
+      queue: Array<{
+        position: number;
+        progress: number;
+        state: DownloadState;
+        tries: number;
+        chapter: {
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        };
+        manga: {
+          id: number;
+          title: string;
+          initialized: boolean;
+          thumbnailUrl: string | null;
+          thumbnailUrlLastFetched: string | null;
+          inLibrary: boolean;
+          inLibraryAt: string;
+          unreadCount: number;
+          downloadCount: number;
+          bookmarkCount: number;
+          status: MangaStatus;
+          chaptersLastFetchedAt: string | null;
+          lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+          latestUploadedChapter: { uploadDate: string } | null;
+          source: {
+            id: string;
+            displayName: string;
+            lang: string;
+            contentWarning: ContentWarning;
+            meta: Array<{ sourceId: string; key: string; value: string }>;
+          } | null;
+          categories: { nodes: Array<{ id: number; name: string }> };
+        };
+      }>;
+    };
+  } | null;
+};
+
+export type NihonStopDownloadsMutationVariables = Exact<{ [key: string]: never }>;
+
+export type NihonStopDownloadsMutation = {
+  stopDownloader: {
+    downloadStatus: {
+      state: DownloaderState;
+      queue: Array<{
+        position: number;
+        progress: number;
+        state: DownloadState;
+        tries: number;
+        chapter: {
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        };
+        manga: {
+          id: number;
+          title: string;
+          initialized: boolean;
+          thumbnailUrl: string | null;
+          thumbnailUrlLastFetched: string | null;
+          inLibrary: boolean;
+          inLibraryAt: string;
+          unreadCount: number;
+          downloadCount: number;
+          bookmarkCount: number;
+          status: MangaStatus;
+          chaptersLastFetchedAt: string | null;
+          lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+          latestUploadedChapter: { uploadDate: string } | null;
+          source: {
+            id: string;
+            displayName: string;
+            lang: string;
+            contentWarning: ContentWarning;
+            meta: Array<{ sourceId: string; key: string; value: string }>;
+          } | null;
+          categories: { nodes: Array<{ id: number; name: string }> };
+        };
+      }>;
+    };
+  } | null;
+};
+
+export type NihonClearDownloadsMutationVariables = Exact<{ [key: string]: never }>;
+
+export type NihonClearDownloadsMutation = {
+  clearDownloader: {
+    downloadStatus: {
+      state: DownloaderState;
+      queue: Array<{
+        position: number;
+        progress: number;
+        state: DownloadState;
+        tries: number;
+        chapter: {
+          id: number;
+          mangaId: number;
+          chapterNumber: number;
+          name: string;
+          uploadDate: string;
+          scanlator: string | null;
+          sourceOrder: number;
+          isRead: boolean;
+          isBookmarked: boolean;
+          isDownloaded: boolean;
+          lastPageRead: number;
+          pageCount: number;
+        };
+        manga: {
+          id: number;
+          title: string;
+          initialized: boolean;
+          thumbnailUrl: string | null;
+          thumbnailUrlLastFetched: string | null;
+          inLibrary: boolean;
+          inLibraryAt: string;
+          unreadCount: number;
+          downloadCount: number;
+          bookmarkCount: number;
+          status: MangaStatus;
+          chaptersLastFetchedAt: string | null;
+          lastReadChapter: { lastReadAt: string; lastPageRead: number } | null;
+          latestUploadedChapter: { uploadDate: string } | null;
+          source: {
+            id: string;
+            displayName: string;
+            lang: string;
+            contentWarning: ContentWarning;
+            meta: Array<{ sourceId: string; key: string; value: string }>;
+          } | null;
+          categories: { nodes: Array<{ id: number; name: string }> };
+        };
+      }>;
+    };
+  } | null;
+};
+
+export type NihonDeleteDownloadsMutationVariables = Exact<{
+  ids: Array<number> | number;
+}>;
+
+export type NihonDeleteDownloadsMutation = {
+  deleteDownloadedChapters: {
+    chapters: Array<{
+      id: number;
+      mangaId: number;
+      chapterNumber: number;
+      name: string;
+      uploadDate: string;
+      scanlator: string | null;
+      sourceOrder: number;
+      isRead: boolean;
+      isBookmarked: boolean;
+      isDownloaded: boolean;
+      lastPageRead: number;
+      pageCount: number;
+    }>;
+  } | null;
+};
+
+export type NihonHistoryMetaMutationVariables = Exact<{
+  items: Array<SetChapterMetasItemInput> | SetChapterMetasItemInput;
+}>;
+
+export type NihonHistoryMetaMutation = {
+  setChapterMetas: { chapters: Array<{ id: number }> } | null;
+};
+
+export type NihonRevealHistoryMutationVariables = Exact<{
+  input: DeleteChapterMetasInput;
+}>;
+
+export type NihonRevealHistoryMutation = {
+  deleteChapterMetas: { chapters: Array<{ id: number }> } | null;
+};
+
+export type NihonDownloadCategoryMutationVariables = Exact<{
+  id: number;
+  include: IncludeOrExclude;
+}>;
+
+export type NihonDownloadCategoryMutation = {
+  updateCategory: { category: { id: number; includeInDownload: IncludeOrExclude } } | null;
 };
 
 export type NihonMangaCardFragment = {
@@ -1498,6 +2300,7 @@ export type NihonReaderProgressMutation = {
       isDownloaded: boolean;
       lastPageRead: number;
       pageCount: number;
+      meta: Array<{ key: string; value: string }>;
     };
   } | null;
 };
@@ -1837,6 +2640,33 @@ export type NihonServerSummaryQuery = {
   extensionStores: { nodes: Array<{ indexUrl: string }> };
 };
 
+export const NihonChapterFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonChapterFragment, unknown>;
 export const NihonMangaCardFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -1928,9 +2758,43 @@ export const NihonMangaCardFragmentDoc = {
     },
   ],
 } as unknown as DocumentNode<NihonMangaCardFragment, unknown>;
-export const NihonChapterFragmentDoc = {
+export const NihonActivityChapterFragmentDoc = {
   kind: 'Document',
   definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonActivityChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'fetchedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'meta' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'manga' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
     {
       kind: 'FragmentDefinition',
       name: { kind: 'Name', value: 'NihonChapter' },
@@ -1953,8 +2817,251 @@ export const NihonChapterFragmentDoc = {
         ],
       },
     },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
   ],
-} as unknown as DocumentNode<NihonChapterFragment, unknown>;
+} as unknown as DocumentNode<NihonActivityChapterFragment, unknown>;
+export const NihonDownloadStatusFragmentDoc = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonDownloadStatusFragment, unknown>;
 export const NihonMangaDetailFragmentDoc = {
   kind: 'Document',
   definitions: [
@@ -3500,6 +4607,2237 @@ export const NihonServerInfoDocument = {
     },
   ],
 } as unknown as DocumentNode<NihonServerInfoQuery, NihonServerInfoQueryVariables>;
+export const NihonActivityChaptersDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonActivityChapters' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'filter' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterFilterInput' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'order' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterOrderInput' } },
+              },
+            },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'chapters' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'filter' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'filter' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'order' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'order' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'offset' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'offset' } },
+              },
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'first' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'first' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonActivityChapter' },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pageInfo' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'hasNextPage' } }],
+                  },
+                },
+                { kind: 'Field', name: { kind: 'Name', value: 'totalCount' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonActivityChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'fetchedAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'meta' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'manga' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonActivityChaptersQuery, NihonActivityChaptersQueryVariables>;
+export const NihonActivityStatusDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'query',
+      name: { kind: 'Name', value: 'NihonActivityStatus' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'downloadStatus' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonDownloadStatus' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateStatus' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'isRunning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'completeJobs' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'mangas' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'failedJobs' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'mangas' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'pendingJobs' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'mangas' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'runningJobs' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'mangas' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'skippedJobs' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'mangas' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            {
+                              kind: 'Field',
+                              name: { kind: 'Name', value: 'nodes' },
+                              selectionSet: {
+                                kind: 'SelectionSet',
+                                selections: [
+                                  { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                                  { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+                                ],
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonActivityStatusQuery, NihonActivityStatusQueryVariables>;
+export const NihonUpdateLibraryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonUpdateLibrary' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'categories' } },
+          type: {
+            kind: 'ListType',
+            type: {
+              kind: 'NonNullType',
+              type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateLibrary' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'categories' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'categories' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'updateStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'jobsInfo' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'isRunning' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'finishedJobs' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'totalJobs' } },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonUpdateLibraryMutation, NihonUpdateLibraryMutationVariables>;
+export const NihonStopUpdateDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonStopUpdate' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateStop' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'ObjectValue', fields: [] },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'clientMutationId' } }],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonStopUpdateMutation, NihonStopUpdateMutationVariables>;
+export const NihonEnqueueDownloadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonEnqueueDownloads' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'enqueueChapterDownloads' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'downloadStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonDownloadStatus' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonEnqueueDownloadsMutation, NihonEnqueueDownloadsMutationVariables>;
+export const NihonDequeueDownloadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonDequeueDownloads' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'dequeueChapterDownloads' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'downloadStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonDownloadStatus' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonDequeueDownloadsMutation, NihonDequeueDownloadsMutationVariables>;
+export const NihonReorderDownloadDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonReorderDownload' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'chapterId' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'to' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'reorderChapterDownload' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'chapterId' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'chapterId' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'to' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'to' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'downloadStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonDownloadStatus' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonReorderDownloadMutation, NihonReorderDownloadMutationVariables>;
+export const NihonStartDownloadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonStartDownloads' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'startDownloader' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'ObjectValue', fields: [] },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'downloadStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonDownloadStatus' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonStartDownloadsMutation, NihonStartDownloadsMutationVariables>;
+export const NihonStopDownloadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonStopDownloads' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'stopDownloader' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'ObjectValue', fields: [] },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'downloadStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonDownloadStatus' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonStopDownloadsMutation, NihonStopDownloadsMutationVariables>;
+export const NihonClearDownloadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonClearDownloads' },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'clearDownloader' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'ObjectValue', fields: [] },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'downloadStatus' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      {
+                        kind: 'FragmentSpread',
+                        name: { kind: 'Name', value: 'NihonDownloadStatus' },
+                      },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonMangaCard' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'MangaType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'title' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'initialized' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrl' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'thumbnailUrlLastFetched' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibrary' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'inLibraryAt' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'unreadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'downloadCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'bookmarkCount' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'status' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chaptersLastFetchedAt' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'lastReadChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'lastReadAt' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'latestUploadedChapter' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [{ kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } }],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'source' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'displayName' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'lang' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'contentWarning' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'meta' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'sourceId' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'categories' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'nodes' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonDownloadStatus' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'DownloadStatus' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'queue' },
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                { kind: 'Field', name: { kind: 'Name', value: 'position' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'progress' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'state' } },
+                { kind: 'Field', name: { kind: 'Name', value: 'tries' } },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapter' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'manga' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonMangaCard' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonClearDownloadsMutation, NihonClearDownloadsMutationVariables>;
+export const NihonDeleteDownloadsDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonDeleteDownloads' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'deleteDownloadedChapters' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'ids' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'ids' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      kind: 'FragmentDefinition',
+      name: { kind: 'Name', value: 'NihonChapter' },
+      typeCondition: { kind: 'NamedType', name: { kind: 'Name', value: 'ChapterType' } },
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'mangaId' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'chapterNumber' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'name' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'uploadDate' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'scanlator' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'sourceOrder' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isBookmarked' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'isDownloaded' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'lastPageRead' } },
+          { kind: 'Field', name: { kind: 'Name', value: 'pageCount' } },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonDeleteDownloadsMutation, NihonDeleteDownloadsMutationVariables>;
+export const NihonHistoryMetaDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonHistoryMeta' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'items' } },
+          type: {
+            kind: 'NonNullType',
+            type: {
+              kind: 'ListType',
+              type: {
+                kind: 'NonNullType',
+                type: {
+                  kind: 'NamedType',
+                  name: { kind: 'Name', value: 'SetChapterMetasItemInput' },
+                },
+              },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'setChapterMetas' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'items' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'items' } },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'id' } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonHistoryMetaMutation, NihonHistoryMetaMutationVariables>;
+export const NihonRevealHistoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonRevealHistory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'DeleteChapterMetasInput' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'deleteChapterMetas' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: { kind: 'Variable', name: { kind: 'Name', value: 'input' } },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'chapters' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [{ kind: 'Field', name: { kind: 'Name', value: 'id' } }],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonRevealHistoryMutation, NihonRevealHistoryMutationVariables>;
+export const NihonDownloadCategoryDocument = {
+  kind: 'Document',
+  definitions: [
+    {
+      kind: 'OperationDefinition',
+      operation: 'mutation',
+      name: { kind: 'Name', value: 'NihonDownloadCategory' },
+      variableDefinitions: [
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'Int' } },
+          },
+        },
+        {
+          kind: 'VariableDefinition',
+          variable: { kind: 'Variable', name: { kind: 'Name', value: 'include' } },
+          type: {
+            kind: 'NonNullType',
+            type: { kind: 'NamedType', name: { kind: 'Name', value: 'IncludeOrExclude' } },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: 'SelectionSet',
+        selections: [
+          {
+            kind: 'Field',
+            name: { kind: 'Name', value: 'updateCategory' },
+            arguments: [
+              {
+                kind: 'Argument',
+                name: { kind: 'Name', value: 'input' },
+                value: {
+                  kind: 'ObjectValue',
+                  fields: [
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'id' },
+                      value: { kind: 'Variable', name: { kind: 'Name', value: 'id' } },
+                    },
+                    {
+                      kind: 'ObjectField',
+                      name: { kind: 'Name', value: 'patch' },
+                      value: {
+                        kind: 'ObjectValue',
+                        fields: [
+                          {
+                            kind: 'ObjectField',
+                            name: { kind: 'Name', value: 'includeInDownload' },
+                            value: { kind: 'Variable', name: { kind: 'Name', value: 'include' } },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+            selectionSet: {
+              kind: 'SelectionSet',
+              selections: [
+                {
+                  kind: 'Field',
+                  name: { kind: 'Name', value: 'category' },
+                  selectionSet: {
+                    kind: 'SelectionSet',
+                    selections: [
+                      { kind: 'Field', name: { kind: 'Name', value: 'id' } },
+                      { kind: 'Field', name: { kind: 'Name', value: 'includeInDownload' } },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<NihonDownloadCategoryMutation, NihonDownloadCategoryMutationVariables>;
 export const NihonSourceBrowseDocument = {
   kind: 'Document',
   definitions: [
@@ -5512,6 +8850,17 @@ export const NihonReaderProgressDocument = {
                     kind: 'SelectionSet',
                     selections: [
                       { kind: 'FragmentSpread', name: { kind: 'Name', value: 'NihonChapter' } },
+                      {
+                        kind: 'Field',
+                        name: { kind: 'Name', value: 'meta' },
+                        selectionSet: {
+                          kind: 'SelectionSet',
+                          selections: [
+                            { kind: 'Field', name: { kind: 'Name', value: 'key' } },
+                            { kind: 'Field', name: { kind: 'Name', value: 'value' } },
+                          ],
+                        },
+                      },
                     ],
                   },
                 },

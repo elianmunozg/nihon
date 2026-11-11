@@ -8,6 +8,190 @@ query NihonServerInfo {
   }
 }
 
+fragment NihonActivityChapter on ChapterType {
+  ...NihonChapter
+  fetchedAt
+  lastReadAt
+  meta {
+    key
+    value
+  }
+  manga {
+    ...NihonMangaCard
+  }
+}
+
+query NihonActivityChapters(
+  $filter: ChapterFilterInput!
+  $order: [ChapterOrderInput!]!
+  $offset: Int!
+  $first: Int!
+) {
+  chapters(filter: $filter, order: $order, offset: $offset, first: $first) {
+    nodes {
+      ...NihonActivityChapter
+    }
+    pageInfo {
+      hasNextPage
+    }
+    totalCount
+  }
+}
+
+fragment NihonDownloadStatus on DownloadStatus {
+  state
+  queue {
+    position
+    progress
+    state
+    tries
+    chapter {
+      ...NihonChapter
+    }
+    manga {
+      ...NihonMangaCard
+    }
+  }
+}
+
+query NihonActivityStatus {
+  downloadStatus {
+    ...NihonDownloadStatus
+  }
+  updateStatus {
+    isRunning
+    completeJobs {
+      mangas {
+        nodes {
+          id
+          title
+        }
+      }
+    }
+    failedJobs {
+      mangas {
+        nodes {
+          id
+          title
+        }
+      }
+    }
+    pendingJobs {
+      mangas {
+        nodes {
+          id
+          title
+        }
+      }
+    }
+    runningJobs {
+      mangas {
+        nodes {
+          id
+          title
+        }
+      }
+    }
+    skippedJobs {
+      mangas {
+        nodes {
+          id
+          title
+        }
+      }
+    }
+  }
+}
+
+mutation NihonUpdateLibrary($categories: [Int!]) {
+  updateLibrary(input: { categories: $categories }) {
+    updateStatus {
+      jobsInfo {
+        isRunning
+        finishedJobs
+        totalJobs
+      }
+    }
+  }
+}
+mutation NihonStopUpdate {
+  updateStop(input: {}) {
+    clientMutationId
+  }
+}
+mutation NihonEnqueueDownloads($ids: [Int!]!) {
+  enqueueChapterDownloads(input: { ids: $ids }) {
+    downloadStatus {
+      ...NihonDownloadStatus
+    }
+  }
+}
+mutation NihonDequeueDownloads($ids: [Int!]!) {
+  dequeueChapterDownloads(input: { ids: $ids }) {
+    downloadStatus {
+      ...NihonDownloadStatus
+    }
+  }
+}
+mutation NihonReorderDownload($chapterId: Int!, $to: Int!) {
+  reorderChapterDownload(input: { chapterId: $chapterId, to: $to }) {
+    downloadStatus {
+      ...NihonDownloadStatus
+    }
+  }
+}
+mutation NihonStartDownloads {
+  startDownloader(input: {}) {
+    downloadStatus {
+      ...NihonDownloadStatus
+    }
+  }
+}
+mutation NihonStopDownloads {
+  stopDownloader(input: {}) {
+    downloadStatus {
+      ...NihonDownloadStatus
+    }
+  }
+}
+mutation NihonClearDownloads {
+  clearDownloader(input: {}) {
+    downloadStatus {
+      ...NihonDownloadStatus
+    }
+  }
+}
+mutation NihonDeleteDownloads($ids: [Int!]!) {
+  deleteDownloadedChapters(input: { ids: $ids }) {
+    chapters {
+      ...NihonChapter
+    }
+  }
+}
+mutation NihonHistoryMeta($items: [SetChapterMetasItemInput!]!) {
+  setChapterMetas(input: { items: $items }) {
+    chapters {
+      id
+    }
+  }
+}
+
+mutation NihonRevealHistory($input: DeleteChapterMetasInput!) {
+  deleteChapterMetas(input: $input) {
+    chapters {
+      id
+    }
+  }
+}
+mutation NihonDownloadCategory($id: Int!, $include: IncludeOrExclude!) {
+  updateCategory(input: { id: $id, patch: { includeInDownload: $include } }) {
+    category {
+      id
+      includeInDownload
+    }
+  }
+}
+
 fragment NihonMangaCard on MangaType {
   id
   title
@@ -308,6 +492,10 @@ mutation NihonReaderProgress($id: Int!, $patch: UpdateChapterPatchInput!) {
   updateChapter(input: { id: $id, patch: $patch }) {
     chapter {
       ...NihonChapter
+      meta {
+        key
+        value
+      }
     }
   }
 }

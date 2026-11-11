@@ -49,6 +49,12 @@ function desktopBridge(initial: Promise<SuwayomiStatus>) {
   let listener: ((status: SuwayomiStatus) => void) | undefined;
   const unsubscribe = vi.fn();
   const bridge: NihonBridge = {
+    downloads: {
+      getPolicy: vi.fn().mockResolvedValue({ deleteAfterRead: false }),
+      setPolicy: vi.fn(),
+      storage: vi.fn(),
+      chooseLocation: vi.fn(),
+    },
     reader: {
       progress: vi.fn().mockResolvedValue(undefined),
       flush: vi.fn().mockResolvedValue(undefined),
