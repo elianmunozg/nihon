@@ -5,6 +5,8 @@ release/
 coverage/
 test-results/
 playwright-report/
+packaged-test-results/
+packaged-report/
 .vite/
 .vitest/
 .env

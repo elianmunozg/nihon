@@ -1,5 +1,7 @@
 import { join, resolve } from 'node:path';
 import { readFile, writeFile } from 'node:fs/promises';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import {
   app,
@@ -81,6 +83,18 @@ if (!app.isPackaged && process.env.NIHON_E2E === '1' && process.env.NIHON_USER_D
 
 const hasLock =
   (!app.isPackaged && process.env.NIHON_E2E === '1') || app.requestSingleInstanceLock();
+const removalTarget = { userData: app.getPath('userData'), appData: app.getPath('appData') };
+if (removingProfile && hasLock) {
+  app.disableHardwareAcceleration();
+  // Windows Chromium may hold session files open. Acquire the target's instance lock first,
+  // then run the headless remover from a separate disposable session, outside that target.
+  const session = mkdtempSync(join(tmpdir(), 'nihon-uninstall-session-'));
+  app.setPath('userData', session);
+  app.setPath('sessionData', session);
+  app.setPath('appData', session);
+  app.setPath('logs', join(session, 'logs'));
+  app.setPath('crashDumps', join(session, 'crash-dumps'));
+}
 let mainWindow: BrowserWindow | null = null;
 let manager: SuwayomiManager | null = null;
 let packs: PackService | null = null;
@@ -535,7 +549,13 @@ if (!hasLock) {
     .then(async () => {
       if (removingProfile) {
         try {
-          await removeOwnProfile(app.getPath('userData'), app.getPath('appData'), packagedProfile);
+          // The successful acquisition above checked that Nihon was closed. Windows keeps
+          // that instance's lockfile open until release; do not try to unlink our own lock.
+          app.releaseSingleInstanceLock();
+          // Cached upstream launchers contain ASAR files. Delete them as ordinary files,
+          // rather than entering Electron's read-only virtual archive filesystem.
+          process.noAsar = true;
+          await removeOwnProfile(removalTarget.userData, removalTarget.appData, packagedProfile);
           app.exit(0);
         } catch (error) {
           console.error('User data was retained:', error);

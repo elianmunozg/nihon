@@ -12,14 +12,15 @@ export function packagedTestProfile(
   if (!input || !isAbsolute(input))
     throw new Error('Packaged smoke tests require an absolute temporary profile.');
   const path = resolve(input);
-  if (dirname(path) !== resolve(tmpdir()) || !basename(path).startsWith('nihon-packaged-'))
+  const envelope = basename(path) === 'data' ? dirname(path) : path;
+  if (dirname(envelope) !== resolve(tmpdir()) || !basename(envelope).startsWith('nihon-packaged-'))
     throw new Error(
-      'Packaged test profiles must be direct nihon-packaged-* children of the temporary folder.',
+      'Packaged test profiles must be nihon-packaged-* temporary folders or their data child.',
     );
   for (const key of ['APPDATA', 'LOCALAPPDATA', 'USERPROFILE']) {
     const input = env[key];
     if (!input) continue;
-    const inside = relative(path, resolve(input));
+    const inside = relative(envelope, resolve(input));
     if (
       !isAbsolute(input) ||
       inside === '..' ||

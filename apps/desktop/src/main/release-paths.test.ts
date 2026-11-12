@@ -47,4 +47,23 @@ describe('packaged paths and uninstall boundaries', () => {
       await rm(root, { recursive: true, force: true });
     }
   });
+  it('separates app data from the fake Windows profile without admitting external folders', () => {
+    const envelope = join(tmpdir(), 'nihon-packaged-unit');
+    const env = {
+      NIHON_PACKAGED_TEST: '1',
+      NIHON_USER_DATA_DIR: join(envelope, 'data'),
+      USERPROFILE: join(envelope, 'user'),
+      APPDATA: join(envelope, 'user/AppData/Roaming'),
+    };
+    expect(packagedTestProfile(['--nihon-packaged-test'], env)).toBe(resolve(envelope, 'data'));
+    expect(() =>
+      packagedTestProfile(['--nihon-packaged-test'], { ...env, USERPROFILE: tmpdir() }),
+    ).toThrow('inside');
+    expect(() =>
+      packagedTestProfile(['--nihon-packaged-test'], {
+        ...env,
+        NIHON_USER_DATA_DIR: join(envelope, 'arbitrary'),
+      }),
+    ).toThrow('nihon-packaged');
+  });
 });

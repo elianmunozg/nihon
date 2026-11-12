@@ -1,0 +1,70 @@
+name: Windows release checks
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [online, offline]
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Formatting, lint, types, unit and Electron E2E
+        run: npm run check
+      - name: Build installer and portable, inspect every payload
+        env:
+          WIN_CSC_LINK: ${{ secrets.NIHON_WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.NIHON_WIN_CSC_KEY_PASSWORD }}
+        run: npm run dist -- --variant=${{ matrix.variant }}
+      - name: Independent asset and full Git-history audit
+        run: npm run audit:assets -- --variant=${{ matrix.variant }}
+      - name: Silent per-user install, portable boot, persistence, uninstall and process checks
+        env:
+          NIHON_PACKAGED_VARIANT: ${{ matrix.variant }}
+        run: npm run test:packaged
+      - name: Confirm recorded app, guardian and Java processes exited
+        run: |
+          $reports = Get-ChildItem -LiteralPath 'release/${{ matrix.variant }}' -Filter 'packaged-*.json'
+          if ($reports.Count -ne 2) { throw 'Both packaged test reports are required.' }
+          foreach ($report in $reports) {
+            $result = Get-Content -LiteralPath $report.FullName -Raw | ConvertFrom-Json
+            if (-not $result.passed -or -not $result.normalQuitNoOrphans) { throw 'Packaged checks did not pass.' }
+            if (-not $result.coldOwnedProcesses -or -not $result.warmOwnedProcesses) { throw 'Missing process identity evidence.' }
+            foreach ($ownedProcess in @($result.coldOwnedProcesses) + @($result.warmOwnedProcesses)) {
+              $currentProcess = Get-CimInstance Win32_Process -Filter "ProcessId = $($ownedProcess.pid)"
+              if ($currentProcess -and ([DateTimeOffset]$currentProcess.CreationDate).ToUnixTimeMilliseconds() -eq $ownedProcess.createdAt) { throw "Owned process $($ownedProcess.pid) remains." }
+            }
+          }
+      - name: Upload only distributables and sanitized verification JSON
+        uses: actions/upload-artifact@v7
+        with:
+          name: Nihon-windows-${{ matrix.variant }}
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            release/${{ matrix.variant }}/*.exe
+            release/${{ matrix.variant }}/build-manifest.json
+            release/${{ matrix.variant }}/asset-audit.json
+            release/${{ matrix.variant }}/packaged-*.json

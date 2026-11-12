@@ -5,6 +5,10 @@ release
 coverage
 test-results
 playwright-report
+packaged-test-results
+packaged-report
+build/notices
+apps/desktop/src/main/notices/binaries
 .codex
 graphify-out
 .vitest

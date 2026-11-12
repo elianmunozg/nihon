@@ -29,7 +29,7 @@ module.exports = {
   ],
   extraResources: [
     { from: 'build/icon.png', to: 'app-icon.png' },
-    { from: 'docs', to: 'docs', filter: ['**/*.md', '!PACK_IMPORT_NOTES.md', '!BRIEF.md'] },
+    { from: 'docs', to: 'docs/docs', filter: ['**/*.md', '!PACK_IMPORT_NOTES.md', '!BRIEF.md'] },
     { from: '.', to: 'docs', filter: ['README.md', 'README.es.md', 'CHANGELOG.md'] },
     ...(variant === 'offline' ? [{ from: 'work/release-sidecar', to: 'suwayomi' }] : []),
   ],

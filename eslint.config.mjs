@@ -15,6 +15,8 @@ export default [
       '**/coverage/**',
       'test-results/**',
       'playwright-report/**',
+      'packaged-test-results/**',
+      'packaged-report/**',
       '.codex/**',
       'graphify-out/**',
       '.vitest/**',
