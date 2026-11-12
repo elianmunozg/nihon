@@ -1,5 +1,9 @@
 # Milestone status
 
+## M9 release hardening
+
+Windows online/offline NSIS and portable artifacts are implemented with minimal production staging, original branding, generated binary/dependency notices, actual-payload/Git-history audits and a local Windows CI workflow. Package verification uses isolated environment envelopes, real launcher processes, generated packs, failed-download recovery and guarded data deletion. All four candidate artifact flows, the real xkcd chapter/restart check, 206 unit tests, 13 source Electron scenarios and three real-server integration tests passed. Final acceptance results are recorded in RELEASE.md; the real clean-PC/VM check remains explicitly partial/pending. Earlier sections below are historical milestone checkpoints.
+
 ## M8 implementation and verification
 
 M8 implements reviewed backup/restore, eleven Settings sections, scoped controls, English/Spanish catalogs, skippable/rerunnable onboarding, native data/port/cache/diagnostic actions, generated dependency notices, remembered window behavior, themed recovery, serialized dialogs/toasts and optional automatic Simple mode. Screens and the Spanish catalog load on demand; background frame loops pause while hidden/unfocused. See BACKUPS.md, SETTINGS.md and PERF.md.
@@ -14,18 +18,18 @@ The pinned server has no active restore cancellation or per-title restored/skipp
 
 The original acceptance criteria and full feature list are in [BRIEF.md](BRIEF.md). This file tracks delivery scope; it does not turn planned capabilities into implemented features.
 
-| Milestone | Scope                                                                          | Status                                   |
-| --------- | ------------------------------------------------------------------------------ | ---------------------------------------- |
-| M0        | Monorepo, tooling, Electron window, original shell, documentation, tests       | Complete; verified on Windows 2026-11-07 |
-| M1        | Pinned Suwayomi sidecar lifecycle and introspected typed GraphQL client        | Complete; verified on Windows 2026-11-07 |
-| M2        | Theme engine, reusable menu components, full keyboard/gamepad navigation, demo | Complete in combined M2+M3 checkpoint    |
-| M3        | Audio engine, user packs, original procedural SFX, audio settings              | Complete in combined M2+M3 checkpoint    |
-| M4        | Repository management, extensions, sources and filters                         | Complete; verified on Windows 2026-11-10 |
-| M5        | Source browsing, manga detail, library and categories                          | Complete; verified on Windows 2026-11-10 |
-| M6        | Reader modes, pages, preload, progress sync and controls                       | Complete; verified on Windows 2026-11-10 |
-| M7        | Updates, history, downloads and offline reading                                | Complete; verified on Windows 2026-11-10 |
-| M8        | Backup/restore, settings, polish, performance and Simple mode                  | Complete; verified on Windows 2026-11-11 |
-| M9        | Installer/portable packaging, E2E acceptance flows and final docs              | Not started                              |
+| Milestone | Scope                                                                          | Status                                             |
+| --------- | ------------------------------------------------------------------------------ | -------------------------------------------------- |
+| M0        | Monorepo, tooling, Electron window, original shell, documentation, tests       | Complete; verified on Windows 2026-11-07           |
+| M1        | Pinned Suwayomi sidecar lifecycle and introspected typed GraphQL client        | Complete; verified on Windows 2026-11-07           |
+| M2        | Theme engine, reusable menu components, full keyboard/gamepad navigation, demo | Complete in combined M2+M3 checkpoint              |
+| M3        | Audio engine, user packs, original procedural SFX, audio settings              | Complete in combined M2+M3 checkpoint              |
+| M4        | Repository management, extensions, sources and filters                         | Complete; verified on Windows 2026-11-10           |
+| M5        | Source browsing, manga detail, library and categories                          | Complete; verified on Windows 2026-11-10           |
+| M6        | Reader modes, pages, preload, progress sync and controls                       | Complete; verified on Windows 2026-11-10           |
+| M7        | Updates, history, downloads and offline reading                                | Complete; verified on Windows 2026-11-10           |
+| M8        | Backup/restore, settings, polish, performance and Simple mode                  | Complete; verified on Windows 2026-11-11           |
+| M9        | Installer/portable packaging, E2E acceptance flows and final docs              | Complete on Windows; clean-PC verification PARTIAL |
 
 ## M0 boundaries
 

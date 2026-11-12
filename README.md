@@ -1,132 +1,103 @@
 # Nihon
 
-A Windows-first desktop manga reader with an original midnight-blue command-menu interface. Electron hosts the React frontend; a private Suwayomi-Server process supplies the extension-compatible backend. Nihon does not implement an Android extension runtime.
+An original navy, cyan and gold desktop manga reader. Electron hosts the React interface; a private, pinned **Suwayomi-Server v2.4.2366** supplies the extension backend. Windows x64 is the tested release target.
 
-## Current milestone: M8
+[Español](README.es.md) · [Release and build guide](docs/RELEASE.md) · [Known issues](docs/KNOWN_ISSUES.md) · [Architecture](docs/ARCHITECTURE.md)
 
-M1 adds a managed **Suwayomi v2.4.2366** sidecar with its own bundled Java runtime, verified downloads and cache, startup progress, diagnostics, retry, and a typed GraphQL connection. After boot, the connection screen shows the real server version and counts of installed extensions, sources, categories, and repositories. The menu opens automatically once the service is ready; server diagnostics remain available from its footer.
+## Features
 
-M2 + M3 add original command-menu components, one keyboard/gamepad focus controller, two palettes, the component gallery, private audio packs, a sound mapper, and wallpaper playback. M4 adds repository management and extension/source controls. M5 adds source browsing/search/filters, manga details, chapter flags, and a category-based library with private cover/snapshot caches. M6 adds the reader and optional shader enhancement; M7 adds updates, history, downloads and offline chapters. M8 adds reviewed backup/restore, complete Settings, rebindable controls, English/Spanish interface catalogs, first-run setup, error recovery and measured performance improvements. See [BACKUPS.md](docs/BACKUPS.md), [SETTINGS.md](docs/SETTINGS.md) and [PERF.md](docs/PERF.md). Nihon configures no extension repositories. A fresh server includes Suwayomi's built-in Local source, so one source with zero installed extensions is expected. Installers remain M9.
+- Source browsing, dynamic filters, manga details, categories and a persistent library.
+- Four reader styles, saved progress, keyboard/gamepad controls and optional WebGPU/WebGL shader enhancement.
+- Updates, history, download queues and reading saved chapters offline.
+- Reviewed backup/restore, settings, onboarding, diagnostics and English/Spanish interface catalogs.
+- Personal audio and wallpaper packs, a Sound Mapper and original procedural menu sounds. No music is distributed.
+- Verified sidecar downloads, loopback-only binding, a bundled JRE and process-tree cleanup.
 
-## Run locally
+Screenshot placeholders: main menu; categorized library; reader with generated/original test pages; Settings and Sound Mapper. No third-party manga screenshots are included.
 
-Use Node.js 24 LTS and npm 10 or newer. The minimum Node.js version is 22.18.0, required by the pinned GraphQL Code Generator toolchain. Windows x64 is the verified runtime target.
+## Install and first run
+
+Use 64-bit Windows with an interactive desktop and a writable per-user profile. No administrator account, Node.js or separately installed Java is required for packaged builds. GPU enhancement is optional; Vulkan/AI sidecars are unavailable. Linux/macOS configuration exists but has not been built or tested.
+
+Choose an artifact from `release/online` or `release/offline` after building, or obtain one from a release you trust:
+
+| Build   | Installer                           | Portable                               | First startup                                               |
+| ------- | ----------------------------------- | -------------------------------------- | ----------------------------------------------------------- |
+| Online  | `Nihon-1.0.0-online-setup-x64.exe`  | `Nihon-1.0.0-online-portable-x64.exe`  | Downloads and verifies the pinned 344 MB server/JRE archive |
+| Offline | `Nihon-1.0.0-offline-setup-x64.exe` | `Nihon-1.0.0-offline-portable-x64.exe` | Uses the included verified server/JRE                       |
+
+Run the installer, choose your per-user installation folder, then open Nihon. The portable executable needs no installation and extracts its application files temporarily on each launch. **Both keep persistent data in `%APPDATA%\Nihon`**, rather than beside the executable. Offline packaging removes one unused upstream ringtone resource; code and all remaining compressed JAR entries are preserved. See [the derivation and hashes](docs/RELEASE.md).
+
+The loading screen shows actual service states/download bytes, diagnostics and Retry. Setup lets you choose a sound pack, optionally add a repository and choose content visibility. It can be skipped and rerun from Settings → About. A fresh profile has **no extension repositories**, no manga and no bundled content. Suwayomi's built-in Local source is expected.
+
+Open **Extensions → Manage repositories**, enter an index URL from a repository you trust, and choose Add repository. Nihon validates it and explains extension trust before the first installation. Install an extension, open **Browse**, select an enabled source, then open a title. Add it to a library category or open a chapter. Neither the application nor this documentation supplies a repository by default.
+
+Closing Nihon stops its private Java server. Uninstall removes application files and defaults to keeping settings, library, downloads and packs. Interactive uninstall offers a separate deletion confirmation. Silent uninstall keeps data unless `/DELETEUSERDATA` is explicitly supplied; files outside Nihon's own user-data folder are retained.
+
+## Personal audio and wallpapers
+
+Open **Settings → Audio → Open packs folder**. Create `packs/<pack-name>/manifest.json` in that user-data folder and put your own files in its `music`, `sfx` and `wall` directories. Follow [AUDIO_PACKS.md](docs/AUDIO_PACKS.md), reload packs and select yours. Sound Mapper previews files and saves event assignments. Missing music stays silent; absent wallpaper uses the original animated starfield. Audio unlocks after your first interaction.
+
+Supported audio: MP3, Ogg, WAV, FLAC and M4A. Wallpapers: JPG, PNG, WebP, GIF, MP4 and WebM. Configure per-screen backgrounds, fit/dim/blur, video/static mode and music levels in Settings. The copy-only importer is available from a source checkout:
+
+```powershell
+npm run pack:import -- "C:\path with spaces\My Sounds" --name "My Pack"
+```
+
+Original files are never moved or modified. The app reads only its own packs directory at runtime. Personal media must never be committed or bundled. Empty music/wallpaper sections are valid.
+
+## Controls
+
+| Action         | Keyboard            | Standard gamepad         |
+| -------------- | ------------------- | ------------------------ |
+| Move focus     | Arrows              | D-pad / left stick       |
+| Confirm / open | Enter               | A                        |
+| Back / cancel  | Esc                 | B                        |
+| Switch tabs    | Page Up / Page Down | Bumpers                  |
+| Library action | X                   | X                        |
+| Filters        | Y                   | Y                        |
+| Fullscreen     | F11                 | Settings / mapped action |
+
+Prompts follow the last input device. Settings → Controls supports rebinding, conflicts and deadzones. Physical controller hardware remains unverified; automated checks simulate a standard gamepad. See [READER.md](docs/READER.md) for reader-specific controls, [SETTINGS.md](docs/SETTINGS.md) for defaults and [THEMING.md](docs/THEMING.md) for accessibility, Simple mode and UI scale.
+
+## Build and test
+
+Use Node.js **24 LTS** (minimum 22.18.0) and npm 10+. Run from the repository root:
 
 ```powershell
 npm ci
 npm run dev
-```
-
-Run commands from the repository root. `dev` starts Vite and Electron, then prepares Suwayomi. First use downloads Electron if needed and the official Suwayomi Windows archive, approximately 344 MB, unless a verified bundled or cached copy exists. The sidecar archive is checked against its pinned byte count and SHA-256 before extraction. Later launches reuse the verified cache and can start offline. No system Java installation or account is required.
-
-Renderer changes hot reload; restart `npm run dev` after changing main, preload, or guardian code. Closing the desktop window stops the sidecar before the development command exits. The loading screen shows download bytes and lifecycle state. Use **Show diagnostics** to inspect recent logs and **Retry** if startup fails.
-
-The server binds only to `127.0.0.1` on a port chosen at runtime. Its data is separate from any existing Suwayomi installation: `%APPDATA%\Nihon\suwayomi\data` on a normal Windows launch. Runtime downloads, extracted files, and diagnostic logs live beside that directory. No port such as 4567 is assumed to be free.
-
-Portable assets are also selected for Linux x64 and macOS x64/arm64, but those platforms have not been run in this milestone. The pinned release has no supported Windows arm64 or Linux arm64 bundled-JRE archive; Nihon reports those combinations clearly.
-
-## Regenerate the API contract
-
-Start Nihon and wait for the connected-server screen. In a second terminal from the same repository, run:
-
-```powershell
-npm run codegen
-```
-
-The script reads the live connection marker under Nihon's user-data directory, introspects that endpoint, verifies the running release, validates the operation documents, and regenerates the committed schema snapshot and TypeScript output. `NIHON_USER_DATA_DIR` can select an isolated profile; `NIHON_GRAPHQL_ENDPOINT` can explicitly select its loopback `/api/graphql` endpoint. There is no fixed-port fallback. Codegen outputs contain no endpoint, process ID, or timestamp, so identical schemas produce identical artifacts.
-
-The urql client exposes typed operations for server information, installed extensions, sources, server settings, categories, and extension repositories. This server version changes repositories through `extensionStores` queries and dedicated add/remove mutations; repository URLs cannot be changed through `setSettings`.
-
-## Extensions and sources
-
-Open **Extensions → Manage repositories**, enter your trusted repository index URL and select **Add repository**. New profiles start empty. Suwayomi can migrate a legacy JSON index URL to a newer canonical protobuf index; the repository dialog shows the stored result. Available/Installed/Updates tabs have search, multiple language selection, adult-content visibility and sorting. Refresh reports failed repositories individually; successful actions update the cached lists. The first install explains third-party extension trust, with an optional remembered acknowledgement that can be reset in Settings.
-
-Open **Browse** to manage the sources supplied by installed extensions. Sources are grouped by language and can be pinned or disabled. These preferences are saved in Suwayomi client metadata and survive restart. Disabling controls access in Nihon; it does not unload extension code from the server. Selecting an enabled source opens its Browse screen. Recently updated extension sorting uses successful installs/updates on this device because the server has no release timestamp. Long lists render a bounded window and include previous/next row buttons for keyboard and gamepad navigation.
-
-## Browse, manga and Library
-
-Choose an enabled source, use **Popular / Latest / Search**, and open **Source filters** for its generated controls. Latest appears only when supported. Searches debounce and old requests cancel on navigation; additional pages load near the end of the grid or through **Load more titles**. The Settings → **Library & Browse** adult-content filter defaults on. Because this server exposes warnings at source level, it hides both adult and mixed sources rather than guessing individual titles' ratings.
-
-Open a cover for metadata, description, genres and chapters. **Add to library** opens a category picker that can also create a category. Chapter search/order/filters and selection support mark read/unread, mark previous as read and bookmark actions. The progress gauge and library unread badges use server state. **Start reading / Resume** and chapter buttons open the reader, with four styles, both directions, fit/zoom/pan controls, progress synchronization and global/per-manga preferences. Reader preferences offer **Off / Fast / Quality** shader upscaling and sharpness, with WebGPU, WebGL and smoothing fallbacks. See [READER.md](docs/READER.md) for controls, pairing and resource limits. Optional external AI/Vulkan upscaling is not implemented.
-
-For a mixed source such as Weeb Central, uncheck **Settings → Library & Browse → Hide NSFW sources and content in Browse** to expose it. New profiles retain the default-on content filter. The real M6 check used the already-installed source to read One Piece chapter 1 (57 pages), verified both shader modes through WebGPU in all styles/directions, and resumed on page 5 after restart. Personal preferences were restored afterward; no repository, extension or sample manga content was bundled.
-
-Library includes **All**, server categories, category management, filters, local search, sorting and multiple selection. Use **Library filters** to save a category's cover size/display options; Settings supplies defaults. Controller X adds/removes the focused title, Y opens filters, A opens a cover, B goes back and bumpers switch tabs. Keyboard X/Y and Page Up/Down offer the same actions. Native controls remain keyboard editable. Controller input is tested through simulation; physical mappings are not verified.
-
-After service startup, the saved library appears immediately and revalidates in the background. Its validated snapshot and covers live under `%APPDATA%\Nihon\library-cache`, separate from the source tree. Covers have a 32 MiB memory budget, a 256 MiB disk budget, a 16 MiB per-image limit and at most four concurrent loads. Snapshot writes are atomic and limited to 16 MiB. Unavailable covers use original geometry. Runtime media and manga metadata are never bundled or committed.
-
-## Validate
-
-```powershell
 npm run check
-```
-
-The aggregate check runs formatting, lint, strict typechecking, unit tests, and real Electron smoke tests. E2E setup builds the app and prepares a verified shared test runtime; the test windows use isolated temporary profiles. The first test-runtime setup may download the release. The tests exercise boot-to-GraphQL, diagnostics, keyboard/gamepad navigation, persisted appearance/audio, normal shutdown, forced Electron termination, and repository/extension/source flows with mocked GraphQL.
-
-Run the heavier real-server integration suite separately:
-
-```powershell
 npm run test:integration
+npm run dist -- --variant=all
+npm run audit:assets
+npm run test:packaged
 ```
 
-It provisions a cold cache, queries the actual server with generated operations, checks cached startup, and verifies Java/guardian process cleanup. CI skips this suite unless `NIHON_RUN_INTEGRATION=1`. `NIHON_TEST_ARCHIVE` can supply an already downloaded official archive; its size and checksum are still verified. The E2E tests require an interactive desktop session. Generated test reports and runtime data are ignored by Git.
+`dist` defaults to online; `--variant=offline` includes the JRE/server. `--variant=all` builds both installers and portable executables and audits their actual contents. Production output has no source maps, test fixtures, user packs or development dependencies. Packaged tests run silent per-user installation, the real portable launcher, first boot, failed-download recovery, settings/packs, normal shutdown and both data-removal policies in temporary profiles. They refuse to run over an existing Nihon installation.
 
-See [MILESTONES.md](docs/MILESTONES.md) for verification counts and limits. M5's real-source check browsed the installed xkcd (EN) source, loaded 3,321 chapters, added the manga to a category and confirmed it persisted after a full app/server restart. Live code generation succeeded against the restarted pinned server. Generated test content contains no third-party manga images.
+`npm run codegen` introspects the running pinned server through its connection marker and regenerates committed schema/types. `npm run build:bootstrap` is needed only after changing the original Java lifecycle adapter. See [AGENTS.md](AGENTS.md) for all contributor commands, [PERF.md](docs/PERF.md) for measured startup/memory and [RELEASE.md](docs/RELEASE.md) for signing, CI and the partially completed clean-machine checklist. Auto-update is disabled.
 
-Individual commands:
+## FAQ and troubleshooting
 
-| Command                                           | Purpose                                                               |
-| ------------------------------------------------- | --------------------------------------------------------------------- |
-| `npm run dev`                                     | Start the development app                                             |
-| `npm start`                                       | Launch the previously built app                                       |
-| `npm run build`                                   | Build main, preload, guardian, and renderer; verify the Java adapter  |
-| `npm run build:bootstrap`                         | Rebuild the original Java lifecycle adapter after changing its source |
-| `npm run codegen`                                 | Introspect the running pinned server and regenerate schema/types      |
-| `npm run typecheck`                               | Check strict TypeScript across the workspace                          |
-| `npm run lint`                                    | Run ESLint                                                            |
-| `npm run format`                                  | Format source and documentation                                       |
-| `npm run format:check`                            | Check Prettier formatting                                             |
-| `npm test`                                        | Run Vitest once                                                       |
-| `npm run test:e2e`                                | Launch the built app for Playwright smoke tests                       |
-| `npm run test:integration`                        | Exercise the real sidecar, cache, operations, and process cleanup     |
-| `npm run perf -- <absolute-output.json> after 30` | Run the isolated 30-minute performance scenario                       |
-| `npm run check`                                   | Run the aggregate verification sequence                               |
+**Server will not start?** Open Show diagnostics, read the message and Retry. Online first boot needs GitHub access and sufficient disk space for the archive and extracted JRE. Cached/offline startup does not need that download. Export redacted diagnostics from Advanced settings if the failure persists.
 
-`build` produces application build output, not a Windows installer. Installer and portable builds are the M9 deliverables; a `dist` command will be added with that milestone.
+**Port already in use?** Default startup chooses a free loopback port. Remove an explicit Advanced port override or choose a free one, then restart the service. Do not expose the server on an external interface.
 
-## Repository map
+**SmartScreen or antivirus warning?** These local builds are unsigned. Verify the artifact SHA-256 against `asset-audit.json` from a trusted source and inspect the signature. Check quarantine for a missing Java/runtime file, then Retry after resolving it. Do not disable antivirus protection. Signing and behavior on a truly clean PC remain unverified.
 
-```text
-apps/desktop/       Electron main, preload, and React renderer
-packages/ui/        Original reusable visual components
-packages/api-client/ Introspected schema, generated types/documents, and urql client
-packages/audio/     Validated packs, Web Audio engine, and copy-only importer
-audio-packs/        Documented pack template; no bundled music
-docs/               Architecture, decisions, credits, and roadmap
-```
+**No audio?** Interact once, check master/music/SFX mute and volumes, reload/select the pack and try Sound Mapper preview. The default pack has no music. Unsupported or broken manifests show a readable error. Page-turn sound is silent by default and can reuse the cursor sound at 15% volume.
 
-Read [AGENTS.md](AGENTS.md) before changing the project. [DECISIONS.md](docs/DECISIONS.md) records implementation choices, [ARCHITECTURE.md](docs/ARCHITECTURE.md) separates current behavior from planned integration, and [MILESTONES.md](docs/MILESTONES.md) tracks remaining work. The original request is preserved in [BRIEF.md](docs/BRIEF.md).
+**Gamepad not detected?** Focus the window, connect a standard controller before trying it, and check Controls mapping/deadzone. Native dropdowns remain keyboard editable. Hardware-specific mappings need a real-device check.
 
-## Java adapter development
+**Vulkan enhancement unavailable?** External waifu2x/Real-ESRGAN downloaders and models were not implemented in M6 and are not added by packaging. Use Off, Fast or Quality shader modes. WebGL/smoothing handles unavailable WebGPU; a challenged source may still require unsupported WebView behavior.
 
-Normal builds use the checked-in original Java adapter classes and verify their source/class hashes; they do not need a JDK. The adapter gives Java a stdin lifetime channel so normal close and a broken guardian pipe can run JVM shutdown hooks on Windows.
+**Can I restore a Mihon/Tachiyomi backup?** Settings → Backup validates supported `.tachibk`/`.proto.gz` data and creates a safety backup before confirmed restore. The pinned server has limited restore cancellation/reporting. A populated personal backup has not been supplied for the final manual verification; see [BACKUPS.md](docs/BACKUPS.md).
 
-After changing `NihonSidecarBootstrap.java`, set `NIHON_JAVA` to a Java 21+ executable, such as the downloaded bundled JRE, and run `npm run build:bootstrap`. The development script downloads a pinned, checksummed Eclipse ECJ compiler and regenerates the Java 17 target classes and manifest. It does not modify the Suwayomi JAR.
+**Is this a clean-machine certification?** No. Local tests use isolated environment folders without admin rights or Windows Sandbox. Defender/SmartScreen, missing system components and machine-wide installation are not covered. [KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md) keeps the real-PC/VM test pending.
 
-## Personal sounds and wallpapers
+## Licenses and responsibility
 
-Import your own folder with `npm run pack:import -- "C:\Users\elian\Downloads\KHS" --name KHS`. The command copies media into `%APPDATA%\Nihon\packs\KHS`; it never moves or changes the originals. The default KHS preset recognizes Error Select before Select and supports one file for several events. Re-import preserves SFX mappings while discovering new music and wallpaper files.
+Settings → About shows generated npm and bundled-binary notices. Electron/Chromium, the Suwayomi MPL-2.0 notice, JRE component licenses and shader MIT notices accompany the app. [CREDITS.md](docs/CREDITS.md) records provenance and optional components. This repository does not grant rights to third-party media or user-selected extensions.
 
-Open Settings → Audio, choose the pack, and use Sound Mapper for previews, assignments and test events. Master/music/SFX volumes, per-event mute, page-turn cursor reuse, reader music level, wallpaper fit/dim/blur/static frame, and low-CPU mode persist locally. Empty music stays silent; missing wallpapers use the original animated starfield. Playback unlocks after the first keyboard, pointer, or controller interaction. No personal media is included in this repository or build.
-
-The Component gallery opens `#/demo`, the file-based desktop equivalent of `/demo`. D-pad/arrows move focus, A/Enter selects, B/Esc backs out, and bumpers/PageUp/PageDown switch tabs. See [AUDIO_PACKS.md](docs/AUDIO_PACKS.md), [THEMING.md](docs/THEMING.md), and [PACK_IMPORT_NOTES.md](docs/PACK_IMPORT_NOTES.md).
-
-## Backup, settings and remaining work
-
-Settings → Backup exports selected server data and validates a native-picked `.tachibk` / `.proto.gz` before review and confirmation. Restore first saves a private safety backup. The pinned server cannot cancel an active restore or report per-title restored/skipped/failed totals; the interface explains these limits. The supplied real backup was empty, so a personal-library/progress restore could not be verified; generated nonempty metadata passed an isolated restart round trip. Automatic backups use the server scheduler while Nihon runs.
-
-Settings also offers startup/exit behavior, global reader defaults, library/download policies, Audio/Sound Mapper, scoped controls, theme/motion/scale, language, server port/data-folder controls, cache clearing, diagnostic ZIPs and dependency notices. Setup is skippable and rerunnable from About. Route loading is split, background animation/controller polling pauses while unfocused, and sustained slow frames can enable Simple mode with an undo notice.
-
-Packaging remains M9, including installers and a final bundled-resource layout. It has not started. KCEF stays disabled; source challenge/WebView behavior is unverified. Windows x64 is the tested platform; physical gamepad and other-platform checks remain outstanding.
-
-The visual design uses original CSS/SVG assets and system fonts. No game artwork, game fonts, soundtrack, or sound effects are included. See [CREDITS.md](docs/CREDITS.md).
+Third-party extensions and content are **not provided or endorsed** by this project. You are responsible for the repositories, code and content you install or read. Nihon is not affiliated with **Square Enix, Disney, Tachiyomi/Mihon or Suwayomi**. Its name, icon, menu art and procedural sounds are original; no game logos, fonts, character art, copied textures or soundtrack are included.

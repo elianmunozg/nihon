@@ -35,7 +35,12 @@ Use Node.js 24 LTS (minimum 22.18.0) and npm 10 or newer from the repository roo
 npm ci
 npm run dev
 npm run check
+npm run dist -- --variant=all
+npm run audit:assets
+npm run test:packaged
 ```
+
+`dist` defaults to online; choose `--variant=offline` or `--variant=all` explicitly for bundled releases. It generates original icons, notices, minimal production staging and actual-payload asset audits. Packaged tests require no existing Nihon install/instance and use fresh validated temporary profiles. They exercise per-user silent NSIS installation, the real portable launcher, verified first download, retry, settings/packs, clean process exit and uninstall retention/deletion. Never push/publish or enable auto-update as part of these commands. See `docs/RELEASE.md` for optional certificate variables, the exact resource-only JAR derivation and the pending real-clean-machine checklist.
 
 The full check runs `format:check`, `lint`, `typecheck`, `test`, and `test:e2e`; E2E global setup builds the app before launch. Use `npm run format` before checking formatting. Playwright tests launch the real built Electron app, so an interactive desktop must be available.
 

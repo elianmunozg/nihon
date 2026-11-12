@@ -1,5 +1,29 @@
 # Architecture
 
+## M9 release boundary
+
+```mermaid
+flowchart TD
+  Source[Versioned source / pinned lockfile] --> Build[Production build / original icon / notices]
+  Build --> Stage[Minimal release stage]
+  Stage --> ASAR[ASAR: bundled code + ZIP extractor]
+  ASAR --> Native[Unpacked guardian / bootstrap classes / native module]
+  Pin[Pinned verified Suwayomi archive] --> Derive[Offline-only unused ringtone removal]
+  Derive --> Offline[Offline resources: server / JRE / provenance]
+  Stage --> Online[Online: runtime download and verified cache]
+  Offline --> Builder[electron-builder: NSIS + portable]
+  Online --> Builder
+  Builder --> Audit[Inspect actual exe payload / ASAR / resources / Git history]
+  Audit --> Smoke[Real packaged process / isolated environment / restart / uninstall]
+  Smoke --> Reports[Artifact hashes / PERF / explicit partial clean-machine record]
+```
+
+Identity is `app.nihon.desktop`, product Nihon, version from root package.json. Both launchers keep writable data in Electron userData rather than the install directory. Packaged guardian/bootstrap/native locations use app.asar.unpacked; offline Java/server resources are outside ASAR. Runtime online/cache checks retain original archive/JAR hashes; bundled discovery additionally accepts the explicitly pinned resource-only JAR derivation. No shader/model downloader or updater is added in M9.
+
+Packaged test isolation requires both an explicit argument and environment opt-in, a data directory inside a validated temporary envelope and contained APPDATA/LOCALAPPDATA/USERPROFILE. It does not bypass single-instance locking. Uninstall defaults to keep data and invokes a guarded, confirmed headless cleanup only on opt-in; incomplete test context fails closed. The removal guard refuses links at the root, live server markers and unrelated paths. Custom external data remains outside its scope.
+
+Local release verification is partial without Windows Sandbox/admin/a fresh OS. Installer and actual portable launchers are exercised separately; CDP is used only for the portable wrapper's test transport. The CI workflow is local until published and run. See RELEASE.md and KNOWN_ISSUES.md for the exact coverage and remaining checklist.
+
 ## M8 settings, recovery and rendering
 
 ```mermaid
