@@ -7,6 +7,7 @@ test-results/
 playwright-report/
 packaged-test-results/
 packaged-report/
+docs/screens/
 .vite/
 .vitest/
 .env

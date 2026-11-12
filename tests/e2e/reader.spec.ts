@@ -9,6 +9,7 @@ import type { UpdateChapterPatchInput } from '@nihon/api-client';
 import { createCatalogState, mockCatalogApi } from '../support/catalog-api';
 import { pressGamepad } from '../support/gamepad';
 import { onboardedProfile } from '../support/profile';
+import { showReaderChrome } from '../support/reader-layout';
 const root = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 async function launch(profile: string) {
   await onboardedProfile(profile);
@@ -197,6 +198,7 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
     const reader = page.locator('[data-reader-root]');
     for (const [styleIndex, style] of ['single', 'double', 'plus', 'strip'].entries())
       for (const direction of ['ltr', 'rtl']) {
+        await showReaderChrome(page);
         await page.getByRole('button', { name: 'Reader preferences', exact: true }).click();
         const dialog = page.getByRole('dialog', { name: 'Reader preferences' });
         await dialog.getByLabel('Reading style', { exact: true }).selectOption(style);
@@ -212,7 +214,7 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
         await dialog.getByRole('button', { name: 'Done', exact: true }).click();
         await expect(reader).toHaveAttribute('data-style', style);
         await expect(reader).toHaveAttribute('data-direction', direction);
-        await page.getByRole('region', { name: 'Reading pages' }).focus();
+        await page.locator('[data-reader-scroller]').focus();
         await page.keyboard.press('Home');
         await expect(page.getByTestId('reader-page')).toHaveText('1 / 6');
         await expect
@@ -287,7 +289,7 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
     await settings.getByLabel('Reading direction', { exact: true }).selectOption('ltr');
     await settings.getByRole('checkbox', { name: 'Use preferences only for this manga' }).check();
     await settings.getByRole('button', { name: 'Done', exact: true }).click();
-    const readingPane = page.getByRole('region', { name: 'Reading pages' });
+    const readingPane = page.locator('[data-reader-scroller]');
     await readingPane.focus();
     await page.keyboard.press('Home');
     const bounds = await readingPane.boundingBox();

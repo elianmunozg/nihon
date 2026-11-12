@@ -1,5 +1,9 @@
 # Implementation decisions
 
+## 2026-11-11 — Reader chrome overlays the full viewport
+
+Generated-page captures reproduced reserved grid rows (72px top and 151px bottom at 2560×1440), another 24px/20px fit deduction, a cyan global focus outline on the reading pane, and native pane/document scrollbar gutters. The reader now clips a full-window viewport independently of absolutely positioned chrome. Its inner pane retains programmatic pan/strip scrolling without visible scrollbars; the full-window ResizeObserver supplies fit dimensions. Hidden bars become invisible and inert after fading. Document overflow is restored when the reader closes, and only the page surface's decorative focus outline is suppressed; controls retain their existing focus indicators. Regression captures use original numbered grids and remain gitignored under `docs/screens/`.
+
 ## 2026-11-11 — M9 release boundaries and verified media removal
 
 Fresh downloads for both current online artifacts completed and matched the pinned archive before later assertions failed in the test harness. Preserve those stage results with artifact hashes and the application ASAR hash; repeat fixtures can copy that verified archive into fresh app-data profiles without changing production resolution. Reports explicitly distinguish a seeded repeat from an actual internet transfer. Default packaged tests retain real network downloads, with a longer bounded timeout for slow links.

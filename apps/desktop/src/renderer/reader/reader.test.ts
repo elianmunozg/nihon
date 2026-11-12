@@ -48,23 +48,38 @@ describe('reader layout', () => {
   it('keeps tall webtoon geometry and finds buffered visible pages after resize', () => {
     const layout = stripLayout(
       [portrait, { width: 400, height: 10000 }, wide],
-      { width: 824, height: 600 },
+      { width: 800, height: 600 },
       'width',
       1,
       16,
     );
     expect(layout.pages[1]?.height).toBe(20000);
     expect(visibleStripRange(layout.pages, 2000, 600, 0)).toEqual({ first: 1, last: 2 });
-    expect(displaySize(portrait, { width: 824, height: 620 }, 'height', 1)).toEqual({
+    expect(displaySize(portrait, { width: 800, height: 600 }, 'height', 1)).toEqual({
       width: 400,
       height: 600,
     });
-    expect(displaySize(wide, { width: 824, height: 620 }, 'original', 2)).toEqual({
+    expect(displaySize(wide, { width: 800, height: 600 }, 'original', 2)).toEqual({
       width: 1800,
       height: 800,
     });
-    expect(displaySize(wide, { width: 824, height: 620 }, 'screen', 1).width).toBe(800);
+    expect(displaySize(wide, { width: 800, height: 600 }, 'screen', 1).width).toBe(800);
   });
+  it.each([1, 2])(
+    'fits against the entire viewport with %i columns and preserves zoom',
+    (columns) => {
+      const viewport = { width: 2560, height: 1440 };
+      expect(displaySize(portrait, viewport, 'width', 1, columns).width * columns).toBe(2560);
+      expect(displaySize(portrait, viewport, 'height', 1, columns).height).toBe(1440);
+      const screen = displaySize(portrait, viewport, 'screen', 1, columns);
+      expect(screen.width * columns).toBeLessThanOrEqual(viewport.width);
+      expect(screen.height).toBeLessThanOrEqual(viewport.height);
+      expect(displaySize(portrait, viewport, 'screen', 2, columns)).toEqual({
+        width: screen.width * 2,
+        height: screen.height * 2,
+      });
+    },
+  );
   it('preloads current pages first, bounded neighbors and no nonexistent indices', () => {
     expect(preloadIndices(6, [2, 3], 3)).toEqual([2, 3, 4, 5, 1]);
     expect(preloadIndices(0, [], 3)).toEqual([]);

@@ -77,6 +77,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       }),
   );
   const root = useRef<HTMLDivElement>(null),
+    frame = useRef<HTMLDivElement>(null),
     pane = useRef<HTMLDivElement>(null);
   const initialPage = useRef<number | null>(null);
   const complete = useRef(new Set<number>());
@@ -153,6 +154,13 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     const original = document.getElementById('root');
     const oldInert = original?.inert;
     const oldHidden = original?.getAttribute('aria-hidden');
+    // The portal owns scrolling while open; the inert manga screen may still be taller than the window.
+    const documentScroll = [document.documentElement, document.body].map((node) => ({
+      node,
+      value: node.style.getPropertyValue('overflow'),
+      priority: node.style.getPropertyPriority('overflow'),
+    }));
+    for (const { node } of documentScroll) node.style.setProperty('overflow', 'hidden');
     if (original) {
       original.inert = true;
       original.setAttribute('aria-hidden', 'true');
@@ -165,6 +173,10 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       live.current = false;
       scheduler.dispose();
       upscaler.dispose();
+      for (const { node, value, priority } of documentScroll) {
+        if (value) node.style.setProperty('overflow', value, priority);
+        else node.style.removeProperty('overflow');
+      }
       if (original) {
         original.inert = oldInert ?? false;
         if (oldHidden === null || oldHidden === undefined) original.removeAttribute('aria-hidden');
@@ -183,7 +195,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     };
   }, [setScreen]);
   useEffect(() => {
-    const node = pane.current;
+    const node = frame.current;
     if (!node) return;
     const observer = new ResizeObserver(() =>
       setViewport({ width: node.clientWidth, height: node.clientHeight }),
@@ -601,8 +613,17 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       horizontal
         ? node.scrollWidth > node.clientWidth + 1
         : node.scrollHeight > node.clientHeight + 1
-    )
+    ) {
+      // Paged views pan without native scrollbars; preserve wheel/trackpad scrolling on an overflowing axis.
+      event.preventDefault();
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node.clientHeight : 1;
+      node.scrollBy({
+        left: (event.shiftKey ? event.deltaY : event.deltaX) * unit,
+        top: event.shiftKey ? 0 : event.deltaY * unit,
+        behavior: 'instant',
+      });
       return;
+    }
     event.preventDefault();
     if (performance.now() - lastWheel.current < 220) return;
     lastWheel.current = performance.now();
@@ -746,112 +767,113 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
           </button>
         </div>
       </header>
-      <div
-        ref={pane}
-        tabIndex={0}
-        role="region"
-        aria-label={t('Reading pages')}
-        className={styles.viewport}
-        onScroll={(event) => {
-          const node = event.currentTarget;
-          setScroll({ top: node.scrollTop, left: node.scrollLeft });
-          if (prefs.style === 'strip' && layout.pages.length) {
-            setPage(stripCurrentPage(layout, node.scrollTop, node.clientHeight));
-          }
-        }}
-        onPointerDown={pointerDown}
-        onPointerMove={pointerMove}
-        onPointerUp={(event) => {
-          touches.current.delete(event.pointerId);
-          pinch.current = null;
-          drag.current = null;
-        }}
-        onPointerCancel={() => {
-          touches.current.clear();
-          pinch.current = null;
-          drag.current = null;
-        }}
-        onClick={(event) => {
-          if ((event.target as HTMLElement).closest('button,input,select') || dragged.current)
-            return;
-          clearTimeout(clickTimer.current);
-          if (event.detail > 1) return;
-          const rect = event.currentTarget.getBoundingClientRect(),
-            relative = (event.clientX - rect.left) / rect.width;
-          clickTimer.current = setTimeout(() => {
-            if (relative > 0.33 && relative < 0.67) toggleMenu();
-            else turn(relative > 0.67 === (prefs.direction === 'ltr') ? 1 : -1);
-          }, 180);
-        }}
-        onDoubleClick={(event) => {
-          event.preventDefault();
-          clearTimeout(clickTimer.current);
-          changeZoom(zoom > 1 ? 1 : 2);
-        }}
-      >
-        {loading ? (
-          <p className={styles.loading} role="status">
-            {t('Opening chapter…')}
-          </p>
-        ) : error ? (
-          <div className={styles.loading}>
-            <h2>{t('Chapter unavailable')}</h2>
-            <p role="alert">{error}</p>
-            <button
-              type="button"
-              onClick={() => {
-                resetLoad();
-                setRetry((value) => value + 1);
-              }}
-            >
-              {t('Retry chapter')}
-            </button>
-          </div>
-        ) : !pages.length ? (
-          <div className={styles.loading}>
-            <h2>{t('No pages in this chapter')}</h2>
-            <button
-              type="button"
-              onClick={() => {
-                resetLoad();
-                setRetry((value) => value + 1);
-              }}
-            >
-              {t('Retry chapter')}
-            </button>
-          </div>
-        ) : prefs.style === 'strip' ? (
-          <div className={styles.strip} style={{ height: layout.height }}>
-            {visible.map((index) => (
-              <div
-                key={index}
-                className={styles.stripPage}
-                style={{ top: layout.pages[index]!.top, height: layout.pages[index]!.height }}
+      <div ref={frame} role="region" aria-label={t('Reading pages')} className={styles.viewport}>
+        <div
+          ref={pane}
+          tabIndex={0}
+          data-reader-scroller
+          className={styles.pan}
+          onScroll={(event) => {
+            const node = event.currentTarget;
+            setScroll({ top: node.scrollTop, left: node.scrollLeft });
+            if (prefs.style === 'strip' && layout.pages.length) {
+              setPage(stripCurrentPage(layout, node.scrollTop, node.clientHeight));
+            }
+          }}
+          onPointerDown={pointerDown}
+          onPointerMove={pointerMove}
+          onPointerUp={(event) => {
+            touches.current.delete(event.pointerId);
+            pinch.current = null;
+            drag.current = null;
+          }}
+          onPointerCancel={() => {
+            touches.current.clear();
+            pinch.current = null;
+            drag.current = null;
+          }}
+          onClick={(event) => {
+            if ((event.target as HTMLElement).closest('button,input,select') || dragged.current)
+              return;
+            clearTimeout(clickTimer.current);
+            if (event.detail > 1) return;
+            const rect = event.currentTarget.getBoundingClientRect(),
+              relative = (event.clientX - rect.left) / rect.width;
+            clickTimer.current = setTimeout(() => {
+              if (relative > 0.33 && relative < 0.67) toggleMenu();
+              else turn(relative > 0.67 === (prefs.direction === 'ltr') ? 1 : -1);
+            }, 180);
+          }}
+          onDoubleClick={(event) => {
+            event.preventDefault();
+            clearTimeout(clickTimer.current);
+            changeZoom(zoom > 1 ? 1 : 2);
+          }}
+        >
+          {loading ? (
+            <p className={styles.loading} role="status">
+              {t('Opening chapter…')}
+            </p>
+          ) : error ? (
+            <div className={styles.loading}>
+              <h2>{t('Chapter unavailable')}</h2>
+              <p role="alert">{error}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  resetLoad();
+                  setRetry((value) => value + 1);
+                }}
               >
-                {pageElement(index)}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div
-            className={styles.spread}
-            style={{
-              alignItems: group.some(
-                (index) =>
-                  displaySize(pageSizes[index], viewport, prefs.fit, zoom, group.length).height >
-                  viewport.height,
-              )
-                ? 'flex-start'
-                : 'center',
-            }}
-          >
-            {group.map((index) => (
-              <div key={`${prefs.direction}:${index}`} data-pair-page={index + 1}>
-                {pageElement(index)}
-              </div>
-            ))}
-          </div>
-        )}
+                {t('Retry chapter')}
+              </button>
+            </div>
+          ) : !pages.length ? (
+            <div className={styles.loading}>
+              <h2>{t('No pages in this chapter')}</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  resetLoad();
+                  setRetry((value) => value + 1);
+                }}
+              >
+                {t('Retry chapter')}
+              </button>
+            </div>
+          ) : prefs.style === 'strip' ? (
+            <div className={styles.strip} style={{ height: layout.height }}>
+              {visible.map((index) => (
+                <div
+                  key={index}
+                  className={styles.stripPage}
+                  style={{ top: layout.pages[index]!.top, height: layout.pages[index]!.height }}
+                >
+                  {pageElement(index)}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div
+              className={styles.spread}
+              style={{
+                alignItems: group.some(
+                  (index) =>
+                    displaySize(pageSizes[index], viewport, prefs.fit, zoom, group.length).height >
+                    viewport.height,
+                )
+                  ? 'flex-start'
+                  : 'center',
+              }}
+            >
+              {group.map((index) => (
+                <div key={`${prefs.direction}:${index}`} data-pair-page={index + 1}>
+                  {pageElement(index)}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
       {transition ? (
         <div className={styles.transition} role="region" aria-label={t('Chapter transition')}>

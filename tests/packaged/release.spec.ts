@@ -30,6 +30,11 @@ import {
 } from './harness';
 import type { Running } from './harness';
 import { realSourceCheck } from './real-source';
+import {
+  openGeneratedReader,
+  readerLayoutMatrix,
+  showReaderChrome,
+} from '../support/reader-layout';
 
 async function openMenu(page: Page, name: string): Promise<void> {
   await page
@@ -268,6 +273,21 @@ test.describe('real Windows release artifacts', () => {
           await page.screenshot({
             path: test.info().outputPath(`${variant}-${kind}-settings.png`),
           });
+          if (variant === 'offline' && kind === 'setup') {
+            await openGeneratedReader(active.electron!, page);
+            await readerLayoutMatrix(
+              active.electron!,
+              page,
+              join(root, 'docs/screens/packaged'),
+              false,
+              [[1280, 720]],
+            );
+            await showReaderChrome(page);
+            await page.getByRole('button', { name: 'Back to manga', exact: true }).click();
+            await expect(page.locator('[data-reader-root]')).toHaveCount(0);
+            report.generatedReaderLayout =
+              'all styles/directions/fits: bounding boxes, background pixels, no paged scrollbar';
+          }
           if (
             variant === 'online' &&
             kind === 'setup' &&

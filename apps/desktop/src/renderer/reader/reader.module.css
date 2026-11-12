@@ -5,8 +5,7 @@
   color: var(--text);
   font-family: var(--font-body);
   isolation: isolate;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
 }
 .reader button,
 .reader select,
@@ -33,10 +32,15 @@
 }
 .top,
 .bottom {
-  position: relative;
+  position: absolute;
+  left: 0;
+  right: 0;
   z-index: 3;
   background: linear-gradient(110deg, #081423f5, #15344bf5);
-  transition: opacity 0.18s ease;
+  visibility: visible;
+  transition:
+    opacity 0.18s ease,
+    visibility 0s;
 }
 .top {
   top: 0;
@@ -82,17 +86,33 @@
 }
 .hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    visibility 0s 0.18s;
 }
 .viewport {
-  position: relative;
-  grid-row: 2;
-  overflow: auto;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pan {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   overscroll-behavior: contain;
   touch-action: none;
-  scrollbar-gutter: stable;
+  scrollbar-width: none;
+}
+.pan:focus-visible {
   outline: none;
-  min-height: 0;
+}
+.pan::-webkit-scrollbar {
+  display: none;
+}
+.reader[data-style='strip'] .pan {
+  overflow: auto;
 }
 .spread {
   display: flex;

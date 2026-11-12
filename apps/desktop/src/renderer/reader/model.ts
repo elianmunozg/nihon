@@ -43,8 +43,8 @@ export function displaySize(
 ): PageSize {
   const source = size ?? { width: 800, height: 1200 };
   const available = {
-    width: Math.max(100, (viewport.width - 24) / columns),
-    height: Math.max(100, viewport.height - 20),
+    width: Math.max(1, viewport.width / columns),
+    height: Math.max(1, viewport.height),
   };
   const scale =
     fit === 'width'
