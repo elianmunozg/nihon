@@ -7,7 +7,7 @@ export interface ReaderPreferences {
   sharpness: number;
   style: ReadingStyle;
   direction: ReadingDirection;
-  fit: ImageFit;
+  fitByStyle: Record<ReadingStyle, ImageFit>;
   bar: 'simple' | 'sticky';
   gap: number;
   dark: boolean;
@@ -16,12 +16,18 @@ export interface ReaderPreferences {
   pageTurnSound: boolean;
   autoAdvance: boolean;
 }
+export const DEFAULT_FITS: Readonly<Record<ReadingStyle, ImageFit>> = {
+  strip: 'width',
+  single: 'screen',
+  double: 'screen',
+  plus: 'screen',
+};
 export const DEFAULT_READER: ReaderPreferences = {
   upscaleMode: 'off',
   sharpness: 0.4,
   style: 'single',
   direction: 'ltr',
-  fit: 'screen',
+  fitByStyle: { ...DEFAULT_FITS },
   bar: 'sticky',
   gap: 16,
   dark: true,
@@ -48,7 +54,15 @@ export function parseReaderPreferences(value: unknown): ReaderPreferences {
       ? data.style!
       : 'single',
     direction: data.direction === 'rtl' ? 'rtl' : 'ltr',
-    fit: ['width', 'height', 'screen', 'original'].includes(data.fit ?? '') ? data.fit! : 'screen',
+    fitByStyle: Object.fromEntries(
+      Object.entries(DEFAULT_FITS).map(([style, fallback]) => {
+        const fit = data.fitByStyle?.[style as ReadingStyle];
+        return [
+          style,
+          ['width', 'height', 'screen', 'original'].includes(fit ?? '') ? fit : fallback,
+        ];
+      }),
+    ) as Record<ReadingStyle, ImageFit>,
     bar: data.bar === 'simple' ? 'simple' : 'sticky',
     gap: number(data.gap, 16, 64),
     dark: data.dark !== false,
@@ -85,13 +99,27 @@ export const useReaderSettings = create<ReaderSettings>()(
       override: (id, enabled) =>
         set((state) => {
           const manga = { ...state.manga };
-          if (enabled) manga[id] = { ...state.global };
+          if (enabled) manga[id] = { ...state.global, fitByStyle: { ...state.global.fitByStyle } };
           else delete manga[id];
           return { manga };
         }),
     }),
     {
       name: 'nihon-reader-preferences-v1',
+      version: 1,
+      // Version 0 had one global fit. Ignore it once, for global and per-manga preferences.
+      // Versioned per-style choices then survive every subsequent restart.
+      migrate: (saved) => {
+        const value = (saved && typeof saved === 'object' ? saved : {}) as Partial<ReaderSettings>;
+        return {
+          global: parseReaderPreferences(value.global),
+          manga: Object.fromEntries(
+            Object.entries(value.manga ?? {})
+              .filter(([id]) => /^\d+$/.test(id))
+              .map(([id, prefs]) => [id, parseReaderPreferences(prefs)]),
+          ),
+        };
+      },
       merge: (saved, current) => {
         const value = (saved && typeof saved === 'object' ? saved : {}) as Partial<ReaderSettings>;
         return {

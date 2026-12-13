@@ -122,8 +122,15 @@ export function ReaderPreferencesDialog({
           {t('Image fit')}
           <select
             aria-label={t('Image fit')}
-            value={preferences.fit}
-            onChange={(event) => update({ fit: event.target.value as Preferences['fit'] })}
+            value={preferences.fitByStyle[preferences.style]}
+            onChange={(event) =>
+              update({
+                fitByStyle: {
+                  ...preferences.fitByStyle,
+                  [preferences.style]: event.target.value as Preferences['fitByStyle']['single'],
+                },
+              })
+            }
           >
             <option value="width">{t('Fit Width')}</option>
             <option value="height">{t('Fit Height')}</option>

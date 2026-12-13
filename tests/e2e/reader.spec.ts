@@ -300,29 +300,24 @@ test('reader styles, directions, fits, progress, transitions and resume survive 
     await expect(page.getByTestId('reader-page')).toHaveText('3 / 6');
     await readingPane.dblclick({ position: { x: bounds.width * 0.5, y: bounds.height * 0.5 } });
     await expect(reader).toHaveAttribute('data-zoom', '2.00');
+    const pageX = async () => (await page.locator('[data-page-ready="3"]').boundingBox())!.x;
     await page.keyboard.press('ArrowRight');
     await expect(page.getByTestId('reader-page')).toHaveText('3 / 6');
-    await expect
-      .poll(() => readingPane.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
+    await expect.poll(pageX).toBeLessThan(0);
     await page.keyboard.press('ArrowLeft');
-    await expect.poll(() => readingPane.evaluate((element) => element.scrollLeft)).toBe(0);
+    await expect.poll(pageX).toBe(0);
     await pressGamepad(page, 15);
     await expect(page.getByTestId('reader-page')).toHaveText('3 / 6');
-    await expect
-      .poll(() => readingPane.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
+    await expect.poll(pageX).toBeLessThan(0);
     await pressGamepad(page, 14);
-    await expect.poll(() => readingPane.evaluate((element) => element.scrollLeft)).toBe(0);
+    await expect.poll(pageX).toBe(0);
     await page.mouse.move(bounds.x + bounds.width * 0.6, bounds.y + bounds.height * 0.5);
     await page.mouse.down();
     await page.mouse.move(bounds.x + bounds.width * 0.3, bounds.y + bounds.height * 0.5, {
       steps: 4,
     });
     await page.mouse.up();
-    await expect
-      .poll(() => readingPane.evaluate((element) => element.scrollLeft))
-      .toBeGreaterThan(0);
+    await expect.poll(pageX).toBeLessThan(0);
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, -100);
     await page.keyboard.up('Control');

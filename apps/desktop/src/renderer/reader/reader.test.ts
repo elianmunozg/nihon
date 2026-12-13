@@ -9,7 +9,12 @@ import {
 } from './model';
 import { PageCache, PageScheduler } from './pages';
 import type { DecodedPage } from './pages';
-import { parseReaderPreferences, useReaderSettings, DEFAULT_READER } from './preferences';
+import {
+  parseReaderPreferences,
+  useReaderSettings,
+  DEFAULT_READER,
+  DEFAULT_FITS,
+} from './preferences';
 const portrait = { width: 400, height: 600 },
   wide = { width: 900, height: 400 };
 afterEach(() => {
@@ -88,13 +93,13 @@ describe('reader layout', () => {
     expect(parseReaderPreferences({ preload: 999, gap: -1, fit: 'invented' })).toMatchObject({
       preload: 12,
       gap: 0,
-      fit: 'screen',
+      fitByStyle: DEFAULT_FITS,
     });
     useReaderSettings.getState().update(1, { style: 'plus', direction: 'rtl' });
     useReaderSettings.getState().override(1, true);
-    useReaderSettings.getState().update(1, { fit: 'width' });
-    expect(useReaderSettings.getState().global.fit).toBe('screen');
-    expect(useReaderSettings.getState().manga[1]?.fit).toBe('width');
+    useReaderSettings.getState().update(1, { fitByStyle: { ...DEFAULT_FITS, plus: 'width' } });
+    expect(useReaderSettings.getState().global.fitByStyle.plus).toBe('screen');
+    expect(useReaderSettings.getState().manga[1]?.fitByStyle.plus).toBe('width');
     const saved = localStorage.getItem('nihon-reader-preferences-v1')!;
     useReaderSettings.setState({ global: DEFAULT_READER, manga: {} });
     // The persisted record survives a real storage rehydrate.
@@ -102,7 +107,7 @@ describe('reader layout', () => {
     await useReaderSettings.persist.rehydrate();
     expect(useReaderSettings.getState().global.style).toBe('plus');
     expect(useReaderSettings.getState().global.direction).toBe('rtl');
-    expect(useReaderSettings.getState().manga[1]?.fit).toBe('width');
+    expect(useReaderSettings.getState().manga[1]?.fitByStyle.plus).toBe('width');
   });
 });
 const decoded = (bytes = 4): DecodedPage => ({

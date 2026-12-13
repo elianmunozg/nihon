@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import {
@@ -176,6 +176,14 @@ test.describe('real Windows release artifacts', () => {
             ).toBeVisible({ timeout: 30_000 });
           const status = await waitReady(active);
           if (variant === 'offline' && kind === 'setup') {
+            const executablePath = await active.electron!.evaluate(() => process.execPath);
+            const executableInfo = await stat(executablePath);
+            report.readerExecutable = {
+              path: executablePath,
+              modified: executableInfo.mtime.toISOString(),
+              asarSha256: await hash(join(dirname(executablePath), 'resources/app.asar')),
+            };
+            console.info('[reader executable]', JSON.stringify(report.readerExecutable));
             const blocked = await active.electron!.evaluate(async () => {
               try {
                 await fetch('https://example.com');
@@ -278,15 +286,13 @@ test.describe('real Windows release artifacts', () => {
             await readerLayoutMatrix(
               active.electron!,
               page,
-              join(root, 'docs/screens/packaged'),
-              false,
-              [[1280, 720]],
+              join(root, 'docs/screens/v2/packaged'),
             );
             await showReaderChrome(page);
             await page.getByRole('button', { name: 'Back to manga', exact: true }).click();
             await expect(page.locator('[data-reader-root]')).toHaveCount(0);
             report.generatedReaderLayout =
-              'all styles/directions/fits: bounding boxes, background pixels, no paged scrollbar';
+              'all styles/directions/fits at 3 sizes and maximized: actual page bounds, all red frame edges, background pixels, transform pan, migration, fullscreen/DPI and no paged scrollbar';
           }
           if (
             variant === 'online' &&

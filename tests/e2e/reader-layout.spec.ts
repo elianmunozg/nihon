@@ -14,7 +14,7 @@ async function removeProfile(profile: string): Promise<void> {
   await rm(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
 }
 
-test('reader viewport and pixels stay stable under overlay chrome in every style, direction and window size', async () => {
+test('actual reader surfaces preserve red frames, full-window geometry, per-style migration and transform pan at every fit and window state', async () => {
   test.setTimeout(900_000);
   const profile = await mkdtemp(join(tmpdir(), 'nihon-reader-layout-'));
   await onboardedProfile(profile);
@@ -32,13 +32,7 @@ test('reader viewport and pixels stay stable under overlay chrome in every style
   try {
     const page = await app.firstWindow();
     await openGeneratedReader(app, page);
-    const baseline = process.env.NIHON_READER_LAYOUT_CAPTURE === 'before';
-    await readerLayoutMatrix(
-      app,
-      page,
-      resolve('docs/screens', baseline ? 'before' : 'after'),
-      baseline,
-    );
+    await readerLayoutMatrix(app, page, resolve('docs/screens/v2/source'));
   } finally {
     await app.close();
     await removeProfile(profile);

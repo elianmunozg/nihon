@@ -100,7 +100,7 @@
 .pan {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  overflow: clip;
   overscroll-behavior: contain;
   touch-action: none;
   scrollbar-width: none;
@@ -114,18 +114,10 @@
 .reader[data-style='strip'] .pan {
   overflow: auto;
 }
-.spread {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0;
-  min-width: 100%;
-  min-height: 100%;
-  width: max-content;
-  margin: 0 auto;
-}
 .pageSurface {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
   flex-shrink: 0;
   background: #101621;
 }
@@ -136,14 +128,6 @@
 .strip {
   position: relative;
   min-width: 100%;
-}
-.stripPage {
-  position: absolute;
-  left: 0;
-  right: 0;
-  display: flex;
-  justify-content: center;
-  min-width: max-content;
 }
 .placeholder {
   display: flex;

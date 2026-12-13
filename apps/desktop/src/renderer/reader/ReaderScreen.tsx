@@ -28,10 +28,9 @@ import { PageSurface } from './PageSurface';
 import { PageScheduler } from './pages';
 import type { PageRequest } from './pages';
 import {
-  displaySize,
+  computeReaderLayout,
   pairPages,
   preloadIndices,
-  stripLayout,
   visibleStripRange,
   stripCurrentPage,
 } from './model';
@@ -57,6 +56,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   const [viewport, setViewport] = useState<PageSize>({ width: 1000, height: 650 });
   const [scroll, setScroll] = useState({ top: 0, left: 0 });
   const [zoom, setZoom] = useState(1);
+  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
   const [overlay, setOverlay] = useState(true);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [chaptersOpen, setChaptersOpen] = useState(false);
@@ -114,6 +114,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   const store = useReaderSettings();
   const mangaId = book?.mangaId ?? 0;
   const prefs = store.manga[mangaId] ?? store.global;
+  const fit = prefs.fitByStyle[prefs.style];
   const chapters = useMemo(
     () => [...(book?.manga.chapters.nodes ?? [])].sort(chapterOrder),
     [book],
@@ -134,9 +135,27 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     groups.findIndex((group) => group.includes(page)),
   );
   const group = useMemo(() => groups[groupIndex] ?? [], [groups, groupIndex]);
+  const pageLayout = useMemo(
+    () =>
+      computeReaderLayout({
+        viewport,
+        pages: pageSizes,
+        style: prefs.style,
+        direction: prefs.direction,
+        fit,
+        zoom,
+        pan: panOffset,
+        gap: prefs.style === 'strip' ? prefs.gap : 0,
+        currentPage: page,
+      }),
+    [viewport, pageSizes, prefs.style, prefs.direction, fit, zoom, panOffset, prefs.gap, page],
+  );
   const layout = useMemo(
-    () => stripLayout(pageSizes, viewport, prefs.fit, zoom, prefs.gap),
-    [pageSizes, viewport, prefs.fit, zoom, prefs.gap],
+    () => ({
+      pages: pageLayout.pages.map((rect) => ({ ...rect, top: rect.y })),
+      height: pageLayout.content.height,
+    }),
+    [pageLayout],
   );
   const range = visibleStripRange(layout.pages, scroll.top, viewport.height);
   const visible =
@@ -200,7 +219,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     const observer = new ResizeObserver(() =>
       setViewport({ width: node.clientWidth, height: node.clientHeight }),
     );
-    observer.observe(node);
+    observer.observe(node, { box: 'device-pixel-content-box' });
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
@@ -297,11 +316,8 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   useLayoutEffect(() => {
     if (!pages.length || !pane.current || initialPage.current === null) return;
     const current = initialPage.current;
-    pane.current.scrollTo({
-      top: prefs.style === 'strip' ? (layout.pages[current]?.top ?? 0) : 0,
-      left: 0,
-      behavior: 'instant',
-    });
+    if (prefs.style === 'strip')
+      pane.current.scrollTo({ top: layout.pages[current]?.top ?? 0, left: 0, behavior: 'instant' });
     initialPage.current = null;
   }, [pages, prefs.style, layout]);
   // Preserve the same page and its within-page offset when dimensions/fit/viewport change.
@@ -398,6 +414,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     requestAnimationFrame(() => pane.current?.focus());
   }, []);
   const resetLoad = useCallback(() => {
+    setPanOffset({ x: 0, y: 0 });
     setLoading(true);
     setError(null);
     setPages([]);
@@ -413,7 +430,7 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     setTransition(null);
     if (prefs.style === 'strip')
       pane.current?.scrollTo({ top: layout.pages[target]?.top ?? 0, behavior: 'instant' });
-    else pane.current?.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    else setPanOffset({ x: 0, y: 0 });
     if (prefs.pageTurnSound) play('pageTurn', { pageTurnSound: true });
   }
   function turn(step: -1 | 1) {
@@ -457,11 +474,26 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
   }
   function changeZoom(value: number) {
     setZoom(Math.max(0.25, Math.min(5, value)));
+    setPanOffset(value === 1 ? { x: 0, y: 0 } : pageLayout.pan);
+  }
+  function panBy(x: number, y: number) {
+    setPanOffset((current) => ({
+      x: Math.max(0, Math.min(pageLayout.maxPan.x, current.x + x)),
+      y: Math.max(0, Math.min(pageLayout.maxPan.y, current.y + y)),
+    }));
   }
   function pan(direction: 'left' | 'right' | 'up' | 'down') {
     const node = pane.current;
     if (!node) return false;
     const horizontal = direction === 'left' || direction === 'right';
+    if (prefs.style !== 'strip') {
+      if ((horizontal ? pageLayout.maxPan.x : pageLayout.maxPan.y) <= 0.5) return false;
+      panBy(
+        horizontal ? (direction === 'right' ? 1 : -1) * viewport.width * 0.45 : 0,
+        horizontal ? 0 : (direction === 'down' ? 1 : -1) * viewport.height * 0.45,
+      );
+      return true;
+    }
     if (
       horizontal
         ? node.scrollWidth <= node.clientWidth + 1
@@ -543,10 +575,16 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
           top: viewport.height * (key.shiftKey ? -0.8 : 0.8),
           behavior: 'instant',
         });
+      else if (
+        pageLayout.maxPan.y > 0.5 &&
+        (key.shiftKey ? pageLayout.pan.y > 0.5 : pageLayout.pan.y < pageLayout.maxPan.y - 0.5)
+      )
+        panBy(0, viewport.height * (key.shiftKey ? -0.8 : 0.8));
       else turn(key.shiftKey ? -1 : 1);
     } else if (key.key === 'PageUp') {
       if (prefs.style === 'strip')
         pane.current?.scrollBy({ top: -viewport.height * 0.8, behavior: 'instant' });
+      else if (pageLayout.pan.y > 0.5) panBy(0, -viewport.height * 0.8);
       else turn(-1);
     } else if (key.key === 'Home') jump(0);
     else if (key.key === 'End') {
@@ -609,19 +647,14 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     }
     if (prefs.style === 'strip') return;
     const horizontal = Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
-    if (
-      horizontal
-        ? node.scrollWidth > node.clientWidth + 1
-        : node.scrollHeight > node.clientHeight + 1
-    ) {
+    if (horizontal ? pageLayout.maxPan.x > 0.5 : pageLayout.maxPan.y > 0.5) {
       // Paged views pan without native scrollbars; preserve wheel/trackpad scrolling on an overflowing axis.
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? node.clientHeight : 1;
-      node.scrollBy({
-        left: (event.shiftKey ? event.deltaY : event.deltaX) * unit,
-        top: event.shiftKey ? 0 : event.deltaY * unit,
-        behavior: 'instant',
-      });
+      panBy(
+        (event.shiftKey ? event.deltaY : event.deltaX) * unit,
+        event.shiftKey ? 0 : event.deltaY * unit,
+      );
       return;
     }
     event.preventDefault();
@@ -652,8 +685,8 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       drag.current = {
         x: event.clientX,
         y: event.clientY,
-        left: pane.current?.scrollLeft ?? 0,
-        top: pane.current?.scrollTop ?? 0,
+        left: prefs.style === 'strip' ? (pane.current?.scrollLeft ?? 0) : pageLayout.pan.x,
+        top: prefs.style === 'strip' ? (pane.current?.scrollTop ?? 0) : pageLayout.pan.y,
       };
       dragged.current = false;
     }
@@ -676,27 +709,37 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     }
     const dx = event.clientX - drag.current.x,
       dy = event.clientY - drag.current.y;
-    if (Math.hypot(dx, dy) > 6 && (zoom > 1 || prefs.style === 'strip')) {
+    if (
+      Math.hypot(dx, dy) > 6 &&
+      (zoom > 1 || prefs.style === 'strip' || pageLayout.maxPan.x > 0 || pageLayout.maxPan.y > 0)
+    ) {
       dragged.current = true;
-      pane.current?.scrollTo({
-        left: drag.current.left - dx,
-        top: drag.current.top - dy,
-        behavior: 'instant',
-      });
+      if (prefs.style === 'strip')
+        pane.current?.scrollTo({
+          left: drag.current.left - dx,
+          top: drag.current.top - dy,
+          behavior: 'instant',
+        });
+      else
+        setPanOffset({
+          x: Math.max(0, Math.min(pageLayout.maxPan.x, drag.current.left - dx)),
+          y: Math.max(0, Math.min(pageLayout.maxPan.y, drag.current.top - dy)),
+        });
     }
   }
   function pageElement(index: number) {
     const value = scheduler?.cache.get(pageKey(activeChapter, index));
-    const dimensions =
+    const rect =
       prefs.style === 'strip'
-        ? layout.pages[index]!
-        : displaySize(pageSizes[index], viewport, prefs.fit, zoom, group.length);
-    const size = { width: dimensions.width, height: dimensions.height };
+        ? pageLayout.pages[index]!
+        : pageLayout.pages.find((rect) => rect.index === index)!;
+    const size = { width: rect.width, height: rect.height };
     const message = scheduler?.errors.get(pageKey(activeChapter, index));
     return value ? (
       <PageSurface
         page={value}
         size={size}
+        position={{ x: rect.x, y: rect.y }}
         viewport={pane}
         index={index}
         enhancement={{
@@ -709,7 +752,11 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
     ) : (
       <div
         className={styles.placeholder}
-        style={size}
+        style={{
+          ...size,
+          position: 'absolute',
+          transform: `translate3d(${rect.x}px, ${rect.y}px, 0)`,
+        }}
         role="status"
         aria-label={t('Page {{value1}} {{value2}}', {
           value1: index + 1,
@@ -739,7 +786,9 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
       data-reader-root
       data-style={prefs.style}
       data-direction={prefs.direction}
-      data-fit={prefs.fit}
+      data-fit={fit}
+      data-pan-x={pageLayout.pan.x}
+      data-pan-y={pageLayout.pan.y}
       data-zoom={zoom.toFixed(2)}
       style={{ background: prefs.dark ? '#050a12' : prefs.background } as CSSProperties}
     >
@@ -842,36 +891,22 @@ export function ReaderScreen({ chapterId, onClose }: { chapterId: number; onClos
               </button>
             </div>
           ) : prefs.style === 'strip' ? (
-            <div className={styles.strip} style={{ height: layout.height }}>
+            <div
+              className={styles.strip}
+              style={{ height: pageLayout.content.height, width: pageLayout.content.width }}
+            >
               {visible.map((index) => (
-                <div
-                  key={index}
-                  className={styles.stripPage}
-                  style={{ top: layout.pages[index]!.top, height: layout.pages[index]!.height }}
-                >
-                  {pageElement(index)}
-                </div>
+                <div key={index}>{pageElement(index)}</div>
               ))}
             </div>
           ) : (
-            <div
-              className={styles.spread}
-              style={{
-                alignItems: group.some(
-                  (index) =>
-                    displaySize(pageSizes[index], viewport, prefs.fit, zoom, group.length).height >
-                    viewport.height,
-                )
-                  ? 'flex-start'
-                  : 'center',
-              }}
-            >
+            <>
               {group.map((index) => (
                 <div key={`${prefs.direction}:${index}`} data-pair-page={index + 1}>
                   {pageElement(index)}
                 </div>
               ))}
-            </div>
+            </>
           )}
         </div>
       </div>

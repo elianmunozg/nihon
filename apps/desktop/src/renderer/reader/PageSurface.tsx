@@ -10,12 +10,14 @@ import styles from './reader.module.css';
 export function PageSurface({
   page,
   size,
+  position,
   viewport,
   index,
   enhancement,
 }: {
   page: DecodedPage;
   size: PageSize;
+  position: { x: number; y: number };
   viewport: RefObject<HTMLDivElement | null>;
   index: number;
   enhancement?: { upscaler: Upscaler; mode: UpscaleMode; sharpness: number; version: number };
@@ -154,7 +156,7 @@ export function PageSurface({
       frame = requestAnimationFrame(paint);
     };
     const observer = new ResizeObserver(schedule);
-    observer.observe(pane);
+    observer.observe(pane, { box: 'device-pixel-content-box' });
     observer.observe(element);
     pane.addEventListener('scroll', schedule, { passive: true });
     paint();
@@ -169,12 +171,24 @@ export function PageSurface({
       output.width = 0;
       output.height = 0;
     };
-  }, [page, size.width, size.height, viewport, index, upscaler, mode, sharpness, version]);
+  }, [
+    page,
+    size.width,
+    size.height,
+    position.x,
+    position.y,
+    viewport,
+    index,
+    upscaler,
+    mode,
+    sharpness,
+    version,
+  ]);
   return (
     <div
       ref={box}
       className={styles.pageSurface}
-      style={size}
+      style={{ ...size, transform: `translate3d(${position.x}px, ${position.y}px, 0)` }}
       role="img"
       aria-label={t('Page {{value1}}', { value1: index + 1 })}
       data-page-ready={index + 1}

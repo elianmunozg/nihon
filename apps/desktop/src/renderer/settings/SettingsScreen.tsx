@@ -289,7 +289,8 @@ export function SettingsScreen({
           {t('Edit global reader defaults')}
         </button>
         <p>
-          {reader.global.style} · {reader.global.direction} · {reader.global.fit} {t('· upscale')}{' '}
+          {reader.global.style} · {reader.global.direction} ·{' '}
+          {reader.global.fitByStyle[reader.global.style]} {t('· upscale')}{' '}
           {reader.global.upscaleMode}
         </p>
         <button

@@ -1,5 +1,15 @@
 # Implementation decisions
 
+## 2026-11-11 — Whole-unit reader geometry and per-style fit migration
+
+The running executable was an older parked M9 artifact. A pre-change probe launched that actual executable and the previous fix's rebuilt executable with isolated generated pages, printing canvas ancestors and geometry in both chrome states. The parked root retained grid rows and a relative scrollable pane `(0,72,2560,1217)`; the rebuilt overlay viewport measured `(0,0,2560,1440)`. See [READER_LAYOUT_RCA.md](READER_LAYOUT_RCA.md). Future verification records exact executable paths and modified times.
+
+All rendering geometry now comes from pure `computeReaderLayout`: normalize paired heights, fit the complete unit, center fitting axes, clamp explicit pan offsets, and position pages absolutely with transforms. Paged panes use `overflow: clip` and no native scroll state; only Long Strip uses native scrolling. Painting observes position changes and device-pixel bounds while retaining decoded images. Space/Page keys pan vertical overflow before turning, as required by the reader correction.
+
+Reader storage keeps its existing key and advances Zustand's persisted version from 0 to 1. Migration discards the legacy shared fit for global and manga-specific preferences, using Width for Strip and Screen for all paged styles. New `fitByStyle` choices survive later hydration and style switching. Other reader preferences are preserved. Tests seed a legacy Width profile and inspect versioned persisted state.
+
+Regression pages are original gradients/numbers with a 6px red frame, differing portrait sizes/aspect ratios and a landscape spread. Tests compare the actual pan surface and viewport to `innerWidth/innerHeight` within 0.5px, inspect painted frame edges and all background pixels, exercise every style/direction/fit at three content sizes plus maximized, pan to the bottom through all supported inputs, and check fullscreen and emulated device scale changes. The same matrix runs in the fresh installed offline executable; installer/portable lifecycle checks retain their isolated profiles and exact process identities.
+
 ## 2026-11-11 — Reader chrome overlays the full viewport
 
 Generated-page captures reproduced reserved grid rows (72px top and 151px bottom at 2560×1440), another 24px/20px fit deduction, a cyan global focus outline on the reading pane, and native pane/document scrollbar gutters. The reader now clips a full-window viewport independently of absolutely positioned chrome. Its inner pane retains programmatic pan/strip scrolling without visible scrollbars; the full-window ResizeObserver supplies fit dimensions. Hidden bars become invisible and inert after fading. Document overflow is restored when the reader closes, and only the page surface's decorative focus outline is suppressed; controls retain their existing focus indicators. Regression captures use original numbered grids and remain gitignored under `docs/screens/`.
